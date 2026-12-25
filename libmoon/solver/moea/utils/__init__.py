@@ -1,8 +1,8 @@
-from solver.moea.utils.decomposition import weighted_sum
-from solver.moea.utils.decomposition import Tchebycheff, modified_Tchebycheff
+from libmoon.solver.moea.utils.decomposition import weighted_sum
+from libmoon.solver.moea.utils.decomposition import Tchebycheff, modified_Tchebycheff
 
-from solver.moea.utils.decomposition import penalty_boundary_intersection
-from solver.moea.utils.utils_ea import dominance_min
+from libmoon.solver.moea.utils.decomposition import penalty_boundary_intersection
+from libmoon.solver.moea.utils.utils_ea import dominance_min
 
 def get_decomposition(name):
 

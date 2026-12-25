@@ -1,0 +1,218 @@
+[
+  {
+    "problem": "RE21",
+    "method": "nsga2",
+    "seed": 0,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo"
+  },
+  {
+    "problem": "RE21",
+    "method": "moead",
+    "seed": 0,
+    "attempted": 300,
+    "duplicates": 6,
+    "source": "zo"
+  },
+  {
+    "problem": "RE21",
+    "method": "sobol",
+    "seed": 0,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo"
+  },
+  {
+    "problem": "RE21",
+    "method": "nsga2",
+    "seed": 1,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo"
+  },
+  {
+    "problem": "RE21",
+    "method": "moead",
+    "seed": 1,
+    "attempted": 300,
+    "duplicates": 12,
+    "source": "zo"
+  },
+  {
+    "problem": "RE21",
+    "method": "sobol",
+    "seed": 1,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo"
+  },
+  {
+    "problem": "RE21",
+    "method": "nsga2",
+    "seed": 2,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo"
+  },
+  {
+    "problem": "RE21",
+    "method": "moead",
+    "seed": 2,
+    "attempted": 300,
+    "duplicates": 4,
+    "source": "zo"
+  },
+  {
+    "problem": "RE21",
+    "method": "sobol",
+    "seed": 2,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo"
+  },
+  {
+    "problem": "RE37",
+    "method": "nsga2",
+    "seed": 0,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo"
+  },
+  {
+    "problem": "RE37",
+    "method": "moead",
+    "seed": 0,
+    "attempted": 300,
+    "duplicates": 11,
+    "source": "zo"
+  },
+  {
+    "problem": "RE37",
+    "method": "sobol",
+    "seed": 0,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo"
+  },
+  {
+    "problem": "RE37",
+    "method": "nsga2",
+    "seed": 1,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo"
+  },
+  {
+    "problem": "RE37",
+    "method": "moead",
+    "seed": 1,
+    "attempted": 300,
+    "duplicates": 20,
+    "source": "zo"
+  },
+  {
+    "problem": "RE37",
+    "method": "sobol",
+    "seed": 1,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo"
+  },
+  {
+    "problem": "RE37",
+    "method": "nsga2",
+    "seed": 2,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo"
+  },
+  {
+    "problem": "RE37",
+    "method": "moead",
+    "seed": 2,
+    "attempted": 300,
+    "duplicates": 10,
+    "source": "zo"
+  },
+  {
+    "problem": "RE37",
+    "method": "sobol",
+    "seed": 2,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo"
+  },
+  {
+    "problem": "RE35",
+    "method": "nsga2",
+    "seed": 0,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo35"
+  },
+  {
+    "problem": "RE35",
+    "method": "moead",
+    "seed": 0,
+    "attempted": 300,
+    "duplicates": 22,
+    "source": "zo35"
+  },
+  {
+    "problem": "RE35",
+    "method": "sobol",
+    "seed": 0,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo35"
+  },
+  {
+    "problem": "RE35",
+    "method": "nsga2",
+    "seed": 1,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo35"
+  },
+  {
+    "problem": "RE35",
+    "method": "moead",
+    "seed": 1,
+    "attempted": 300,
+    "duplicates": 16,
+    "source": "zo35"
+  },
+  {
+    "problem": "RE35",
+    "method": "sobol",
+    "seed": 1,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo35"
+  },
+  {
+    "problem": "RE35",
+    "method": "nsga2",
+    "seed": 2,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo35"
+  },
+  {
+    "problem": "RE35",
+    "method": "moead",
+    "seed": 2,
+    "attempted": 300,
+    "duplicates": 24,
+    "source": "zo35"
+  },
+  {
+    "problem": "RE35",
+    "method": "sobol",
+    "seed": 2,
+    "attempted": 300,
+    "duplicates": 0,
+    "source": "zo35"
+  }
+]

@@ -1,14 +1,29 @@
-import torch
-from torch import nn
+from numbers import Integral
+
 import torch
 import torch.nn as nn
 
 class Policy(nn.Module):
     def __init__(self, state_space, action_space):
         super(Policy, self).__init__()
-        self.state_space = state_space
-        self.action_space = action_space
-        self.action_range = action_space[-1]
+        # The legacy environment passes its specs; callers may also supply
+        # integer feature/action counts. nn.Linear needs the resolved counts.
+        if isinstance(state_space, (list, tuple)):
+            if not state_space or any(len(spec) != 3 or isinstance(spec[1], bool)
+                    or not isinstance(spec[1], Integral) or spec[1] < 1 for spec in state_space):
+                raise ValueError('Expected state dimensions or a nonempty state specification')
+            state_space = sum(spec[1] for spec in state_space)
+        if isinstance(action_space, (list, tuple)):
+            if (len(action_space) != 3 or action_space[0] != 'discrete' or action_space[1] != 1
+                    or len(action_space[2]) != 2 or action_space[2][0] != 0):
+                raise ValueError('Expected a zero-based discrete action specification')
+            action_space = action_space[2][1]
+        if any(isinstance(value, bool) or not isinstance(value, Integral) or value < 1
+               for value in (state_space, action_space)):
+            raise ValueError('State and action dimensions must be positive integers')
+        self.state_space = int(state_space)
+        self.action_space = int(action_space)
+        self.action_range = [0, self.action_space]
 
         # Define a simple neural network for policy estimation
         self.base_model = nn.Sequential(

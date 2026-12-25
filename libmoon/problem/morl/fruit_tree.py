@@ -1,4 +1,5 @@
 import numpy as np
+from operator import index
 
 FRUITS = {'6':
               [[0.26745039, 3.54435815, 4.39088762, 0.5898826, 7.7984232, 2.63110921],
@@ -282,6 +283,7 @@ class FruitTree(object):
             step one move and feed back reward.
         '''
 
+        action = index(action)
         direction = {
             0: np.array([1, self.current_state[1]]),  # left
             1: np.array([1, self.current_state[1] + 1]),  # right

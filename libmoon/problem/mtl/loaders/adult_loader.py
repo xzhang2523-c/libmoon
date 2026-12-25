@@ -1,3 +1,4 @@
+from .tabular import TabularDataset, encode_features
 import os
 import pandas as pd
 import torch
@@ -10,8 +11,9 @@ from libmoon.util.constant import root_name
 
 
 
-def load_dataset(path, s_label):
-    data = pd.read_csv(path)
+def prepare_features(raw, s_label='gender'):
+    """Deterministic raw feature cleanup, also used for unlabelled prediction."""
+    data = raw.copy()
     # Preprocessing taken from https://www.kaggle.com/islomjon/income-prediction-with-ensembles-of-decision-trees
     # replace missing values with majority class
     data['workclass'] = data['workclass'].replace('?','Private')
@@ -30,83 +32,28 @@ def load_dataset(path, s_label):
     data['marital-status'] = data['marital-status'].replace(['Married-civ-spouse','Married-AF-spouse'],'married')
     data['marital-status'] = data['marital-status'].replace(['Never-married','Divorced','Separated','Widowed', 'Married-spouse-absent'], 'not-married')
 
-    # income
-    data.income = data.income.replace('<=50K', 0)
-    data.income = data.income.replace('>50K', 1)
-    data.income = data.income.astype(int)
+    if 'gender' in data:
+        data.gender = data.gender.map({'Male': 0, 'Female': 1}).astype('int64')
+    return data.drop(['income', s_label], axis=1, errors='ignore')
 
-    # sex
-    data.gender = data.gender.replace('Male', 0)
-    data.gender = data.gender.replace('Female', 1)
-    data.gender = data.gender.astype(int)
+
+def load_dataset(path, s_label, return_frame=False):
+    data = pd.read_csv(path)
+    data.income = data.income.map({'<=50K': 0, '>50K': 1}).astype('int64')
+    sensitive = (data['gender'].map({'Male': 0, 'Female': 1}).astype('int64').values
+                 if s_label == 'gender' else data[s_label].values)
     
     # mtldata.race = mtldata.race.replace('White', 0)
     # mtldata.race = mtldata.race.replace('Black', 1)
     # mtldata.race = mtldata.race.astype(int)
 
-    # encode categorical values
-    data1 = data.copy()
-    data1 = data1.drop(['income', s_label], axis=1)
-    data1 = pd.get_dummies(data1)
-
-    X = StandardScaler().fit(data1).transform(data1)
+    frame = prepare_features(data, s_label)
     y = data['income'].values
-    s1 = data[s_label].values
-    # s2 = mtldata['race'].values
-
-    return X, y, s1
-
+    if return_frame:
+        return frame, y, sensitive
+    return encode_features(frame)[0], y, sensitive
 
 
-
-class Adult(data.Dataset):
-
-
-    def __init__(self, split="train", sensible_attribute="gender"):
-        assert split in ["train", "val", "test"]
-        # folder_name = os.path.dirname( os.path.dirname(__file__) )
-
-        path = os.path.join(root_name, 'libmoon', 'problem', 'mtl', 'mtl_data', 'adult', "adult.csv")
-        x, y, s1 = load_dataset(path, sensible_attribute)
-
-
-        x = torch.from_numpy(x).float()
-        y = torch.from_numpy(y).long()
-        s1 = torch.from_numpy(s1).long()
-        # s2 = torch.from_numpy(s2).long()
-
-        # train/val/test split: 70/10/20 %
-        x_train, x_test, y_train, y_test, s1_train, s1_test  = train_test_split(x, y, s1,test_size=.2, random_state=1)
-        x_train, x_val, y_train, y_val, s1_train, s1_val= train_test_split(x_train, y_train, s1_train, test_size=.125, random_state=1)
-
-        if split == 'train':
-            self.x = x_train
-            self.y = y_train
-            self.s1 = s1_train
-            # self.s2 = s2_train
-            
-        elif split == 'val':
-            self.x = x_val
-            self.y = y_val
-            self.s1 = s1_val
-            # self.s2 = s2_val
-        elif split == 'test':
-            self.x = x_test
-            self.y = y_test
-            self.s1 = s1_test
-            # self.s2 = s2_test
-        
-        print("loaded {} instances for split {}. y positives={}, {} positives={}".format(
-            len(self.y), split, sum(self.y), sensible_attribute, sum(self.s1)))
-
-    def __len__(self):
-        """__len__"""
-        return len(self.x)
-
-    def __getitem__(self, index):
-        return dict(data=self.x[index], labels=self.y[index], sensible_attribute=self.s1[index])
-
-    def task_names(self):
-        return None
-
-
+class Adult(TabularDataset):
+    def __init__(self, split='train', sensible_attribute='gender', data_root=None):
+        super().__init__('adult', load_dataset, split, sensible_attribute, data_root)

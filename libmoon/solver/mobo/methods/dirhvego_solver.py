@@ -1,3 +1,4 @@
+from .numerics import expected_improvement, directional_ei_gradient, greedy_ei_batch
 # -*- coding: utf-8 -*-
 """
 [1] Liang Zhao and Qingfu Zhang. Hypervolume-Guided Decomposition for Parallel 
@@ -15,8 +16,8 @@ from botorch.utils.probability.utils import (
 )
 
 class DirHVEGOSolver(MOBOD):
-    def __init__(self, problem, x_init, MAX_FE, BATCH_SIZE):
-        super().__init__(problem, x_init, MAX_FE, BATCH_SIZE)
+    def __init__(self, problem, x_init, MAX_FE, BATCH_SIZE, **kwargs):
+        super().__init__(problem, x_init, MAX_FE, BATCH_SIZE, **kwargs)
         self.solver_name = 'dirhvego'
 
     def _get_acquisition(self, u, sigma, ref_vec, pref_inc):
@@ -29,10 +30,7 @@ class DirHVEGOSolver(MOBOD):
             preference-conditional EI: DirHV-EI(X|pref_vec)
 
         '''
-        xi_minus_u = pref_inc - u  # N*M
-        tau = xi_minus_u / sigma  # N*M
-        alpha_i = xi_minus_u * Phi(tau) + sigma * phi(tau)  # N*M
-        return torch.prod(alpha_i, dim=1)
+        return expected_improvement(u, sigma, pref_inc)[0].prod(dim=1)
 
     def _step(self, batch_size):
         # Calculate the Intersection points and Direction vectors
@@ -43,23 +41,13 @@ class DirHVEGOSolver(MOBOD):
         # Find q solutions with the greedy algorithm
         # Compute EI_D for all the points in Q
         pop_size = self.ref_vecs.shape[0]
-        EIDs = torch.zeros(pop_size,pop_size)
+        EIDs = torch.zeros(pop_size,pop_size, dtype=torch.float64)
         for i in range(pop_size):
             temp_mean = candidate_mean[i:i+1].repeat(pop_size,1)
             temp_std = candidata_std[i:i+1].repeat(pop_size,1)
             EIDs[i, :] = self._get_acquisition(temp_mean, temp_std, dir_vecs, xis)
  
-        Qb = []
-        temp = EIDs.clone()
-        beta = torch.zeros(pop_size)
-        for i in range(batch_size):
-            index = int(torch.argmax(torch.sum(temp, dim=1)).item())
-            Qb.append(index)
-            beta = beta + temp[index, :]
-            # Update temp: [EI_D(x|\lambda) - beta]_+
-            temp = EIDs - beta.unsqueeze(0).repeat(pop_size, 1)
-            temp[temp < 0] = 0
-            
+        Qb = greedy_ei_batch(EIDs, batch_size)
         # evaluate the selected n_sample solutions
         X_new = candidate_x[Qb]
         return X_new 
@@ -76,7 +64,7 @@ class DirHVEGOSolver(MOBOD):
             G = torch.max(G, torch.ger(div_dir[:, j], A[:, j]))  # N*L, max(fi,fj)
 
         # minimum of mTch for each direction vector
-        Lmin = torch.min(G, dim=1, keepdim=True).values  # N*1  one for each direction vector
+        Lmin = torch.min(G, dim=1, keepdim=True).values.data  # N*1  one for each direction vector
 
         # N*M  Intersection points
         xis = self.z + torch.mul(Lmin, dir_vecs)

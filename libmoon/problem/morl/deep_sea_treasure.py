@@ -1,5 +1,6 @@
 from __future__ import absolute_import, division, print_function
 import numpy as np
+from operator import index
 class DeepSeaTreasure(object):
 
     def __init__(self):
@@ -25,7 +26,7 @@ class DeepSeaTreasure(object):
         self.action_spec = ['discrete', 1, [0, 4]]
         # reward specification: 2-dimensional reward
         # 1st: treasure value || 2nd: time penalty
-        self.reward_spec = [[0, 14], [-1, 0]]
+        self.reward_spec = [[0, float(self.sea_map.max())], [-1, 0]]
         self.current_state = np.array([0, 0])
         self.terminal = False
 
@@ -43,6 +44,7 @@ class DeepSeaTreasure(object):
         '''
             step one move and feed back reward
         '''
+        action = index(action)
         dir = {
             0: np.array([-1, 0]),  # up
             1: np.array([1, 0]),  # down
@@ -54,11 +56,11 @@ class DeepSeaTreasure(object):
         valid = lambda x, ind: (x[ind] >= self.state_spec[ind][2][0]) and (x[ind] <= self.state_spec[ind][2][1])
 
         if valid(next_state, 0) and valid(next_state, 1):
-            if self.get_map_value(next_state) != -1:
+            if self.get_map_value(next_state) != -10:
                 self.current_state = next_state
 
         treasure_value = self.get_map_value(self.current_state)
-        if treasure_value == 0 or treasure_value == -1:
+        if treasure_value <= 0:
             treasure_value = 0.0
         else:
             treasure_value /= self.max_reward

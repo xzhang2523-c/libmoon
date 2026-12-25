@@ -5,12 +5,13 @@ from scipy.spatial.distance import cdist
 import copy
 
 from pymoo.util.ref_dirs import get_reference_directions
-from solver.moea.utils import get_decomposition
-from solver.moea.utils.population import population, external_population
+from libmoon.solver.moea.utils import get_decomposition
+from libmoon.solver.moea.utils.population import population, external_population
 from libmoon.solver.moea.utils.termination import termination
-from solver.moea.utils.genetic_operator import cross_sbx, mut_pm
-from solver.moea.utils.utils_ea import population_initialization, neighborhood_selection, OperatorDE
-from libmoon.util_global.constant import FONT_SIZE, problem_dict, root_name
+from libmoon.solver.moea.utils.genetic_operator import cross_sbx, mut_pm
+from libmoon.solver.moea.utils.utils_ea import population_initialization, neighborhood_selection, OperatorDE
+from libmoon.util.constant import FONT_SIZE, root_name
+from libmoon.util import get_problem
 
 from libmoon.visulization.util import plot_simplex, plot_unit_sphere
 import argparse
@@ -56,11 +57,14 @@ class MOEAD():
         self.args = args
         if mop is not None:
             self.mop = mop
-        assert not mop.has_constraint
+        if self.mop is None:
+            raise ValueError('Provide a problem in the constructor or setup')
+        if self.mop.has_constraint:
+            raise ValueError('Legacy MOEA/D supports unconstrained problems only')
         self.termina.setup(max_gen=max_gen)
 
         if self.ref_vec is None:
-            self.ref_vec = get_reference_directions("uniform", mop.get_number_objective, n_partitions=pop_size-1)
+            self.ref_vec = get_reference_directions("uniform", self.mop.get_number_objective, n_partitions=pop_size-1)
             self.ref_vec = np.clip(self.ref_vec, 1e-4, 1-1e-4)
 
 
@@ -122,7 +126,7 @@ if __name__ == '__main__':
     parser.add_argument('--problem-name', type=str, default='ZDT4')  # should be in lowwer case
     args = parser.parse_args()
 
-    problem = problem_dict[args.problem_name]
+    problem = get_problem(args.problem_name)
     ref_point = np.array( 1.2 * np.ones(problem.n_obj) )
     ind = HV(ref_point=ref_point)
 

@@ -1,0 +1,105 @@
+{
+  "scope": "Minimal synthetic inputs reconstructed from exact saved CUDA batches; original results unchanged",
+  "protocol_sha256": "f669ad9930e13f8b9f12859f295b514d84226c7a5362532ef529ec560e0328bb",
+  "manifest_sha256": "954389799b4c39eec8db4bcefd03df99fc12ea0919141158071f6ec6c7429421",
+  "source_pmgda_sha256": "158fe0e4a3980ef0572380c9fe612426769059d91f2bf90b47a6780b6044aa17",
+  "torch": "2.6.0+cu124",
+  "cases": [
+    {
+      "file": "development-dtlz4-m5-lr0.01-s311.npz",
+      "sha256": "43b1e24c2261316dba3a7160458fcfb9efdfa8c7d34ad2b4f920838157193042",
+      "original_result": "development/0070-dtlz4-m5-pmgda-lr0.01-s311/attempt-000/result.json",
+      "original_result_sha256": "95401c1f68015d9351e37b48c3883bc87760467de319489f092d28a61e133c2b",
+      "prefix_sha256": "f8d848a68a57e6c8559991e0982054933d0f35ff90859df2e86f772a8a5c6ee2",
+      "update": 770,
+      "particle": 31,
+      "original_error": "LP returned an invalid solution: equality constraint violation; certificate={'tolerance': 1e-07, 'size': 7, 'inequality_scaled_residual': 0.0, 'equality_scaled_residual': 1.0709018724049411e-07, 'reason': 'equality constraint violation'}",
+      "task": "dtlz4-m5",
+      "phase": "development",
+      "seed": 311,
+      "learning_rate": 0.01,
+      "sigma": 0.95,
+      "h_tol": 0.01,
+      "backend": {
+        "kind": "lp",
+        "status": "optimal",
+        "iterations": null,
+        "gap": 1.1189107046842013e-06,
+        "primal_infeasibility": 1.0709019870880354e-07,
+        "dual_infeasibility": 5.041879172196873e-08
+      }
+    },
+    {
+      "file": "development-dtlz4-m5-lr0.01-s312.npz",
+      "sha256": "8e1d36366ca5d0e1b1b26280cdab71febe66f68729086dad989e2a247358e851",
+      "original_result": "development/0071-dtlz4-m5-pmgda-lr0.01-s312/attempt-000/result.json",
+      "original_result_sha256": "cea0149a65742772b6c3300ac72299af3397959ff45958e70bc75a731b73da98",
+      "prefix_sha256": "7f4cd5b96c63e9aee83133a6a84fd5148ae43a0ca8909b8830c9d146439fc75e",
+      "update": 84,
+      "particle": 3,
+      "original_error": "LP returned an invalid solution: equality constraint violation; certificate={'tolerance': 1e-07, 'size': 7, 'inequality_scaled_residual': 1.4495715345541734e-08, 'equality_scaled_residual': 1.6173964169517877e-07, 'reason': 'equality constraint violation'}",
+      "task": "dtlz4-m5",
+      "phase": "development",
+      "seed": 312,
+      "learning_rate": 0.01,
+      "sigma": 0.95,
+      "h_tol": 0.01,
+      "backend": {
+        "kind": "lp",
+        "status": "optimal",
+        "iterations": null,
+        "gap": -9.184838737137296e-10,
+        "primal_infeasibility": 1.6173967254395905e-07,
+        "dual_infeasibility": 7.44335600892107e-11
+      }
+    },
+    {
+      "file": "evaluation-dtlz2-m5-lr0.003-s411.npz",
+      "sha256": "e832e2ed597217400b3c64dff23f09d1dfa87ea91b82f70639db6afca0aeb758",
+      "original_result": "evaluation/0071-dtlz2-m5-pmgda-lr0.003-s411/attempt-000/result.json",
+      "original_result_sha256": "d794e36b0cce6dcfe009189ce41bcd1059b26fb2f87611106e27318276706031",
+      "prefix_sha256": "bf9eaa47540840dc168c73bd3f805b36602da0e5f000572f00927e51d4009986",
+      "update": 301,
+      "particle": 18,
+      "original_error": "PMGDA tangent QP failed: unknown",
+      "task": "dtlz2-m5",
+      "phase": "evaluation",
+      "seed": 411,
+      "learning_rate": 0.003,
+      "sigma": 0.95,
+      "h_tol": 0.01,
+      "backend": {
+        "kind": "qp",
+        "status": "unknown",
+        "iterations": 200,
+        "gap": 2.803920052927748e-07,
+        "primal_infeasibility": 5.575456304969596e-17,
+        "dual_infeasibility": 3.0669657998446725e-17
+      }
+    },
+    {
+      "file": "evaluation-dtlz2-m5-lr0.003-s415.npz",
+      "sha256": "ff3cf5ed248af6ef58c7d87db31d9ea0c4ee5d164a336522ad9bfa0d146f9458",
+      "original_result": "evaluation/0075-dtlz2-m5-pmgda-lr0.003-s415/attempt-000/result.json",
+      "original_result_sha256": "42584ef76b471d8ecb58dd26430bc032bb04cd504c26f0ca3d2bd1addec83d39",
+      "prefix_sha256": "6b08ff067cf9dbe4283a4c1f2ee491febe74aac2929e4f350837fd9e7eb5cf16",
+      "update": 337,
+      "particle": 17,
+      "original_error": "PMGDA tangent QP failed: unknown",
+      "task": "dtlz2-m5",
+      "phase": "evaluation",
+      "seed": 415,
+      "learning_rate": 0.003,
+      "sigma": 0.95,
+      "h_tol": 0.01,
+      "backend": {
+        "kind": "qp",
+        "status": "unknown",
+        "iterations": 200,
+        "gap": 1.718675311057928e-07,
+        "primal_infeasibility": 1.271936949593474e-16,
+        "dual_infeasibility": 1.2677010838184476e-17
+      }
+    }
+  ]
+}

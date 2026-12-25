@@ -11,32 +11,23 @@ from libmoon.solver.mobo.surrogate_models.base import SurrogateModel
 
 
 class GaussianProcess(SurrogateModel):
-    
-    def warn(*args, **kwargs):
-        pass
-    import warnings
-    warnings.warn = warn
-    
     '''
     Gaussian process
     '''
     def __init__(self, n_var, n_obj, nu=5, **kwargs):
         super().__init__(n_var, n_obj)
         
+        if nu not in (1, 3, 5) and nu > 0:
+            raise ValueError("Supported nu values are 1, 3, 5 or <=0 for RBF")
         self.nu = nu
         self.gps = []
 
         def constrained_optimization(obj_func, initial_theta, bounds):
             opt_res = minimize(obj_func, initial_theta, method="L-BFGS-B", jac=True, bounds=bounds)
-            '''
-            NOTE: Temporarily disable the checking below because this error sometimes occurs:
-                ConvergenceWarning: lbfgs failed to converge (status=2):
-                ABNORMAL_TERMINATION_IN_LNSRCH
-                , though we already optimized enough number of iterations and scaled the data.
-                Still don't know the exact reason of this yet.
-            '''
-            # _check_optimize_result("lbfgs", opt_res)
-            return opt_res.x, opt_res.fun
+            _check_optimize_result("lbfgs", opt_res)
+            # Rank failed searches using the likelihood of the returned parameters.
+            loss = opt_res.fun if opt_res.success else obj_func(opt_res.x, eval_gradient=False)
+            return opt_res.x, loss
 
         for _ in range(n_obj):
             if nu > 0:
@@ -52,12 +43,43 @@ class GaussianProcess(SurrogateModel):
             self.gps.append(gp)
 
     def fit(self, X, Y):
+        X, Y = np.asarray(X), np.asarray(Y)
+        # Repeated deterministic observations make K nearly singular. For a
+        # group of k identical (X, Y) rows, retaining one row with alpha/k is
+        # the same Gaussian likelihood up to a theta-independent constant.
+        # Keep the external observation history and its query count unchanged.
+        grouped = None
+        if X.ndim == 2 and Y.ndim == 2 and len(X) == len(Y) and len(X):
+            _, first, inverse, counts = np.unique(
+                X, axis=0, return_index=True, return_inverse=True, return_counts=True
+            )
+            if len(first) < len(X) and np.array_equal(Y, Y[first[inverse]]):
+                order = np.argsort(first)
+                grouped = (first[order], counts[order])
+
         for i, gp in enumerate(self.gps):
-            gp.fit(X, Y[:, i])
+            # Restore the caller's scalar alpha when the same GP is refit.
+            previous = getattr(gp, "_libmoon_effective_alpha", None)
+            if previous is not None and np.array_equal(gp.alpha, previous):
+                alpha = gp._libmoon_original_alpha
+            else:
+                alpha = gp.alpha
+            if grouped is not None and np.isscalar(alpha) and alpha > 0 and not gp.normalize_y:
+                indices, counts = grouped
+                gp._libmoon_original_alpha = alpha
+                gp.alpha = alpha / counts
+                gp._libmoon_effective_alpha = gp.alpha.copy()
+                gp.fit(X[indices], Y[indices, i])
+            else:
+                gp.alpha = alpha
+                gp._libmoon_effective_alpha = None
+                gp.fit(X, Y[:, i])
         
     def evaluate(self, X, cal_std: bool = True, cal_grad: bool=False, calc_hessian=False):
-        F, dF, hF = [], [], [] # mean
-        S, dS, hS = [], [], [] # std
+        if calc_hessian:
+            raise NotImplementedError("GP Hessians are not validated; use first derivatives")
+        F, dF = [], [] # mean
+        S, dS = [], [] # std
 
         for gp in self.gps:
 
@@ -69,13 +91,11 @@ class GaussianProcess(SurrogateModel):
 
             if cal_std:
                 
-                L_inv = solve_triangular(gp.L_.T,
-                                                np.eye(gp.L_.shape[0]))
-                K_inv = L_inv.dot(L_inv.T)
-
-                y_var = gp.kernel_.diag(X)
-                y_var -= np.einsum("ij,ij->i",
-                                    np.dot(K, K_inv), K)
+                # Avoid explicitly forming K^-1: repeated or nearby inputs can
+                # make the covariance ill-conditioned and amplify cancellation.
+                # K_train = L L^T, so k K_train^-1 k^T = ||L^-1 k^T||^2.
+                v = solve_triangular(gp.L_, K.T, lower=True)
+                y_var = gp.kernel_.diag(X) - np.einsum("ij,ij->j", v, v)
 
                 y_var_negative = y_var < 0
                 if np.any(y_var_negative):
@@ -85,7 +105,8 @@ class GaussianProcess(SurrogateModel):
 
                 S.append(y_std) # y_std: shape (N,)
 
-            if not (cal_grad or calc_hessian): continue
+            if not cal_grad:
+                continue
 
             ell = np.exp(gp.kernel_.theta[1:-1]) # ell: shape (n_var,)
             sf2 = np.exp(gp.kernel_.theta[0]) # sf2: shape (1,)
@@ -95,85 +116,41 @@ class GaussianProcess(SurrogateModel):
             dd_D = d * ell ** 2 # denominator
             dd = safe_divide(dd_N, dd_D) # dd: shape (N, N_train, n_var)
 
-            if cal_grad or calc_hessian:
-                if self.nu == 1:
-                    dK = -sf2 * np.exp(-d) * dd
+            if self.nu == 1:
+                dK = -sf2 * np.exp(-d) * dd
 
-                elif self.nu == 3:
-                    dK = -3 * sf2 * np.exp(-np.sqrt(3) * d) * d * dd
+            elif self.nu == 3:
+                dK = -3 * sf2 * np.exp(-np.sqrt(3) * d) * d * dd
 
-                elif self.nu == 5:
-                    dK = -5. / 3 * sf2 * np.exp(-np.sqrt(5) * d) * (1 + np.sqrt(5) * d) * d * dd
+            elif self.nu == 5:
+                dK = -5. / 3 * sf2 * np.exp(-np.sqrt(5) * d) * (1 + np.sqrt(5) * d) * d * dd
 
-                else: # RBF
-                    dK = -sf2 * np.exp(-0.5 * d ** 2) * d * dd
+            else: # RBF
+                dK = -sf2 * np.exp(-0.5 * d ** 2) * d * dd
 
-                dK_T = dK.transpose(0, 2, 1) # dK: shape (N, N_train, n_var), dK_T: shape (N, n_var, N_train)
-                
-            if cal_grad:
-                dy_mean = dK_T @ gp.alpha_ # gp.alpha_: shape (N_train,)
-                dF.append(dy_mean) # dy_mean: shape (N, n_var)
+            dK_T = dK.transpose(0, 2, 1) # dK: shape (N, N_train, n_var), dK_T: shape (N, n_var, N_train)
 
-                # TODO: check
-                if cal_std:
-                    K = np.expand_dims(K, 1) # K: shape (N, 1, N_train)
-                    K_Ki = K @ K_inv # gp._K_inv: shape (N_train, N_train), K_Ki: shape (N, 1, N_train)
-                    dK_Ki = dK_T @ K_inv # dK_Ki: shape (N, n_var, N_train)
+            dy_mean = dK_T @ gp.alpha_ # gp.alpha_: shape (N_train,)
+            dF.append(dy_mean) # dy_mean: shape (N, n_var)
 
-                    dy_var = -np.sum(dK_Ki * K + K_Ki * dK_T, axis=2) # dy_var: shape (N, n_var)
-                    #print(dy_var.shape)
-                    #print(np.expand_dims(y_std,1).shape)
-                    #dy_std = 0.5 * safe_divide(dy_var, y_std) # dy_std: shape (N, n_var)
-                    if np.min(y_std) != 0:
-                        dy_std = 0.5 * dy_var / np.expand_dims(y_std,1) # dy_std: shape (N, n_var)
-                    else:
-                        dy_std=np.zeros(dy_var.shape)
-                    dS.append(dy_std)
-
-            if calc_hessian:
-                d = np.expand_dims(d, 3) # d: shape (N, N_train, 1, 1)
-                dd = np.expand_dims(dd, 2) # dd: shape (N, N_train, 1, n_var)
-                hd_N = d * np.expand_dims(np.eye(len(ell)), (0, 1)) - np.expand_dims(X_ - X_train_, 3) * dd # numerator
-                hd_D = d ** 2 * np.expand_dims(ell ** 2, (0, 1, 3)) # denominator
-                hd = safe_divide(hd_N, hd_D) # hd: shape (N, N_train, n_var, n_var)
-
-                if self.nu == 1:
-                    hK = -sf2 * np.exp(-d) * (hd - dd ** 2)
-
-                elif self.nu == 3:
-                    hK = -3 * sf2 * np.exp(-np.sqrt(3) * d) * (d * hd + (1 - np.sqrt(3) * d) * dd ** 2)
-
-                elif self.nu == 5:
-                    hK = -5. / 3 * sf2 * np.exp(-np.sqrt(5) * d) * (-5 * d ** 2 * dd ** 2 + (1 + np.sqrt(5) * d) * (dd ** 2 + d * hd))
-
-                else: # RBF
-                    hK = -sf2 * np.exp(-0.5 * d ** 2) * ((1 - d ** 2) * dd ** 2 + d * hd)
-
-                hK_T = hK.transpose(0, 2, 3, 1) # hK: shape (N, N_train, n_var, n_var), hK_T: shape (N, n_var, n_var, N_train)
-
-                hy_mean = hK_T @ gp.alpha_ # hy_mean: shape (N, n_var, n_var)
-                hF.append(hy_mean)
-
-                # TODO: check
-                if cal_std:
-                    K = np.expand_dims(K, 2) # K: shape (N, 1, 1, N_train)
-                    dK = np.expand_dims(dK_T, 2) # dK: shape (N, n_var, 1, N_train)
-                    dK_Ki = np.expand_dims(dK_Ki, 2) # dK_Ki: shape (N, n_var, 1, N_train)
-                    hK_Ki = hK_T @ K_inv # hK_Ki: shape (N, n_var, n_var, N_train)
-
-                    hy_var = -np.sum(hK_Ki * K + 2 * dK_Ki * dK + K_Ki * hK_T, axis=3) # hy_var: shape (N, n_var, n_var)
-                    hy_std = 0.5 * safe_divide(hy_var * y_std - dy_var * dy_std, y_var) # hy_std: shape (N, n_var, n_var)
-                    hS.append(hy_std)
+            if cal_std:
+                # Differentiate the triangular solve, using the same L as
+                # the variance calculation and no explicit inverse.
+                n_train = gp.L_.shape[0]
+                dv = solve_triangular(
+                    gp.L_, dK_T.reshape(-1, n_train).T, lower=True
+                ).reshape(n_train, X.shape[0], -1)
+                dy_var = -2 * np.einsum("in,ink->nk", v, dv)
+                dy_std = 0.5 * safe_divide(dy_var, y_std[:, None])
+                dS.append(dy_std)
 
         F = np.stack(F, axis=1)
         dF = np.stack(dF, axis=1) if cal_grad else None
-        hF = np.stack(hF, axis=1) if calc_hessian else None
-        
+
         S = np.stack(S, axis=1) if cal_std else None
         dS = np.stack(dS, axis=1) if cal_std and cal_grad else None
-        hS = np.stack(hS, axis=1) if cal_std and calc_hessian else None
 
-        out = {'F': F, 'dF': dF, 'hF': hF, 'S': S, 'dS': dS, 'hS': hS}
+        out = {'F': F, 'dF': dF, 'hF': None, 'S': S, 'dS': dS, 'hS': None}
         return out
 
 def safe_divide(x1, x2):

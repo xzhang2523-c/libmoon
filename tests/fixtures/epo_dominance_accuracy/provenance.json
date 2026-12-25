@@ -1,0 +1,112 @@
+{
+  "description": "Saved DTLZ1/3 objectives and CPU-reconstructed frozen-source Jacobians. Cases 0-2 have 100-digit vertex optima; cases 3-6 guard tight-tolerance primal-simplex rejection. Original GPU coefficients were not recorded.",
+  "source_commit": "8e23cac06687f1a024cd9244336bfc64c451e799",
+  "cases": [
+    {
+      "case": 0,
+      "origin": "dtlz3-m3-epo-s412",
+      "update": 239,
+      "particle": 31,
+      "high_precision_vertex": {
+        "optimum": -9.31800939783756e-07,
+        "optimum_decimal": "-0.0000009318009397837560110407984702138444894570347118806798908420270191158970939718234234094873675565277104",
+        "coefficients": [
+          0.5626733436068025,
+          0.24072769310744813,
+          0.1965989632857493
+        ],
+        "active_rows": [
+          1,
+          3
+        ],
+        "vertices": 3,
+        "digits": 100
+      },
+      "pre_fix_normalized_objective_error": 1.998106265291618e-07
+    },
+    {
+      "case": 1,
+      "origin": "dtlz3-m5-epo-s410",
+      "update": 269,
+      "particle": 1,
+      "high_precision_vertex": {
+        "optimum": -9.409178330301736e-07,
+        "optimum_decimal": "-0.0000009409178330301736388014050607366328394993808735491177077082872082536415676543703469843978576654196229",
+        "coefficients": [
+          0.19923924748930869,
+          0.493502614651863,
+          0.10389005306114946,
+          0.013255327415848037,
+          0.1901127573818308
+        ],
+        "active_rows": [
+          1,
+          3,
+          4,
+          5
+        ],
+        "vertices": 8,
+        "digits": 100
+      },
+      "pre_fix_normalized_objective_error": 1.6571292492257117e-07
+    },
+    {
+      "case": 2,
+      "origin": "dtlz3-m5-epo-s418",
+      "update": 252,
+      "particle": 18,
+      "high_precision_vertex": {
+        "optimum": -1.2160958774612586e-06,
+        "optimum_decimal": "-0.000001216095877461258633904955651108151064128018258691326304461705771503753638982890739241044099827427188",
+        "coefficients": [
+          0.3355842417902386,
+          0.17280721668778107,
+          0.012130914301175381,
+          0.2046777290915732,
+          0.2747998981292318
+        ],
+        "active_rows": [
+          0,
+          2,
+          4,
+          5
+        ],
+        "vertices": 9,
+        "digits": 100
+      },
+      "pre_fix_normalized_objective_error": 1.0643950727755237e-07
+    },
+    {
+      "case": 3,
+      "origin": "dtlz1-m3-epo-s410",
+      "update": 309,
+      "particle": 8,
+      "purpose": "Guard against new infeasible statuses from primal simplex under tighter native accuracy.",
+      "reference": "Independent strict HiGHS, primal and dual tolerance 1e-10."
+    },
+    {
+      "case": 4,
+      "origin": "dtlz1-m5-epo-s410",
+      "update": 271,
+      "particle": 30,
+      "purpose": "Guard against new infeasible statuses from primal simplex under tighter native accuracy.",
+      "reference": "Independent strict HiGHS, primal and dual tolerance 1e-10."
+    },
+    {
+      "case": 5,
+      "origin": "dtlz3-m3-epo-s410",
+      "update": 999,
+      "particle": 25,
+      "purpose": "Guard against new infeasible statuses from primal simplex under tighter native accuracy.",
+      "reference": "Independent strict HiGHS, primal and dual tolerance 1e-10."
+    },
+    {
+      "case": 6,
+      "origin": "dtlz3-m5-epo-s410",
+      "update": 288,
+      "particle": 2,
+      "purpose": "Guard against new infeasible statuses from primal simplex under tighter native accuracy.",
+      "reference": "Independent strict HiGHS, primal and dual tolerance 1e-10."
+    }
+  ]
+}

@@ -7,6 +7,7 @@ from torch import Tensor
 from torch import nn
 
 import argparse
+from numbers import Integral
 '''
     (1) Regression, adpats from: Hu et al. Revisiting Scalarization in Multi-Task Learning:
             A Theoretical Perspective. NeurIPS 2023.
@@ -19,6 +20,8 @@ class VirationalInference():
 
 class MOOGaussian(BaseMOP):
     def __init__(self, n_var=1, n_obj=2):
+        if isinstance(n_var, bool) or not isinstance(n_var, Integral) or n_var < 1 or n_obj != 2:
+            raise ValueError('MOOGaussian requires positive dimension and two objectives')
         super().__init__(n_var=n_var, n_obj=n_obj, lbound=None, ubound=None)
         self.dist1 = torch.distributions.Normal(0, 1)
         self.dist2 = torch.distributions.Normal(1, 1)
@@ -31,20 +34,17 @@ class MOOGaussian(BaseMOP):
             dist = torch.distributions.Normal(x[idx], 1)
             kl1 = torch.distributions.kl.kl_divergence(self.dist1, dist)
             kl2 = torch.distributions.kl.kl_divergence(self.dist2, dist)
-            result = torch.stack((kl1, kl2), dim=1)
-            result_arr.append(result.squeeze())
+            # Independent coordinates form one multivariate distribution;
+            # each objective is the sum of its coordinate-wise KL values.
+            result_arr.append(torch.stack((kl1.sum(), kl2.sum())))
         res = torch.stack(result_arr)
         return res
 
     def _get_pf(self, n_points: int = 100):
+        if isinstance(n_points, bool) or not isinstance(n_points, Integral) or n_points < 1:
+            raise ValueError('n_points must be a positive integer')
         mu_arr = np.linspace(0, 1, n_points)
-        div_arr = []
-        for mu in mu_arr:
-            dist = torch.distributions.Normal(mu, 1)
-            kl_div1 = torch.distributions.kl.kl_divergence(self.dist1, dist)
-            kl_div2 = torch.distributions.kl.kl_divergence(self.dist2, dist)
-            div_arr.append([float(kl_div1.numpy()), float(kl_div2.numpy())])
-        return np.array(div_arr)
+        return self.n_var * np.column_stack((mu_arr**2, (1 - mu_arr)**2)) / 2
 
 
 
@@ -55,6 +55,8 @@ class MODM(BaseMOP):
             Description:
                 MODM problem. KL divergence matching between two multi-variate Gaussian distributions.
         '''
+        if isinstance(n_var, bool) or not isinstance(n_var, Integral) or n_var < 1 or n_obj != 2:
+            raise ValueError('MODM requires positive dimension and two objectives')
         super().__init__(n_var=n_var, n_obj=n_obj)
 
         if mu1 is None:
@@ -77,31 +79,36 @@ class MODM(BaseMOP):
             Output: torch.Tensor, shape: (n_prob, n_obj)
         '''
         n_prob, n_var = x.shape
-        Sigma = torch.eye(self.n_var)
+        Sigma = torch.eye(self.n_var, dtype=x.dtype, device=x.device)
+        dist1 = torch.distributions.MultivariateNormal(self.mu1.to(x), self.Sigma1.to(x))
+        dist2 = torch.distributions.MultivariateNormal(self.mu2.to(x), self.Sigma2.to(x))
 
         kl_arr = []
         for prob_idx in range(n_prob):
             x_i = x[prob_idx]
             dist = torch.distributions.MultivariateNormal(x_i, Sigma)
-            kl1 = torch.distributions.kl.kl_divergence(dist, self.dist1)
-            kl2 = torch.distributions.kl.kl_divergence(dist, self.dist2)
+            kl1 = torch.distributions.kl.kl_divergence(dist, dist1)
+            kl2 = torch.distributions.kl.kl_divergence(dist, dist2)
             kl_arr.append(torch.stack([kl1, kl2]))
         return torch.stack(kl_arr)
 
 
     def _get_pf(self, n_points: int = 100):
-        mu_10 = self.mu1[0].numpy()
-        mu_20 = self.mu2[0].numpy()
-        mu_idx = np.linspace(mu_10, mu_20, n_points)
-        mu = torch.repeat(mu_idx, self.n_var, 1).T
-        div_arr = []
-        Sigma = torch.eye(self.n_var)
-        for mu_i in mu:
-            dist = torch.distributions.MultivariateNormal(mu_i, Sigma)
-            kl_div1 = torch.distributions.kl.kl_divergence(dist, self.dist1)
-            kl_div2 = torch.distributions.kl.kl_divergence(dist, self.dist2)
-            div_arr.append([float(kl_div1.numpy()), float(kl_div2.numpy())])
-        return np.array(div_arr)
+        if isinstance(n_points, bool) or not isinstance(n_points, Integral) or n_points < 1:
+            raise ValueError('n_points must be a positive integer')
+        # For q=N(x,I), each KL is a convex quadratic in x with Hessian
+        # Sigma_i^{-1}. Solve each weighted objective, including nonuniform
+        # means and unequal target covariances, instead of repeating mu[0].
+        identity = torch.eye(self.n_var, dtype=self.mu1.dtype, device=self.mu1.device)
+        p1 = torch.linalg.solve(self.Sigma1, identity)
+        p2 = torch.linalg.solve(self.Sigma2.to(identity), identity)
+        mu2 = self.mu2.to(self.mu1)
+        solutions = []
+        for t in torch.linspace(0, 1, n_points, dtype=identity.dtype, device=identity.device):
+            precision = (1 - t) * p1 + t * p2
+            rhs = (1 - t) * (p1 @ self.mu1) + t * (p2 @ mu2)
+            solutions.append(torch.linalg.solve(precision, rhs))
+        return self._evaluate_torch(torch.stack(solutions)).detach().cpu().numpy()
 
 
 
@@ -128,9 +135,9 @@ class LinearRegreesion(BaseMOP):
         self.n_var = n_var
         self.n = 40
         # self.k = n_obj
-        np.random.seed(0)
-        self.X = Tensor( np.random.rand(self.n, self.p) )
-        self.Y = Tensor( np.random.rand(self.n, n_obj) )
+        rng = np.random.RandomState(0)
+        self.X = Tensor(rng.rand(self.n, self.p))
+        self.Y = Tensor(rng.rand(self.n, n_obj))
 
     def _evaluate_torch(self, W: torch.Tensor):
         # W.shape: (n_prob, p)

@@ -1,126 +1,105 @@
-# Paper: https://openreview.net/pdf?id=S2-j0ZegyrE
-# Paper name: Profiling Pareto Front With Multi-Objective Stein Variational Gradient Descent
-import torch
-import math
-from torch.autograd import grad
-from libmoon.solver.gradient.methods.core.mgda_core import solve_mgda
-from libmoon.solver.gradient.methods.base_solver import GradBaseSolver
-from libmoon.solver.gradient.methods.core import BaseCore
+"""MOO-SVGD transports minimum-norm decision gradients between particles.
 
-def kernel_functional_rbf(losses, bandwidth=5e-6):
-    '''
-        input losses: (n_prob, n_obj)
-        output kernel_matrix: (n_prob, n_prob)
-        comments: This function is used to compute the kernel matrix for SVGD.
-    '''
-    losses = torch.Tensor(losses)
-    n = losses.shape[0]
-    pairwise_distance = torch.norm(losses[:, None] - losses, dim=2).pow(2)
-    h = median(pairwise_distance) / math.log(n)
-    # A = 5e-6  # Noted, this bandwith parameter is important.
-    kernel_matrix = torch.exp(-pairwise_distance / bandwidth*h)  # 5e-6 for zdt1,2,3, zxy, Dec 5, 2023
-    return kernel_matrix
+The default kernel retains the author's explicit no-bracket convention in
+https://github.com/gnobitab/MultiObjectiveSampling/blob/main/zdt/moosvgd.py.
+"""
+import math
+import torch
+from .core.mgda_core import solve_mgda
+from .base_solver import GradBaseSolver
+
 
 def median(tensor):
+    flat = tensor.detach().flatten().sort().values
+    n = len(flat)
+    return (flat[(n-1)//2] + flat[n//2]) / 2
+
+
+def kernel_functional_rbf(losses, bandwidth=5e-6, mode='legacy'):
+    """legacy: exp(-d2/bandwidth * median(d2)/log(n)); fixed: exp(-d2/bandwidth).
+
+    Bandwidth in fixed mode is the squared-distance denominator, not its sqrt.
+    Median is detached, matching the original implementation. Singleton legacy
+    kernel has value one and zero derivative (no repulsion).
     """
-        torch.median() acts differently from np.median(). We want to simulate numpy implementation.
+    if not math.isfinite(bandwidth) or bandwidth <= 0:
+        raise ValueError('bandwidth must be positive and finite')
+    if losses.ndim != 2 or len(losses) == 0 or not torch.isfinite(losses).all():
+        raise ValueError('Expected a nonempty finite loss matrix')
+    distance = ((losses[:, None] - losses[None, :]) ** 2).sum(dim=2)
+    if mode == 'legacy':
+        h = median(distance) / math.log(len(losses)) if len(losses) > 1 else distance.new_zeros(())
+        return torch.exp(-distance / bandwidth * h)
+    if mode == 'fixed':
+        return torch.exp(-distance / bandwidth)
+    raise ValueError("kernel mode must be 'legacy' or 'fixed'")
+
+
+def get_svgd_gradient(Jacobian_array, inputs, losses, bandwidth=5e-6, kernel_mode='legacy',
+                      gradient_normalization='none'):
+    """Return the descent gradient (particles, decision dimensions).
+
+    Assumes each particle's losses depend on its own decision vector. Transporting
+    objective coefficients before multiplying by the recipient's Jacobian is not
+    equivalent when the particles have different Jacobians.
+
+    ``particle_l2`` normalizes each objective/variable column across particles,
+    matching the normalization axis in the author's ZDT runner. It affects only
+    MGDA and transport; kernel repulsion uses the original objective Jacobian.
+    This is not full reproduction of that runner: exact MGDA endpoint weights,
+    optimizer settings, and projection bounds remain LibMOON's conventions.
     """
-    tensor = tensor.detach().flatten()
-    tensor_max = tensor.max()[None]
-    return (torch.cat((tensor, tensor_max)).median() + tensor.median()) / 2.
-
-
-def get_svgd_gradient(Jacobian_array, inputs, losses):
-    '''
-        :param Jacobian_array.shape: (n_prob, n_obj, n_var)
-        :param inputs.shape: (n_prob, n_var)
-        :param losses.shape: (n_prob, n_obj)
-
-        Return: gradient: (n_prob, n_obj). Please change the output to (n_prob, n_obj).
-    '''
-    n_prob = inputs.size(0)
-    # G shape (n_prob, n_obj, n_var)
-    g_w = [0] * n_prob
-    # What is gw?
-    for idx in range(n_prob):
-        g_w[idx] = torch.Tensor( solve_mgda(Jacobian_array[idx], return_coeff=False) )
-    g_w = torch.stack(g_w)  # (n_prob, n_var)
-    # See https://github.com/activatedgeek/svgd/issues/1#issuecomment-649235844 for why there is a factor -0.5
-    kernel = kernel_functional_rbf(losses)
-    if inputs is None:
-        kernel_grad = torch.zeros_like(g_w)
-    else:
-        # ensure inputs requires_grad for autograd
-        inputs_req = inputs if inputs.requires_grad else inputs.clone().detach().requires_grad_(True)
-        kg = grad(kernel.sum(), inputs_req, allow_unused=True)[0]
-        kernel_grad = -0.5 * kg if kg is not None else torch.zeros_like(g_w)
-    gradient = (kernel.mm(g_w) - kernel_grad) / float(n_prob)
-    return gradient
-
+    jac = Jacobian_array.detach()
+    if jac.ndim != 3 or jac.shape[:2] != losses.shape or jac.shape[0] != len(inputs):
+        raise ValueError('Jacobian, losses, and inputs have inconsistent dimensions')
+    if not torch.isfinite(jac).all():
+        raise ValueError('SVGD Jacobians must be finite')
+    if gradient_normalization not in ('none', 'particle_l2'):
+        raise ValueError("gradient_normalization must be 'none' or 'particle_l2'")
+    transport_jac = (torch.nn.functional.normalize(jac, dim=0)
+                     if gradient_normalization == 'particle_l2' else jac)
+    alpha = torch.stack([solve_mgda(row) for row in transport_jac])
+    gradients = torch.einsum('pm,pmn->pn', alpha, transport_jac)
+    loss_var = losses.detach().clone().requires_grad_(True)
+    kernel = kernel_functional_rbf(loss_var, bandwidth=bandwidth, mode=kernel_mode)
+    # Half the full symmetric kernel derivative removes double counting.
+    derivative = torch.autograd.grad(kernel.sum(), loss_var)[0]
+    repulsion_in_descent = .5 * torch.einsum('pm,pmn->pn', derivative, jac)
+    return ((kernel.detach() @ gradients + repulsion_in_descent) / len(losses)).detach()
 
 
 def get_svgd_alpha_array(Jacobian_array, loss_array, input):
-    '''
-        :param Jacobian_array.shape: (n_prob, n_obj, n_var)
-        :param losses.shape: (n_prob, n_obj)
-        :param inputs.shape: (n_prob, n_var)
-        Return: gradient: (n_prob, n_obj). Please change the output to (n_prob, n_obj).
-    '''
-    # Jacobian_array
-    n_prob, n_obj, n_var = Jacobian_array.size()
-    alpha_mgda_array = torch.stack([solve_mgda(Jacobian_array[idx]) for idx in range(n_prob)]).double()
-    # shape (n_prob, n_obj)
-    loss_var = torch.Tensor(loss_array).double().requires_grad_(True)
-    kernel = kernel_functional_rbf(loss_var).double()
-    # shape (n_prob, n_prob)
-    alpha1 = kernel.detach().mm(alpha_mgda_array)  # (n_prob, n_obj)
-    alpha2 = grad(kernel.sum(), loss_var, allow_unused=True)[0]  # (n_prob, n_obj) or None
-    if alpha2 is None:
-        alpha2 = torch.zeros_like(alpha1)
-    alpha2 = -0.5 * alpha2  # (n_prob, n_var)
-    return (alpha1-alpha2) / n_prob
-    # See https://github.com/activatedgeek/svgd/issues/1#issuecomment-649235844 for why there is a factor -0.5
-    # kernel = kernel_functional_rbf(losses)
-    # kernel_grad = -0.5 * torch.autograd.grad(kernel.sum(), input, allow_unused=True)[0]   # (n_prob, n_var)
-    # gradient = (kernel.mm(g_w) - kernel_grad) / n_prob
+    raise NotImplementedError('SVGD transports decision gradients; use get_svgd_gradient, not local objective weights')
 
-class MOOSVGDCore(BaseCore):
-    def __init__(self, n_var, prefs):
+
+class MOOSVGDCore:
+    def __init__(self, n_var, prefs, bandwidth=5e-6, kernel_mode='legacy',
+                 gradient_normalization='none'):
         self.core_name = 'MOOSVGDCore'
-        self.n_var = n_var
-        self.prefs = prefs
+        self.bandwidth, self.kernel_mode = bandwidth, kernel_mode
+        if gradient_normalization not in ('none', 'particle_l2'):
+            raise ValueError("gradient_normalization must be 'none' or 'particle_l2'")
+        self.gradient_normalization = gradient_normalization
+        kernel_functional_rbf(torch.zeros(1, 2), bandwidth, kernel_mode)
 
-    def get_alpha_array(self, Jacobian_arr, losses_arr):
-        '''
-            Input:
-            Jacobian_arr: (n_prob, m, n)
-            losses_arr: (n_prob, m)
-            Return: (n_prob, m)
-        '''
-        alpha_array = get_svgd_alpha_array(Jacobian_arr, losses_arr, None)
-        return alpha_array
+    def get_gradient(self, Jacobian, inputs, losses):
+        return get_svgd_gradient(Jacobian, inputs, losses, self.bandwidth, self.kernel_mode,
+                                 self.gradient_normalization)
+
+    def get_alpha_array(self, Jacobian, losses):
+        return get_svgd_alpha_array(Jacobian, losses, None)
+
 
 class MOOSVGDSolver(GradBaseSolver):
-    def __init__(self, problem, prefs=None, step_size=1e-3, n_epoch=500, tol=1e-3, folder_name=None):
-        self.folder_name = folder_name
-        self.problem = problem
-        self.n_prob = prefs.shape[0] if prefs is not None else 0
-        self.core_solver = MOOSVGDCore(n_var=problem.n_var, prefs=prefs)
+    def __init__(self, problem, prefs=None, step_size=1e-3, n_epoch=500, tol=1e-3,
+                 folder_name=None, bandwidth=5e-6, kernel_mode='legacy',
+                 gradient_normalization='none'):
+        self.folder_name, self.problem, self.prefs = folder_name, problem, prefs
+        self.n_prob = len(prefs)
+        self.core_solver = MOOSVGDCore(problem.n_var, prefs, bandwidth, kernel_mode,
+                                      gradient_normalization)
         self.solver_name = 'MOOSVGD'
-        self.prefs = prefs
         super().__init__(step_size, n_epoch, tol, self.core_solver)
-
 
     def solve(self, x_init):
         return super().solve(self.problem, x_init, self.prefs)
-
-
-if __name__ == '__main__':
-    losses = torch.rand(10, 3)
-    kernel = kernel_functional_rbf(losses)
-    print(kernel.shape)
-
-
-
-
-

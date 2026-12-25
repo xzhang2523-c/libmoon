@@ -12,7 +12,8 @@ def soft_tche(f_arr, w, mu=1e-1, z=0, normalization=False):
         val = mu * torch.logsumexp(inner, axis=1)
         return val
     else:
-        val = mu * np.log( np.sum(np.exp(inner), axis=1) )
+        from scipy.special import logsumexp
+        val = mu * logsumexp(inner, axis=1)
         return val
 
 def soft_mtche(f_arr, w, mu=0.1, z=0, normalization=False):
@@ -42,13 +43,11 @@ def tche(f_arr, w, z=0):
             (n_prob, )
     '''
     if type(f_arr) == Tensor:
-        idx = torch.argmax(w * (f_arr - z), axis=1)
-        return f_arr[torch.arange(f_arr.shape[0]), idx]
+        return torch.max(w * (f_arr - z), dim=1).values
         # return [0]
 
     elif type(f_arr) == np.ndarray:
-        idx = np.argmax(w * (f_arr - z), axis=1)
-        return f_arr[np.arange(f_arr.shape[0]), idx]
+        return np.max(w * (f_arr - z), axis=1)
         # return np.max(w * (f_arr - z), axis=1)
     else:
         raise Exception('type not supported')
@@ -66,35 +65,50 @@ def ls(f_arr, w, z=0):
 
 
 def invagg(f_arr, w, z=1):
+    """Inverse product scalarization on the strict domain ``f < z``.
+
+    ``z`` must be a fixed admissible upper reference for every evaluated
+    objective. Invalid gaps are rejected before fractional powers or an
+    optimizer update; values are never clipped or rescaled implicitly.
+    """
     elem_arr = (z - f_arr)
-    elem_arr = torch.pow(elem_arr, w)
     if type(f_arr) == Tensor:
+        if not bool((torch.isfinite(elem_arr) & (elem_arr > 0)).all()):
+            raise ValueError('InvAgg requires finite positive reference gaps (f < z); '
+                             'normalize objectives or choose a fixed admissible reference z before optimization')
+        elem_arr = torch.pow(elem_arr, w)
         return 1 / torch.prod(elem_arr, axis=1)
     else:
+        if not np.all(np.isfinite(elem_arr) & (elem_arr > 0)):
+            raise ValueError('InvAgg requires finite positive reference gaps (f < z); '
+                             'normalize objectives or choose a fixed admissible reference z before optimization')
+        elem_arr = np.power(elem_arr, w)
         return 1 / np.prod(elem_arr, axis=1)
 
 
 def pbi(f_arr, w, coeff=1, z=0):
+    f_arr = f_arr - z
     if type(f_arr) == Tensor:
-        w0 = w / torch.norm(w, dim=1).unsqueeze(1)
+        w0 = w / torch.linalg.vector_norm(w, dim=-1, keepdim=True)
         d1 = torch.sum(f_arr * w0, axis=1)
         d2 = torch.norm(f_arr - d1.unsqueeze(1) * w0, dim=1)
         return d1 + coeff * d2
     else:
-        w0 = w / np.linalg.norm(w)
+        w0 = w / np.linalg.norm(w, axis=-1, keepdims=True)
         d1 = np.sum(f_arr * w0, axis=1)
-        d2 = np.linalg.norm(f_arr - np.outer(d1, w0), axis=1)
+        d2 = np.linalg.norm(f_arr - d1[:, None] * w0, axis=1)
         return d1 + coeff * d2
 
 def cosmos(f_arr, w, coeff=10, z=0):
+    f_arr = f_arr - z
     if type(f_arr) == Tensor:
-        w0 = w / torch.norm(w, dim=1).unsqueeze(1)
+        w0 = w / torch.linalg.vector_norm(w, dim=-1, keepdim=True)
 
         d1 = torch.sum(f_arr * w0, axis=1)
         d2 = d1 / torch.norm(f_arr, dim=1)
         return d1 - coeff * d2
     else:
-        w0 = w / np.linalg.norm(w)
+        w0 = w / np.linalg.norm(w, axis=-1, keepdims=True)
         d1 = np.sum(f_arr * w0, axis=1)
         d2 = d1 / np.linalg.norm(f_arr, axis=1)
         return d1 - coeff * d2

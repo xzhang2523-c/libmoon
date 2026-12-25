@@ -153,7 +153,11 @@ def grad_multi_sweep(mo_obj_val,ref_point):
         temp_ref_point = np.delete(temp_ref_point,k,axis = 0)
         temp_ref_point = tuple(temp_ref_point)
         hv_instance = HyperVolume(temp_ref_point)
-        sorted_P = copy.copy(mo_obj_val[:,P])
+        # Points with undefined derivatives still occlude the boxes of smooth
+        # points. Keep them in the sweep, while retaining the zero convention
+        # for their own derivatives. Exterior points contribute no volume.
+        sweep_indices = np.flatnonzero(np.all(mo_obj_val <= ref_point[:, None], axis=0))
+        sorted_P = copy.copy(mo_obj_val[:,sweep_indices])
         # descending order sorting
         sort_order= np.argsort(-sorted_P[k,:])
         sorted_P = sorted_P[:,sort_order]
@@ -164,7 +168,7 @@ def grad_multi_sweep(mo_obj_val,ref_point):
         Q = list()
         for i in range(sorted_P.shape[1]):
             Q.append(tuple(sorted_P[:,i]))
-        queue_index = len(P) # this initialization is actually index of last queue entry +1. The +1 is convenient because the while loop will always update the index by -1, so it all matches up in the end
+        queue_index = len(sweep_indices)
         T = list()
         while (len(Q) > 0):
             # take last element in list
@@ -182,8 +186,9 @@ def grad_multi_sweep(mo_obj_val,ref_point):
             # queue_index is the index of q
             queue_index = queue_index - 1 # -1 because the counter is always lagging 1 and it was initialized with +1
             # mo_sol_index is the index of q in mo_obj_val
-            mo_sol_index = P[sort_order[queue_index]]
-            hv_grad[k,mo_sol_index] = hv_contribution
+            mo_sol_index = sweep_indices[sort_order[queue_index]]
+            if mo_sol_index in P:
+                hv_grad[k,mo_sol_index] = hv_contribution
 
             ## add q to T and remove points dominated by q
             # initialize T by q in first iteration

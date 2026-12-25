@@ -1,23 +1,26 @@
 import os.path
 
-from solver.moea.moead import MOEAD
+from libmoon.solver.moea.moead import MOEAD
 import numpy as np
 import argparse
 import time
 from pymoo.indicators.hv import HV
-from libmoon.util_global.constant import FONT_SIZE, problem_dict, root_name
+from libmoon.util.constant import FONT_SIZE, root_name
+from libmoon.util import get_problem
 
-from solver.moea.utils.genetic_operator import cross_sbx, mut_pm
-from solver.moea.utils.utils_ea import neighborhood_selection, OperatorDE
+from libmoon.solver.moea.utils.genetic_operator import cross_sbx, mut_pm
+from libmoon.solver.moea.utils.utils_ea import neighborhood_selection, OperatorDE
 
 from matplotlib import pyplot as plt
-from solver.pfl.model.simple import PFLModel
+from libmoon.model.simple import PFLModel
 import torch
 from torch import Tensor
 from torch.optim import Adam
 
 from torch.autograd import Variable
-from libmoon.metrics.metrics import get_MMS, pref2angle, angle2pref
+from scipy.spatial.distance import cdist
+from libmoon.metrics.metrics import compute_lmin
+from libmoon.util.prefs import pref2angle, angle2pref
 
 import pickle
 
@@ -41,6 +44,11 @@ class MOEAD_PFL(MOEAD):
               pop_size: int = 100,
               ) -> None:
 
+        selected_problem = self.mop if mop is None else mop
+        if selected_problem is None or selected_problem.n_obj != 2:
+            raise ValueError('Legacy MOEAD_PFL currently supports two objectives')
+        if args is None or isinstance(args.n_pfl_update, bool) or not isinstance(args.n_pfl_update, int) or args.n_pfl_update < 1:
+            raise ValueError('n_pfl_update must be a positive integer')
         super().setup(mop, args, max_gen, pop_size)
         self.pfl_model = PFLModel(self.mop.n_obj)
 
@@ -51,8 +59,7 @@ class MOEAD_PFL(MOEAD):
     def pfl_update(self):
         loss_arr = []
 
-        angle_ts = pref2angle(self.ref_vec, self.mop.n_obj)
-        angle_ts = torch.Tensor( angle_ts )
+        angle_ts = torch.as_tensor(pref2angle(self.ref_vec), dtype=torch.float32).reshape(-1, 1)
 
         for idx in range(500):
             pred_y = self.pfl_model.forward( angle_ts )
@@ -76,14 +83,16 @@ class MOEAD_PFL(MOEAD):
     def pref_adjust(self):
         pref = self.ref_vec
         pref_old = np.copy(pref)
-        angle = pref2angle(pref, self.mop.n_obj)
-        angle_ts = Variable( Tensor(angle), requires_grad=True )
+        angle = pref2angle(pref)
+        angle_ts = Variable(torch.as_tensor(angle, dtype=torch.float32).reshape(-1, 1), requires_grad=True)
         angle_optimizer = Adam([angle_ts], lr=0.01)
 
         loss_arr = []
         for idx in range(1000):
             pred_y = self.pfl_model.forward(angle_ts)
-            mms = get_MMS( pred_y )
+            # The MMS objective is the minimum pairwise Euclidean spacing.
+            # Adam minimizes, so negate it for the paper's projected ascent.
+            mms = -compute_lmin(pred_y)
             angle_optimizer.zero_grad()
             mms.backward()
             loss_arr.append(mms.item())
@@ -91,7 +100,7 @@ class MOEAD_PFL(MOEAD):
             angle_optimizer.step()
             angle_ts.data = torch.clip(angle_ts.data, 1e-3, np.pi/2-1e-3)
 
-        pref_ts = angle2pref(angle_ts, self.mop.n_obj)
+        pref_ts = angle2pref(angle_ts)
         self.ref_vec = pref_ts.detach().numpy()
 
 
@@ -122,6 +131,7 @@ class MOEAD_PFL(MOEAD):
 
             self.pfl_update()
             pref_old = self.pref_adjust()
+            self.neighbors = np.argsort(cdist(self.ref_vec, self.ref_vec), axis=1)[:, :self.n_neighbors]
             print('adjust at {}'.format(self.gen))
 
             use_plt=False
@@ -159,7 +169,7 @@ if __name__ == '__main__':
     parser.add_argument('--problem-name', type=str, default='RE24')  # should be in lowwer case
 
     args = parser.parse_args()
-    problem = problem_dict[args.problem_name]
+    problem = get_problem(args.problem_name)
     ref_point = np.array(1.2 * np.ones(problem.n_obj))
     ind = HV(ref_point=ref_point)
 
@@ -174,7 +184,7 @@ if __name__ == '__main__':
 
     # statistics and save.
     hv_val = ind.do(alg.pop.F)
-    mms = get_MMS(alg.pop.F)
+    mms = compute_lmin(alg.pop.F)
 
     print('hv: {:.4f}'.format(hv_val))
     print('mms: {:.4f}'.format(mms))

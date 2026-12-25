@@ -1,0 +1,242 @@
+name: LibMOON+ acceptance
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: acceptance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+  PYTHONNOUSERSITE: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  MPLBACKEND: Agg
+  CUDA_VISIBLE_DEVICES: "-1"
+  MUJOCO_GL: disable
+
+jobs:
+  package:
+    name: Build wheel from source archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - run: python -m pip install ruff==0.11.13 build==1.2.2.post1 twine==6.1.0
+      - name: Static checks and historical results
+        run: |
+          python -m compileall -q libmoon tests scripts examples
+          ruff check libmoon tests scripts examples
+          python -I scripts/verify_results.py
+      - name: Build and compare archive contents with this checkout
+        run: |
+          python -m build
+          python -m twine check dist/*.whl dist/*.tar.gz
+          python -I scripts/verify_bundle.py --directory dist --create-manifest
+          python -I scripts/verify_bundle.py --directory dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  minimal:
+    name: Base install and README
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-${{ github.sha }}
+          path: dist
+      - name: Run the user example in a clean base environment
+        run: |
+          python -I scripts/verify_bundle.py --directory dist
+          python -m venv "$RUNNER_TEMP/minimum"
+          py="$RUNNER_TEMP/minimum/bin/python"
+          "$py" -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          "$py" -m pip install dist/*.whl -c constraints/cpu-tested.txt
+          "$py" -m pip freeze --all > minimum.txt
+          "$py" -I scripts/check_minimal_readme.py --output-dir reports/README
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: minimal-${{ github.sha }}
+          path: |
+            minimum.txt
+            reports/
+          retention-days: 14
+
+  tests:
+    name: ${{ matrix.os }} • Python ${{ matrix.python }} • ${{ matrix.profile }}
+    needs: package
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.11", profile: full}
+          - {os: windows-latest, python: "3.12", profile: current}
+          - {os: ubuntu-latest, python: "3.11", profile: baseline}
+          - {os: ubuntu-latest, python: "3.12", profile: baseline}
+          - {os: windows-latest, python: "3.11", profile: baseline}
+    env:
+      PROFILE: ${{ matrix.profile }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: |
+            setup.py
+            requirements-ci.txt
+            constraints/*.txt
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-${{ github.sha }}
+          path: dist
+      - name: Verify input and create an isolated environment
+        shell: python
+        run: |
+          import os, pathlib, subprocess, sys, venv
+          subprocess.run([sys.executable, "-I", "scripts/verify_bundle.py", "--directory", "dist"], check=True)
+          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "libmoon"
+          venv.create(root, with_pip=True)
+          with open(os.environ["GITHUB_PATH"], "a", encoding="utf8") as stream:
+              print(root / ("Scripts" if os.name == "nt" else "bin"), file=stream)
+          pathlib.Path("reports").mkdir()
+      - name: Install the selected CPU profile and the exact wheel
+        run: |
+          python -c "import sys; assert sys.prefix != sys.base_prefix; print(sys.executable)"
+          python -m pip install --upgrade pip
+          wheel=(dist/*.whl)
+          if [[ "$PROFILE" == baseline ]]; then
+            python -m pip install torch==2.2.1 torchvision==0.17.1 --index-url https://download.pytorch.org/whl/cpu
+            python -m pip install -r requirements-ci.txt "${wheel[0]}[dev,mobo]"
+          else
+            python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+            python -m pip install "${wheel[0]}[dev,mobo-modern,value-only-ea]" -c constraints/cpu-tested.txt
+          fi
+          if [[ "$PROFILE" == full ]]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends libgmp-dev
+            python -m pip install Cython setuptools wheel -c constraints/linux-morl-tested.txt
+            python -m pip install --no-build-isolation "${wheel[0]}[morl-gpils]" \
+              -c constraints/cpu-tested.txt -c constraints/linux-morl-tested.txt
+          fi
+          python -m pip check
+          python -I -c "import libmoon, sys, pathlib; assert pathlib.Path(libmoon.__file__).is_relative_to(sys.prefix)"
+      - name: Source tests and required CPU cases
+        run: |
+          if [[ "$PROFILE" == full ]]; then
+            python -m coverage run -m pytest -q --junitxml=reports/source.xml
+            python -m coverage json -o reports/coverage.json
+            python -m coverage xml -o reports/coverage.xml
+            python -I scripts/ci_acceptance.py --junit reports/source.xml --profile full \
+              --coverage reports/coverage.json --base "$BASE_SHA" --output reports/source.json
+          else
+            python -m pytest -q --junitxml=reports/source.xml
+            python -I scripts/ci_acceptance.py --junit reports/source.xml --profile "$PROFILE" \
+              --output reports/source.json
+          fi
+      - name: Installed wheel tests and standalone examples
+        run: |
+          python -I scripts/check_wheel.py dist/*.whl
+          python -I scripts/validate_distribution.py --with-mobo --output-dir reports/installed
+          python -I scripts/ci_acceptance.py --junit reports/installed/pytest.xml --profile "$PROFILE" \
+            --output reports/installed.json
+      - name: Required control lifecycles and independent user workflows
+        if: matrix.profile == 'full'
+        run: |
+          python -I scripts/validate_distribution.py --morl-only --output-dir reports/control
+          cd "$RUNNER_TEMP"
+          python -I "$GITHUB_WORKSPACE/scripts/validate_method_installation.py" \
+            --with-value-only --with-morl --with-gpils --output "$GITHUB_WORKSPACE/reports/methods"
+          for objectives in 3 5; do
+            for method in LS Tche; do
+              output="$GITHUB_WORKSPACE/reports/dtlz2-${objectives}-${method}.npz"
+              python -I "$GITHUB_WORKSPACE/examples/many_objective_workflow.py" --objectives "$objectives" \
+                --method "$method" --device cpu --output "$output"
+              python -I "$GITHUB_WORKSPACE/examples/many_objective_workflow.py" --verify "$output"
+            done
+          done
+      - name: Record environment
+        if: always()
+        run: |
+          mkdir -p reports
+          python -m pip freeze --all > reports/dependencies.txt
+          python --version > reports/python.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: checks-${{ matrix.os }}-${{ matrix.python }}-${{ matrix.profile }}
+          path: |
+            reports/**/*.xml
+            reports/**/*.json
+            reports/**/*.txt
+            reports/**/*.log
+          if-no-files-found: error
+          retention-days: 14
+
+  acceptance:
+    name: Verify all jobs and retain private candidate
+    if: always()
+    needs: [package, minimal, tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Require every job
+        env:
+          PACKAGE: ${{ needs.package.result }}
+          MINIMAL: ${{ needs.minimal.result }}
+          TESTS: ${{ needs.tests.result }}
+        run: |
+          test "$PACKAGE" = success
+          test "$MINIMAL" = success
+          test "$TESTS" = success
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-${{ github.sha }}
+          path: candidate
+      - name: Verify hashes and bind the source revision
+        working-directory: candidate
+        run: |
+          sha256sum -c SHA256SUMS
+          printf '%s\n' "$GITHUB_SHA" > COMMIT
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: LibMOON-Plus-${{ github.sha }}
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 30

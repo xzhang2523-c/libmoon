@@ -12,10 +12,13 @@ class F1(BaseMOP):
                  n_cons: int = 0,
                  ) -> None:
 
+        if isinstance(n_var, bool) or not isinstance(n_var, (int, np.integer)) or n_var < 3:
+            raise ValueError('F1 requires at least three variables for its odd/even groups')
+        if n_obj not in (None, 2):
+            raise ValueError('F1 has two objectives')
+        super().__init__(n_var=n_var, n_obj=2, n_cons=n_cons,
+                         lbound=torch.zeros(n_var).float(), ubound=torch.ones(n_var).float())
         self.n_dim = n_var
-        self.n_obj = 2
-        self.lbound = torch.zeros(n_var).float()
-        self.ubound = torch.ones(n_var).float()
 
     def _evaluate_torch(self, x):
         n = x.shape[1]
@@ -68,17 +71,21 @@ class F1(BaseMOP):
 
 class F7(BaseMOP):
     def __init__(self):
+        super().__init__(n_var=2, n_obj=2, lbound=torch.tensor([-1, -1]), ubound=torch.tensor([1, 1]))
         self.n_dim = 2
-        self.n_obj = 2
-        self.lbound = torch.tensor([-1, -1])
-        self.ubound = torch.tensor([1, 1])
+
+    def _evaluate_torch(self, x):
+        return self.forward(x)
+
+    def _evaluate_numpy(self, x):
+        return self.forward(torch.as_tensor(x, dtype=torch.float64)).numpy()
 
     def forward(self, theta):
         def h1(theta):
-            return torch.log(torch.max(torch.abs(0.5 * (-theta[:,0]) - 7) - torch.tanh(-theta[:,1]), torch.tensor(0.000005))) + 6
+            return torch.log(torch.max(torch.abs(0.5 * (-theta[:,0]) - 7) - torch.tanh(-theta[:,1]), theta.new_tensor(0.000005))) + 6
 
         def h2(theta):
-            return torch.log(torch.max(torch.abs(0.5 * (-theta[:,0]) + 3) - torch.tanh(-theta[:,1]) + 2, torch.tensor(0.000005))) + 6
+            return torch.log(torch.max(torch.abs(0.5 * (-theta[:,0]) + 3) - torch.tanh(-theta[:,1]) + 2, theta.new_tensor(0.000005))) + 6
 
         def g1(theta):
             return (((-theta[:,0] + 7) ** 2 + 0.1 * ((-theta[:,1]) ** 2 - 8) ** 2) / 10) - 20
@@ -87,10 +94,10 @@ class F7(BaseMOP):
             return (((-theta[:,0] - 7) ** 2 + 0.1 * ((-theta[:,1]) ** 2 - 8) ** 2) / 10) - 20
 
         def c1(theta):
-            return torch.max(torch.tanh(0.5 * theta[:,0]), torch.tensor(0.0))
+            return torch.max(torch.tanh(0.5 * theta[:,0]), theta.new_tensor(0.0))
 
         def c2(theta):
-            return torch.max(torch.tanh(-0.5 * theta[:,1]), torch.tensor(0.0))
+            return torch.max(torch.tanh(-0.5 * theta[:,1]), theta.new_tensor(0.0))
 
         def f1(theta):
             return c1(theta) * h1(theta) + c2(theta) * g1(theta)

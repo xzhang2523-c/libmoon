@@ -1,14 +1,19 @@
+from .tabular import TabularDataset, encode_features
 import torch
 import os
 import pandas as pd
+from functools import partial
 
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
 
 
-def load_dataset(path, s_label):
-    data = pd.read_csv( path )
+def prepare_features(raw, s_label='SEX', feature_set='legacy'):
+    """Apply the training feature types without requiring outcomes or groups."""
+    if feature_set not in ('baseline', 'legacy'):
+        raise ValueError('Credit feature_set must be baseline or legacy')
+    data = raw.copy()
 
     # convert categorical columns
     to_categorical = [
@@ -18,62 +23,27 @@ def load_dataset(path, s_label):
     for column in to_categorical:
         data[column] = data[column].astype('category')
 
-    data.SEX = data.SEX.replace(1, 0)   # male
-    data.SEX = data.SEX.replace(2, 1)   # female
+    if 'SEX' in data:
+        data.SEX = data.SEX.replace({1: 0, 2: 1})
+    excluded = ['default.payment.next.month', s_label]
+    if feature_set == 'baseline':
+        excluded.append('ID')
+    return data.drop(excluded, axis=1, errors='ignore')
 
-    # Scale and split
-    data1 = data.copy()
-    data1 = data1.drop(['default.payment.next.month', s_label], axis=1)
-    data1 = pd.get_dummies(data1)
 
-    x = StandardScaler().fit(data1).transform(data1)
+def load_dataset(path, s_label, return_frame=False, feature_set='legacy'):
+    data = pd.read_csv(path)
+    frame = prepare_features(data, s_label, feature_set)
+    sensitive = data[s_label].replace({1: 0, 2: 1}).values if s_label == 'SEX' else data[s_label].values
     y = data['default.payment.next.month'].values
-    s = data[s_label].values
-    return x, y, s
+    if return_frame:
+        return frame, y, sensitive
+    return encode_features(frame)[0], y, sensitive
 
 
-
-class Credit(torch.utils.data.Dataset):
-
-    def __init__(self, split, sensible_attribute='SEX'):
-        assert split in ['train', 'val', 'test']
-
-        from libmoon.util.constant import root_name
-        path = os.path.join(root_name, 'libmoon', 'problem', 'mtl', 'mtl_data', 'credit', "credit.csv")
-
-        x, y, s = load_dataset(path, sensible_attribute)
-        x = torch.from_numpy(x).float()
-        y = torch.from_numpy(y).long()
-        s = torch.from_numpy(s).long()
-
-        # train/val/test split: 70/10/20 %
-        x_train, x_test, y_train, y_test, s_train, s_test = train_test_split(x, y, s, test_size=.2, random_state=1)
-        x_train, x_val, y_train, y_val, s_train, s_val = train_test_split(x_train, y_train, s_train, test_size=.125, random_state=1)
-
-        if split == 'train':
-            self.x = x_train
-            self.y = y_train
-            self.s = s_train
-        elif split == 'val':
-            self.x = x_val
-            self.y = y_val
-            self.s = s_val
-        elif split == 'test':
-            self.x = x_test
-            self.y = y_test
-            self.s = s_test
-        
-        print("loaded {} instances for split {}. y positives={}, {} positives={}".format(
-            len(self.y), split, sum(self.y), sensible_attribute, sum(self.s)))
-
-    
-    def __len__(self):
-        return len(self.y)
-    
-    def __getitem__(self, index):
-        return dict(data=self.x[index], labels=self.y[index], sensible_attribute=self.s[index])
-    
-    def task_names(self):
-        return None
-
-
+class Credit(TabularDataset):
+    """baseline excludes the UCI identifier; legacy preserves existing input columns."""
+    def __init__(self, split='train', sensible_attribute='SEX', data_root=None, feature_set='legacy'):
+        self.feature_set = feature_set
+        loader = partial(load_dataset, feature_set=feature_set)
+        super().__init__('credit', loader, split, sensible_attribute, data_root)

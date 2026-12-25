@@ -1,0 +1,38 @@
+{
+  "pmgda-412-cpu.npz": {
+    "sha256": "5ec93e64703bb09d1985bd5078338ed979a4f3436501912bd5367b4997ef1291",
+    "origin": "reports\\external-review-r2-20261002\\native-lp-diagnosis\\pmgda-412-cpu",
+    "particle": 23,
+    "scope": "reconstructed diagnostic fixture; not a new formal run"
+  },
+  "pmgda-412-cuda.npz": {
+    "sha256": "831a85febab16a4c38066b9c08c37b965916d6812e483924f5ff88d8b25c62d4",
+    "origin": "reports\\external-review-r2-20261002\\native-lp-diagnosis\\pmgda-412-cuda",
+    "particle": 23,
+    "scope": "reconstructed diagnostic fixture; not a new formal run"
+  },
+  "pmgda-414-cpu.npz": {
+    "sha256": "f749117af073d8d380db2422fbb1446b3e0ab0667ec3a779a2802f544e8dacb6",
+    "origin": "reports\\external-review-r2-20261002\\native-lp-diagnosis\\pmgda-414-cpu",
+    "particle": 30,
+    "scope": "reconstructed diagnostic fixture; not a new formal run"
+  },
+  "pmgda-414-cuda.npz": {
+    "sha256": "a2548b07d2f2da839bb67bbac5cb3fb8b33d1f156390e23d6ac1aef905768348",
+    "origin": "reports\\external-review-r2-20261002\\native-lp-diagnosis\\pmgda-414-cuda",
+    "particle": 30,
+    "scope": "reconstructed diagnostic fixture; not a new formal run"
+  },
+  "epo-415-cpu.npz": {
+    "sha256": "8f6098c36afe13bba6fcd8afbfc38c2b453f1c509aedede423cdcc79c5adc292",
+    "origin": "reports\\external-review-r2-20261002\\native-lp-diagnosis\\epo-415-cpu",
+    "particle": 17,
+    "scope": "reconstructed diagnostic fixture; not a new formal run"
+  },
+  "epo-415-cuda.npz": {
+    "sha256": "0e67fb22d40e67d8a064b7f22a28bbd5c9576265ab5ae7e7ab2ca3b76f19df2b",
+    "origin": "reports\\external-review-r2-20261002\\native-lp-diagnosis\\epo-415-cuda",
+    "particle": 17,
+    "scope": "reconstructed diagnostic fixture; not a new formal run"
+  }
+}

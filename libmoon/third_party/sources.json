@@ -1,0 +1,105 @@
+[
+  {
+    "repository": "https://github.com/isl-org/MultiObjectiveOptimization",
+    "commit": "bf5bbb30371489a47f6440691d8934b70f7dfc3b",
+    "license_url": "https://raw.githubusercontent.com/isl-org/MultiObjectiveOptimization/bf5bbb30371489a47f6440691d8934b70f7dfc3b/LICENSE",
+    "license_file": "MultiObjectiveOptimization-LICENSE.txt",
+    "sha256": "8e14b11d67dce4fdd693856825687427182ca0fe254c851f2a599a38b2184b48"
+  },
+  {
+    "repository": "https://github.com/dbmptr/EPOSearch",
+    "commit": "19f14dd61e1d137fe157d8abada68cba8ae04f83",
+    "license_url": "https://raw.githubusercontent.com/dbmptr/EPOSearch/19f14dd61e1d137fe157d8abada68cba8ae04f83/LICENSE",
+    "license_file": "EPOSearch-LICENSE.txt",
+    "sha256": "0b507994174f0f37bd323beb9c18ed0811e7be4b69b1b9302e25e4dc78f83cf1"
+  },
+  {
+    "repository": "https://github.com/clicumu/pyDOE2",
+    "commit": "9640636a2380bdddad5f4955e73324923a85d09c",
+    "license_url": "https://raw.githubusercontent.com/clicumu/pyDOE2/9640636a2380bdddad5f4955e73324923a85d09c/LICENSE",
+    "license_file": "pyDOE2-LICENSE.txt",
+    "sha256": "e9a91c65fdabf300ca47779df468611de767b3fc86ead8fefaa406fed2acfb00"
+  },
+  {
+    "repository": "https://github.com/tianheyu927/PCGrad",
+    "commit": "c5fbd7c856526373828074f06875230f7f3ee79e",
+    "source_file": "PCGrad_tf.py",
+    "source_sha256": "1bd41ed5b6ed0cb745f2b2d7892336acb318323f057c29f077be4c6ce6a4d179",
+    "license_url": "https://raw.githubusercontent.com/tianheyu927/PCGrad/c5fbd7c856526373828074f06875230f7f3ee79e/LICENSE",
+    "license_file": "PCGrad-LICENSE.txt",
+    "sha256": "40d9fc5e5284230fbbaab409b147923daa39c9400194ab45a5fdeac3de948ceb",
+    "local_component": "solver/gradient/methods/core/pcgrad_core.py",
+    "adaptation": "Paper Algorithm1 other-task permutations, independent saved RNG, float64 geometry, zero-target skip, sum shared direction; MultiMNIST trainer preserves original private-head gradients. Not TensorFlow runtime parity."
+  },
+  {
+    "repository": "https://github.com/Cranial-XIX/FAMO",
+    "commit": "0a6ad06dbdd55fce73ec01e3a175c2498cd1e5e9",
+    "source_file": "famo.py",
+    "source_sha256": "3673c44252da7073a05706e8b06b657e7293dc1586bb15b104144cddcdfd4003",
+    "license_url": "https://raw.githubusercontent.com/Cranial-XIX/FAMO/0a6ad06dbdd55fce73ec01e3a175c2498cd1e5e9/LICENSE",
+    "license_file": "FAMO-LICENSE.txt",
+    "sha256": "310c752adfbbf222690c165ae1dae4a67226b426cfb4de15c27e5de43129a7e6",
+    "local_component": "solver/gradient/methods/core/famo_core.py",
+    "adaptation": "Author loss/state math and defaults; explicit shared-only gradient clipping, same-batch training-mode post-model no_grad loss; separate task-logit Adam and lower-bound checkpoint; no task Jacobian."
+  },
+  {
+    "repository": "https://github.com/OptMN-Lab/fairgrad",
+    "commit": "b58bce810e57288f7bf2c4c9effb7133b856739a",
+    "source_file": "methods/weight_methods.py",
+    "source_sha256": "770fbc9b8b0c93343212ab204ea9465f87fd0143e7ff94a644bf86a714cde31f",
+    "license_url": "https://raw.githubusercontent.com/OptMN-Lab/fairgrad/b58bce810e57288f7bf2c4c9effb7133b856739a/LICENSE",
+    "license_file": "FairGrad-LICENSE.txt",
+    "sha256": "bd7835433e250a54ef31e2228c61e9fb397f63075d803b99c0ff7af5d1057aa7",
+    "local_component": "solver/gradient/methods/core/fairgrad_core.py",
+    "adaptation": "Supervised raw-Gram least-squares, uniform restart, original task backwards, task-count shared scaling then shared-only clipping, unweighted private CE; float64 input extension; status validation and epoch state counter."
+  },
+  {
+    "repository": "https://github.com/mit-gfx/PGMORL",
+    "commit": "71fd9ac1128ca129de4a7c8725d5f650e329379f",
+    "license_file": "PGMORL-LICENSE.txt",
+    "sha256": "4be9d72e4185f5aa77b21fa04474849821e57cd0f42613393a5a565aa34e9c33",
+    "local_component": "problem/morl/pgmorl.py and problem/morl/assets/pgmorl",
+    "adaptation": "Explicit Gymnasium/MuJoCo3 migration, source reward/reset/termination formulas, neutral Hopper3 scalar return repair, retained original XML and compiler conversion provenance"
+  },
+  {
+    "repository": "https://github.com/Farama-Foundation/MO-Gymnasium",
+    "commit": "0de7086e0c8227f5c9b874d493661d7a8ac539ee",
+    "license_file": "MO-Gymnasium-LICENSE.txt",
+    "sha256": "04839b4a57b41b7173ca4c6cfabc41b78d58d74dae62c91c608a589cfaaf3f39",
+    "local_component": "problem/morl/swimmer.py",
+    "adaptation": "Modern Swimmer-v5 vector reward convention; optional Gymnasium/MuJoCo runtime assets"
+  },
+  {
+    "repository": "https://github.com/Cranial-XIX/CAGrad",
+    "commit": "dc3d48152b6196945cfd56144879b9d42353b095",
+    "source_file": "nyuv2/utils.py",
+    "source_sha256": "caa8832ed145ce4c3f2e7b18fe711158e6ebe6f7ba093a058201262ff36a0293",
+    "license_url": "https://raw.githubusercontent.com/Cranial-XIX/CAGrad/dc3d48152b6196945cfd56144879b9d42353b095/LICENSE",
+    "license_file": "CAGrad-LICENSE.txt",
+    "sha256": "38fc80a710d57d0a90a7d2c20e198d20872ff0a2faeac120d54ef3c9d33bea21",
+    "local_component": "solver/gradient/methods/core/cagrad_core.py",
+    "adaptation": "NYUv2 supervised dual/rescale=1, alpha=0.5; task-count shared scaling and raw private task gradients; generalization from three to arbitrary task count; float64 dtype extension; no silent dual failure."
+  },
+  {
+    "repository": "https://github.com/AvivNavon/nash-mtl",
+    "commit": "cce18403ef5557a6b30f4ba43b896117107d6902",
+    "source_file": "methods/weight_methods.py",
+    "source_sha256": "11523428cff4ea94145bf6907adcd4fae52be139c9e07ef8223bfe7a57e7e69f",
+    "license_url": "https://raw.githubusercontent.com/AvivNavon/nash-mtl/cce18403ef5557a6b30f4ba43b896117107d6902/LICENSE",
+    "license_file": "NashMTL-LICENSE.txt",
+    "sha256": "02e8a1c6db9fca3c6aefba9fdde303b730e89c5c4a61eebda37ef82c76836605",
+    "local_component": "solver/gradient/methods/core/nash_mtl_core.py",
+    "adaptation": "Author CCCP/ECOS, previous-iterate schedule, Frobenius Gram normalization, weighted shared/private loss, shared-only clipping, checkpointable coefficients and explicit author-exception diagnostics."
+  },
+  {
+    "repository": "https://github.com/OptMN-Lab/SDMGrad",
+    "commit": "8333f9ec8b2194949d9d6079606dde617a5e2d6d",
+    "source_file": "methods/weight_methods.py",
+    "source_sha256": "5e0eb1de5c8640cf148f2d4de0beb82939e119dfa19ed68b45552fe4e5261bde",
+    "license_url": "https://raw.githubusercontent.com/OptMN-Lab/SDMGrad/8333f9ec8b2194949d9d6079606dde617a5e2d6d/LICENSE",
+    "license_file": "SDMGrad-LICENSE.txt",
+    "sha256": "4a792cf869435b7738a10bbb4b0459e9cd739d472a7eae7b873f4713ac81aac4",
+    "local_component": "solver/gradient/methods/core/sdmgrad_core.py",
+    "adaptation": "Supervised lambda0.3,20 projected SGD steps,lr10,momentum0.5 reset each model update; independent three-sample buffers; explicit positive pooled-self-norm scale repair; FP64 Gram/coefficient arithmetic with FP32 model gradients/output to correct reduction-sensitive trajectories; explicit author_float32 v1 checkpoint compatibility; task-count shared scaling and raw private gradients from three samples; checkpointable simplex and sampling state."
+  }
+]

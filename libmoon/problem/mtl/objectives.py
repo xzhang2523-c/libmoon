@@ -31,14 +31,14 @@ class CrossEntropyLoss(torch.nn.CrossEntropyLoss):
 
 class BinaryCrossEntropyLoss(torch.nn.BCEWithLogitsLoss):
     def __init__(self, label_name='labels', logits_name='logits', pos_weight=None):
-        super().__init__(reduction='mean', pos_weight=torch.Tensor([pos_weight]).cuda() if pos_weight else None)
+        super().__init__(reduction='mean', pos_weight=torch.tensor([pos_weight]) if pos_weight is not None else None)
         self.label_name = label_name
         self.logits_name = logits_name
     def __call__(self, logits, **kwargs):
         # logits = kwargs[self.logits_name]
         labels = kwargs[self.label_name]
         if logits.ndim == 2:
-            logits = torch.squeeze(logits)
+            logits = logits.squeeze(-1)
         if labels.dtype != torch.float:
             labels = labels.float()
         return super().__call__(logits, labels)
@@ -53,7 +53,7 @@ class MSELoss(torch.nn.MSELoss):
         logits = kwargs['logits']
         labels = kwargs[self.label_name]
         if logits.ndim == 2:
-            logits = torch.squeeze(logits)
+            logits = logits.squeeze(-1)
         return super().__call__(logits, labels)
 
 
@@ -72,6 +72,7 @@ class L2Regularization():
 
 
 class DDPHyperbolicTangentRelaxation():
+    """Historical total-sample-weighted surrogate, not a conditional DP gap."""
 
     def __init__(self, label_name='labels', logits_name='logits', s_name='sensible_attribute', c=1):
         self.label_name = label_name
@@ -79,8 +80,8 @@ class DDPHyperbolicTangentRelaxation():
         self.s_name = s_name
         self.c = c
 
-    def __call__(self, **kwargs):
-        logits = kwargs[self.logits_name]
+    def __call__(self, logits=None, **kwargs):
+        logits = kwargs[self.logits_name] if logits is None else logits
         labels = kwargs[self.label_name]
         sensible_attribute = kwargs[self.s_name]
 
@@ -94,6 +95,7 @@ class DDPHyperbolicTangentRelaxation():
 
 
 class DEOHyperbolicTangentRelaxation():
+    """Historical total-sample-weighted surrogate, not a conditional TPR gap."""
 
     def __init__(self, label_name='labels', logits_name='logits', s_name='sensible_attribute', c=1):
         self.label_name = label_name
@@ -111,6 +113,3 @@ class DEOHyperbolicTangentRelaxation():
         s_positive = logits[(~sensible_attribute.bool()) & (labels == 1)]
         return 1 / n * torch.abs(torch.sum(torch.tanh(self.c * torch.relu(s_positive))) - torch.sum(
             torch.tanh(self.c * torch.relu(s_negative))))
-
-
-

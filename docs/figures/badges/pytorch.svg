@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="141" height="20" viewBox="0 0 141 20" role="img" aria-label="PyTorch 2.2.1 through 2.6.x">
+  <title>PyTorch 2.2.1 through 2.6.x</title>
+  <defs>
+    <linearGradient id="shine" x2="0" y2="100%">
+      <stop stop-color="#fff" stop-opacity=".1"/>
+      <stop offset="1" stop-opacity=".1"/>
+    </linearGradient>
+    <clipPath id="badge"><rect width="141" height="20" rx="3"/></clipPath>
+  </defs>
+  <g clip-path="url(#badge)">
+    <path fill="#555" d="M0 0h56v20H0z"/>
+    <path fill="#ce4b27" d="M56 0h85v20H56z"/>
+    <rect width="141" height="20" fill="url(#shine)"/>
+  </g>
+  <g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">
+    <text x="28" y="14" textLength="44" lengthAdjust="spacingAndGlyphs">PyTorch</text>
+    <text x="98.5" y="14" textLength="73" lengthAdjust="spacingAndGlyphs">≥2.2.1, &lt;2.7</text>
+  </g>
+</svg>

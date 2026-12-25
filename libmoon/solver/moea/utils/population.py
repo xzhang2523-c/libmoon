@@ -1,7 +1,7 @@
 from typing import Any
 import numpy as np 
 
-from solver.moea.utils.utils_ea import dominance_min
+from libmoon.solver.moea.utils.utils_ea import dominance_min
 
 class population: 
 

@@ -10,7 +10,7 @@ from torch import Tensor
 class MultiObjectiveEnv(object):
 
     def __init__(self, env_name="deep_sea_treasure"):
-        if env_name == "dst":
+        if env_name in ("dst", "deep_sea_treasure"):
             self.env = DeepSeaTreasure()
             self.state_spec = self.env.state_spec
             self.action_spec = self.env.action_spec
@@ -30,6 +30,8 @@ class MultiObjectiveEnv(object):
             self.state_spec = self.env.state_spec
             self.action_spec = self.env.action_spec
             self.reward_spec = self.env.reward_spec
+        if not hasattr(self, 'env'):
+            raise ValueError(f'Unknown legacy multiobjective environment: {env_name}')
 
     def reset(self, env_name=None):
         ''' reset the enviroment '''
