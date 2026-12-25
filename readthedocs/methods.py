@@ -138,7 +138,11 @@ def demonstration(code, key, root, github):
         link = f"[Test source]({github(file)}) · [Test environment](../docs/TESTING.md)"
         intro = "Run the repository check in the development environment with the required backends."
     else:
-        return f"""Use `{code}` for `agg_name` in the [CPU solver](../../start/Quick_start.rst). To evaluate one loss vector, run
+        instruction = (f"Use `{code}` for `agg_name` in the [CPU solver](../../start/Quick_start.rst)."
+                       if key != "invagg" else
+                       "Use `invagg` only when every loss stays below the fixed upper reference. "
+                       "The default ZDT1 starting point violates this condition.")
+        return f"""{instruction} To evaluate one loss vector, run
 
 ```python
 import numpy as np
@@ -177,6 +181,17 @@ def evidence(key, record, data):
         text += "\n\n[CPU multi-task experiments](../results/mtl/CPU_BASELINES.md)"
     if key in {"nsga-ii", "moea-d", "sobol"}:
         text += "\n\n{download}`Value-only runs <../../../results/mtl/value_only.json>`"
+    if key in {"hypernet", "lorpman"}:
+        text += "\n\n![Preference mappings averaged over six runs](../../../results/PSL/figures/mapping.png)"
+    elif key in {"es-ls", "es-mgda", "sobol"}:
+        text += "\n\n![Hypervolume over all queries for two estimators and Sobol](../../../results/zero-order/figures/hv.png)"
+    elif key in {"dirhv-ego", "psl-mobo", "psl-dirhv-ei"}:
+        text += "\n\n![Mean hypervolume over five seeds against query count](../../../results/mobo/figures/hv-source.png)"
+    elif key in {"ls", "tche", "epo", "pmgda", "smoothtche", "cosmos"}:
+        text += "\n\n![Conditional predictions for twenty preferences on VLMOP2](../../../docs/figures/vlmop2/psl-solutions.png)"
+    elif key == "ppo":
+        text += ("\n\n[Preference-conditioned control comparison](../results/morl/README.md)"
+                 "\n\n![Six preference directions on Ant and HalfCheetah](../../../results/morl/figures/returns.png)")
     return text.strip()
 
 

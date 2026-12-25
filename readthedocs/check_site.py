@@ -46,6 +46,8 @@ def check(folder):
     edges = defaultdict(set)
     for p, page in pages.items():
         for url in page.links:
+            if "&amp;" in url:
+                errors.add(f"{p.name}: double-escaped URL {url}")
             u = urlsplit(url)
             target = unquote(u.path)
             if u.netloc or u.scheme:

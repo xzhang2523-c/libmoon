@@ -202,7 +202,8 @@ def write_project():
     emit("project/citation", "# Citation and contact\n\n" + citation.strip()
          + "\n\n## Contact\n\n" + contact + "\n\n### QQ group\n\n"
          "```{image} ../../../img/qq_group.jpg\n:alt: LibMOON QQ group QR code\n:width: 200px\n```\n\n"
-         "## Star History\n\n[Interactive star history](https://star-history.com/#xzhang2523-c/libmoon&Date)"
+         "## Star History\n\n"
+         '<a href="https://www.star-history.com/#xzhang2523-c/libmoon&amp;Date">Interactive star history</a>'
          f" · [GitHub stargazers]({GITHUB}/stargazers)\n\n[MIT license]({github('LICENSE')})")
 
 
