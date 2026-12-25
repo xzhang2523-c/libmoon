@@ -7,8 +7,8 @@ wrapper. For a batch of ``K`` decisions, ``problem.evaluate(x)`` maps
 ``(K, n_var)`` to ``(K, n_obj)``. Use a floating PyTorch tensor to
 differentiate through a supported objective.
 
-get_problem(problem_name, n_var=None, *, n_obj=None)
-----------------------------------------------------
+``get_problem(problem_name, n_var=None, *, n_obj=None)``
+--------------------------------------------------------
 
 The factory has two paths. Without ``n_obj`` the standard variable-size
 problems default to ten decision variables. With an explicit objective
@@ -50,8 +50,8 @@ The standard factory path uses case-sensitive names. For example, use
 ``"MAF1"`` without ``n_obj``. With an explicit count, the family name
 is converted to uppercase. The RE constructors set their own dimensions.
 
-ManyObjective(name="DTLZ2", *, n_obj=5, n_var=None)
----------------------------------------------------
+``ManyObjective(name="DTLZ2", *, n_obj=5, n_var=None)``
+-------------------------------------------------------
 
 This wrapper requires at least three objectives. Its ``get_pf(n_points=100,
 seed=0)`` method samples an analytical front and includes all extreme
