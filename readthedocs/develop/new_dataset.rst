@@ -2,7 +2,7 @@ Use your own dataset
 ====================
 
 The smallest data adapter in the repository is the CPU regression example
-in `custom_neural_workflow.py <https://github.com/xzhang2523-c/libmoon/blob/main/examples/custom_neural_workflow.py>`__.
+in :doc:`custom_neural_workflow.py <../catalog/examples/custom_neural_workflow>`.
 It expects four finite arrays in an NPZ file. Rows are samples.
 
 .. list-table::

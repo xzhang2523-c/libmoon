@@ -48,6 +48,12 @@ Use the [bundled wheel](../packages/) from the same checkout as the examples. Se
 - [Contours of aggregation functions](gallery/aggfuns.rst)
 - [VLMOP2 solutions and learned fronts](gallery/pareto.rst)
 
+## Repository collections
+
+The manual builds the [algorithm directory](https://libmoondocs.readthedocs.io/en/latest/catalog/methods/index.html) from the method table and paper identifiers in the root README. Each entry in [methods.py](methods.py) connects the implementation to the mathematical notes, a runnable example or a regression test, and available scores. When adding a paper identifier, add the corresponding method entry. A missing entry stops the build.
+
+The same build imports [workflow notes](../docs/), [derivations](../academic/), [reports](../results/) and [example scripts](../examples/). [records.py](records.py) renders the grouped measurements and counts. [manual.py](manual.py) extracts signatures from the Python syntax tree without importing optional backends. The generated `catalog/` is disposable and ignored by Git. Edit the underlying files. The published version of the two historical factory notes describes the active `n_obj` argument. Bundled source archives remain unchanged.
+
 ## Build locally
 
 From the repository root in a Python 3.11 environment, run
@@ -55,6 +61,7 @@ From the repository root in a Python 3.11 environment, run
 ```bash
 python -m pip install -r readthedocs/requirements.txt
 python -m sphinx -W --keep-going -b html readthedocs build/manual
+python readthedocs/check_site.py build/manual
 ```
 
 Open `build/manual/index.html`. Sphinx reads figures and recorded data from this checkout. Building the manual requires no training data, solver backends or GPU.

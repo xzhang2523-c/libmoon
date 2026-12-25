@@ -1,7 +1,7 @@
 Change the network architecture
 ===============================
 
-Start with the `three-task training loop <https://github.com/xzhang2523-c/libmoon/blob/main/examples/custom_neural_workflow.py>`__.
+Start with the :doc:`three-task training loop <../catalog/examples/custom_neural_workflow>`.
 Copy it into your project so the model, data contract and saved state can
 evolve together. The short example uses a shared encoder and three scalar
 heads. To widen the encoder, change both ends of each connection.

@@ -32,3 +32,20 @@
   .rst-content .moon-nav .toctree-wrapper:nth-child(3) { grid-row: span 2; }
 }
 .rst-content td code.literal, .rst-content dt code.literal { white-space: normal; overflow-wrap: anywhere; }
+
+/* Allow narrow screens to scroll wide equations and dense numerical tables. */
+.rst-content .math, .rst-content mjx-container[display="true"] {
+  max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: .3rem 0;
+}
+.rst-content .wy-table-responsive { overflow-x: auto; }
+.rst-content .wy-table-responsive table.docutils :is(td, th) { min-width: 6rem; }
+.rst-content .wy-table-responsive table.docutils td:first-child { min-width: 8rem; }
+.rst-content :is(p, li, h1, h2, h3) { overflow-wrap: anywhere; }
+.rst-content .moon-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rst-content .moon-nav .toctree-wrapper:nth-child(3) { grid-row: auto; }
+@media (max-width: 960px) {
+  .rst-content .moon-nav { grid-template-columns: minmax(0, 1fr); }
+}
+.rst-content p img { height: auto; }
+.rst-content section > p > a > img { max-width: 100%; }
+.rst-content .highlight-text pre { white-space: pre-wrap; overflow-wrap: anywhere; }

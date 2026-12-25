@@ -38,7 +38,7 @@ point fixed. Read ``charged``, ``failed`` and ``primary_hv`` together.
 Transfer from earlier tasks
 ---------------------------
 
-The `SMOG example <https://github.com/xzhang2523-c/libmoon/blob/main/examples/smog.py>`__
+The :doc:`SMOG example <../catalog/examples/smog>`
 uses three related source tasks and six target evaluations.
 
 .. code-block:: bash

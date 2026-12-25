@@ -69,4 +69,4 @@ with the same wheel, run
 Use Linux or WSL for the full control stack. Building pycddlib on Ubuntu
 requires a compiler toolchain and GMP headers. Supply datasets separately.
 See the `dependency definitions <https://github.com/xzhang2523-c/libmoon/blob/main/setup.py>`__
-and `device guide <https://github.com/xzhang2523-c/libmoon/blob/main/docs/DEVICE_POLICY.md>`__.
+and :doc:`device guide <../catalog/docs/DEVICE_POLICY>`.

@@ -23,7 +23,7 @@ with the repository's positive rays, run
    python -I examples/synthetic_workflow.py --verify build/rays.npz
 
 If a linear program fails, preserve the method, seed and solver status.
-The `RE37 diagnostic <https://github.com/xzhang2523-c/libmoon/blob/main/docs/RE37_EPO.md>`__
+The :doc:`RE37 diagnostic <../catalog/docs/RE37_EPO>`
 shows how to inspect an infeasible subproblem.
 
 Optimizing a population
