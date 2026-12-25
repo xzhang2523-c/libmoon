@@ -21,6 +21,10 @@ class ZDT1(BaseMOP):
                          lbound=lbound,
                          ubound=ubound, )
         self.problem_name = 'ZDT1'
+        # sqrt(f1/g) has an unbounded derivative at f1=0. Keep the true
+        # evaluation box intact, including the Pareto face x[1:]=0.
+        self.gradient_lbound = lbound.copy()
+        self.gradient_lbound[0] = 1e-5
 
     def _evaluate_torch(self, x: torch.Tensor):
         f1 = x[:, 0]
@@ -35,7 +39,7 @@ class ZDT1(BaseMOP):
         n = x.shape[-1]
         f1 = x[:, 0]
         g = 1 + 9 / (n-1) * np.sum(x[:, 1:], axis=1)
-        f2 = 1 - np.sqrt(f1 / g)
+        f2 = g * (1 - np.sqrt(f1 / g))
         return np.stack((f1, f2), axis=1)
 
     def _get_pf(self, n_points: int = 100):
@@ -73,7 +77,9 @@ class ZDT2( BaseMOP ):
 
 
 class ZDT3( BaseMOP ):
-    def __init__(self, n_var=30, n_obj=2, lbound=np.zeros(30), ubound=np.ones(30)):
+    def __init__(self, n_var=30, n_obj=2, lbound=None, ubound=None):
+        lbound = np.zeros(n_var) if lbound is None else np.array(lbound, copy=True)
+        ubound = np.ones(n_var) if ubound is None else np.array(ubound, copy=True)
         super().__init__(n_var=n_var,
                          n_obj=n_obj,
                          lbound=lbound,
@@ -93,18 +99,22 @@ class ZDT3( BaseMOP ):
         return np.stack((f1, f2), axis=1)
 
     def _get_pf(self, n_points: int = 100):
-        f1 = np.hstack([np.linspace(0, 0.0830, int(n_points / 5)),
-                        np.linspace(0.1822, 0.2578, int(n_points / 5)),
-                        np.linspace(0.4093, 0.4539, int(n_points / 5)),
-                        np.linspace(0.6183, 0.6525, int(n_points / 5)),
-                        np.linspace(0.8233, 0.8518, n_points - 4 * int(n_points / 5))])
+        # High-precision segment boundaries from pymoo's ZDT3 reference front.
+        # Coarse rounding can include dominated points in the reference set.
+        f1 = np.hstack([np.linspace(0, 0.0830015349, int(n_points / 5)),
+                        np.linspace(0.1822287800, 0.2577623634, int(n_points / 5)),
+                        np.linspace(0.4093136748, 0.4538821041, int(n_points / 5)),
+                        np.linspace(0.6183967944, 0.6525117038, int(n_points / 5)),
+                        np.linspace(0.8233317983, 0.8518328654, n_points - 4 * int(n_points / 5))])
         f2 = 1 - np.sqrt(f1) - f1 * np.sin(10 * np.pi * f1)
         return np.stack((f1, f2), axis=1)
 
 
 class ZDT4( BaseMOP ):
 
-    def __init__(self, n_var=10, n_obj=2, lbound=-5*np.ones(10), ubound=5*np.ones(10)):
+    def __init__(self, n_var=10, n_obj=2, lbound=None, ubound=None):
+        lbound = -5 * np.ones(n_var) if lbound is None else np.array(lbound, copy=True)
+        ubound = 5 * np.ones(n_var) if ubound is None else np.array(ubound, copy=True)
         lbound[0] = 0
         ubound[0] = 1
 
@@ -135,7 +145,9 @@ class ZDT4( BaseMOP ):
 
 class ZDT6( BaseMOP ):
 
-    def __init__(self, n_var=30, n_obj=2, lbound=np.zeros(30), ubound=np.ones(30) ) -> None:
+    def __init__(self, n_var=30, n_obj=2, lbound=None, ubound=None) -> None:
+        lbound = np.zeros(n_var) if lbound is None else np.array(lbound, copy=True)
+        ubound = np.ones(n_var) if ubound is None else np.array(ubound, copy=True)
         super().__init__(n_var=n_var,
                          n_obj=n_obj,
                          lbound=lbound,

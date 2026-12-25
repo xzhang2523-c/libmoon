@@ -1,13 +1,10 @@
-# Methods in this file can refer to:
 # Chen et al. Efficient Pareto Manifold Learning with Low-Rank Structure. ICML. 2024.
 # Zhong et al. Panacea: Pareto Alignment via Preference Adaptation for LLMs. ArXiv. 2024.
-
 
 import torch
 from libmoon.problem.synthetic.vlmop import VLMOP1, VLMOP2
 from tqdm import tqdm
-from libmoon.util.prefs import get_random_prefs, get_prefs
-
+from libmoon.util.prefs import get_random_prefs, get_uniform_pref
 from libmoon.util.constant import get_agg_func
 from matplotlib import pyplot as plt
 from libmoon.util.constant import save_pickle, plot_loss, plot_fig_2d
@@ -21,16 +18,11 @@ from torch.nn import functional as F
 from torch import nn
 
 
-class MTLPSLLoRAModel(torch.nn.Module):
-    def __init__(self, problem_name, step_size=1e-3, batch_size=128, solver_name='agg_mtche'):
-        super(MTLPSLLoRAModel, self).__init__()
-        self.step_size = step_size
-        self.problem_name = problem_name
-        self.dataset = get_dataset(self.problem_name)
-        self.train_loader = torch.utils.data.DataLoader(self.dataset, batch_size=batch_size, shuffle=True)
-        self.settings = mtl_setting_dict[self.problem_name]
-        self.batch_size = batch_size
-        self.base_model = model_from_dataset(self.problem_name)
+class TabularLoRANetwork(torch.nn.Module):
+    """The existing M1/rank-5 network, constructible without training data."""
+    def __init__(self, input_dim):
+        super().__init__()
+        self.base_model = FullyConnected((input_dim,))
         self.params = list(self.base_model.parameters())
         self.params_shape = [p.shape for p in self.params]
         self.free_rank = 5
@@ -43,10 +35,6 @@ class MTLPSLLoRAModel(torch.nn.Module):
             torch.nn.init.kaiming_uniform_(torch.empty(self.params_shape[2][0], self.free_rank)) * scale)
         self.B2 = torch.nn.Parameter(
             torch.nn.init.kaiming_uniform_(torch.empty(self.free_rank, self.params_shape[2][1])) * scale)
-        self.optimizer = torch.optim.Adam(self.parameters(), lr=self.step_size)
-        self.obj_arr = from_name(self.settings['objectives'], self.dataset.task_names())
-        self.n_obj = 2
-        self.agg_name = solver_name.split('_')[-1]
 
     def forward(self, x, prefs):
         # params = list(self.base_model.parameters())
@@ -61,7 +49,7 @@ class MTLPSLLoRAModel(torch.nn.Module):
         pref_A2B2 = prefs[0] * torch.matmul(self.A2, self.B2)
 
         # Cache the transposed parameter matrices
-        params_T = [p.T for p in params]
+        params_T = [p.T if p.ndim == 2 else p for p in params]
 
         # First layer
         x = x @ (pref_A1B1 + params[0]).T + params[1]
@@ -77,16 +65,44 @@ class MTLPSLLoRAModel(torch.nn.Module):
         # res = {}
         # res['logits'] = x.squeeze()
         return {
-            'logits': x.squeeze()
+            'logits': x.squeeze(-1)
             }
 
-    #     RuntimeError: a leaf Variable that requires grad is being used in an in-place operation.
+
+class MTLPSLLoRAModel(TabularLoRANetwork):
+    def __init__(self, problem_name, step_size=1e-3, batch_size=128, solver_name='agg_mtche', data_root=None, compas_features=None, credit_features=None):
+        if problem_name not in ('adult', 'credit', 'compass'):
+            raise ValueError('MTLPSLLoRAModel supports adult, credit, and compass')
+        dataset = get_dataset(problem_name, data_root=data_root, compas_features=compas_features, credit_features=credit_features)
+        super().__init__(dataset.x.shape[1])
+        self.step_size = step_size
+        self.problem_name = problem_name
+        self.data_root = data_root
+        self.compas_features = compas_features
+        self.credit_features = credit_features
+        self.dataset = dataset
+        self.train_loader = torch.utils.data.DataLoader(dataset, batch_size=batch_size, shuffle=True)
+        self.settings = mtl_setting_dict[problem_name]
+        self.batch_size = batch_size
+        self.optimizer = torch.optim.Adam(self.parameters(), lr=step_size)
+        self.obj_arr = from_name(self.settings['objectives'], dataset.task_names())
+        self.n_obj = 2
+        self.agg_name = solver_name.split('_')[-1]
+
+    def save_bundle(self, path, threshold=.5):
+        """Export fitted preprocessing and inference weights without the CSV."""
+        from libmoon.model.tabular_predictor import save_tabular_bundle
+        return save_tabular_bundle(self, path, threshold=threshold)
+
     def optimize(self, epoch):
+        self.train()
+        device = next(self.parameters()).device
         loss_epoch = []
         for epoch_idx in tqdm(range(epoch)):
             loss_batch = []
             for batch_idx, batch in enumerate(self.train_loader):
-                prefs = get_random_prefs(1, self.n_obj).squeeze()
+                batch = {key: value.to(device) for key, value in batch.items()}
+                prefs = get_random_prefs(1, self.n_obj).squeeze().to(device)
                 # param_list = nn.ParameterList(weight)
                 # self.set_pref(prefs)
                 self.optimizer.zero_grad()
@@ -103,22 +119,57 @@ class MTLPSLLoRAModel(torch.nn.Module):
             loss_epoch.append(np.mean(loss_batch))
         return loss_epoch
 
-    def evaluate(self, prefs_batch):
-        '''
-            Input: prefs_batch: (n_prob, n_obj)
-            Output: loss_pref: (n_prob, n_obj)
-        '''
+    def predict(self, prefs_batch, split='test', batch_size=None):
+        """Return whole-split logits and aligned labels, groups and CSV row indices.
+
+        NumPy output has logits shaped (n_preferences, n_rows). Row indices are
+        zero-based data-row positions in the original CSV, before COMPAS filtering.
+        Prediction restores the model's previous training/evaluation mode.
+        """
+        dataset = self.dataset if split == 'train' else get_dataset(
+            self.problem_name, type=split, data_root=self.data_root, compas_features=self.compas_features,
+            credit_features=getattr(self, 'credit_features', None))
+        loader = torch.utils.data.DataLoader(dataset, batch_size=self.batch_size if batch_size is None else batch_size)
+        device = next(self.parameters()).device
+        prefs_batch = torch.as_tensor(prefs_batch, dtype=next(self.parameters()).dtype, device=device)
+        if prefs_batch.ndim != 2 or prefs_batch.shape[1] != self.n_obj or len(prefs_batch) == 0:
+            raise ValueError('Expected nonempty preferences with shape (n_preferences, 2)')
+        if not torch.isfinite(prefs_batch).all():
+            raise ValueError('Preferences must be finite')
+        was_training = self.training
+        self.eval()
+        try:
+            with torch.no_grad():
+                predictions = []
+                for pref in prefs_batch:
+                    logits = torch.cat([self.forward(batch['data'].to(device), pref)['logits'] for batch in loader])
+                    predictions.append(logits.cpu().numpy())
+                return dict(logits=np.stack(predictions), labels=dataset.y.numpy().copy(),
+                            sensitive=dataset.s.numpy().copy(), row_indices=dataset.row_indices.copy())
+        finally:
+            self.train(was_training)
+
+    def evaluate(self, prefs_batch, split='test', batch_size=None):
+        """Evaluate historical training objectives over whole-split predictions.
+
+        These are nonlinear surrogates; averaging minibatch values is incorrect.
+        Use evaluate_fairness for hard-prediction group-conditional rates and gaps.
+        """
+        prediction = self.predict(prefs_batch, split=split, batch_size=batch_size)
+        device = next(self.parameters()).device
+        batch = dict(labels=torch.as_tensor(prediction['labels'], device=device),
+                     sensible_attribute=torch.as_tensor(prediction['sensitive'], device=device))
         with torch.no_grad():
-            loss_pref = []
-            for prefs in prefs_batch:
-                # self.set_pref(prefs)
-                loss_batch = []
-                for batch_idx, batch in enumerate(self.train_loader):
-                    logits = self.forward(batch['data'], prefs)
-                    loss_vec = torch.stack([obj(logits['logits'], **batch) for obj in self.obj_arr])
-                    loss_batch.append(loss_vec.clone().detach().numpy())
-                loss_pref.append(np.mean(loss_batch, axis=0))
-            return np.array(loss_pref)
+            return np.asarray([torch.stack([obj(torch.as_tensor(logits, device=device), **batch)
+                                           for obj in self.obj_arr]).cpu().numpy()
+                               for logits in prediction['logits']])
+
+    def evaluate_fairness(self, prefs_batch, split='test', batch_size=None, threshold=0.5):
+        """Return one binary fairness report per preference; never tune threshold."""
+        from libmoon.metrics.fairness import binary_fairness_report
+        prediction = self.predict(prefs_batch, split=split, batch_size=batch_size)
+        return [binary_fairness_report(logits, prediction['labels'], prediction['sensitive'],
+                                       threshold=threshold) for logits in prediction['logits']]
 
 
 class SimplePSLLoRAModel(torch.nn.Module):
@@ -175,7 +226,7 @@ def evaluate_synthetic(problem, model):
     psl_model = SimplePSLLoRAModel(n_var=args.n_var, n_obj=args.n_obj, step_size=args.step_size)
     loss_arr = psl_model.optimize(problem, args.epoch)
 
-    uniform_prefs = get_prefs(n_prob=10, n_obj=args.n_obj)
+    uniform_prefs = get_uniform_pref(n_prob=10, n_obj=args.n_obj)
     objective_np, variable_np = psl_model.evaluate(uniform_prefs)
     plt.scatter(objective_np[:, 0], objective_np[:, 1])
 
@@ -211,7 +262,7 @@ if __name__ == '__main__':
     print('Training...')
     history = psl_model.optimize(epoch=args.epoch)
     print('Evaluating...')
-    uniform_prefs = get_prefs(n_prob=args.eval_num, n_obj=psl_model.n_obj)
+    uniform_prefs = get_uniform_pref(n_prob=args.eval_num, n_obj=psl_model.n_obj)
     eval_res = psl_model.evaluate(uniform_prefs)
     folder_name = os.path.join('D:\\pycharm_project\\libmoon\\Output\\psl_lora', args.problem_name)
     os.makedirs(folder_name, exist_ok=True)

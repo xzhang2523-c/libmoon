@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="846" viewBox="0 0 1440 846" role="img" aria-labelledby="title desc">
+<title id="title">LibMOON+ solvers and problems</title>
+<desc id="desc">Solver examples and recorded runs on synthetic functions, many-objective problems, multi-task learning, engineering design and continuous control. Offline MOO uses stored designs. SVH-PSL learns a map from preferences to designs.</desc>
+<rect width="1440" height="846" fill="#0d1117"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<g>
+<path d="M410 73 h12 q8 0 8 8 V765 q0 8 -8 8 H410 M410 213 H430 M410 353 H430 M410 493 H430 M410 633 H430 M430 614 H505 V176 H520" fill="none" stroke="#8ab6ff" stroke-width="2"/>
+<path d="M527 176 l-12 -6 v12 Z" fill="#8ab6ff"/>
+</g>
+<rect x="436" y="590" width="138" height="48" rx="0" fill="#0d1117" stroke="#8ab6ff" stroke-width="1.8" stroke-dasharray="5 4"/>
+<text x="505" y="622" font-size="25" font-weight="700" fill="#f1f4f8" text-anchor="middle">Solvers</text>
+<rect x="10" y="10" width="400" height="126" rx="16" fill="#192d46" stroke="#6590d3" stroke-width="1.8"/>
+<text x="210" y="43" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">MOO solvers</text>
+<text x="30" y="80" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="30" y="112" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="48" y="80" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">PMGDA, EPO, MGDA-UB, PMTL</text>
+<text x="48" y="112" font-size="19" font-weight="400" fill="#f1f4f8" text-anchor="start">SPREAD, MosT, HVGrad, MOO-SVGD</text>
+<rect x="10" y="150" width="400" height="126" rx="16" fill="#222c44" stroke="#818db7" stroke-width="1.8"/>
+<text x="210" y="183" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">Zero-order MOO solvers</text>
+<text x="30" y="220" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="30" y="252" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="48" y="220" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">ES-LS</text>
+<text x="48" y="252" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">ES-MGDA</text>
+<rect x="10" y="290" width="400" height="126" rx="16" fill="#1c3328" stroke="#75a964" stroke-width="1.8"/>
+<text x="210" y="323" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">PSL solvers</text>
+<text x="30" y="360" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="30" y="392" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="48" y="360" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">HyperNet, LORPMAN, DOMOO</text>
+<text x="48" y="392" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">SVH-PSL, PSL-HV1, PSL-HV2</text>
+<rect x="10" y="430" width="400" height="126" rx="16" fill="#173047" stroke="#649dba" stroke-width="1.8"/>
+<text x="210" y="463" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">Offline MOO solvers</text>
+<text x="30" y="500" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="30" y="532" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="48" y="500" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">DOMOO</text>
+<text x="48" y="532" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">Offline SPREAD</text>
+<rect x="10" y="570" width="400" height="126" rx="16" fill="#2c233d" stroke="#9879b8" stroke-width="1.8"/>
+<text x="210" y="603" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">MOBO solvers</text>
+<text x="30" y="640" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="30" y="672" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="48" y="640" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">DirHV-EGO, PSL-DirHV-EI</text>
+<text x="48" y="672" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">PSL-MOBO, SMOG, qLogEHVI</text>
+<rect x="10" y="710" width="400" height="126" rx="16" fill="#143332" stroke="#569f9e" stroke-width="1.8"/>
+<text x="210" y="743" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">MORL solvers</text>
+<text x="30" y="780" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="30" y="812" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="48" y="780" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">PG-MORL, MORL/D</text>
+<text x="48" y="812" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">CAPQL, GPI-LS, PPO</text>
+<g transform="translate(1440 0) scale(-1 1)">
+<path d="M410 87 h12 q8 0 8 8 V751 q0 8 -8 8 H410 M410 255 H430 M410 423 H430 M410 591 H430 M430 614 H505 V176 H520" fill="none" stroke="#ff9389" stroke-width="2"/>
+<path d="M527 176 l-12 -6 v12 Z" fill="#ff9389"/>
+</g>
+<rect x="866" y="590" width="138" height="48" rx="0" fill="#0d1117" stroke="#ff9389" stroke-width="1.8" stroke-dasharray="5 4"/>
+<text x="935" y="622" font-size="25" font-weight="700" fill="#f1f4f8" text-anchor="middle">Problems</text>
+<rect x="1030" y="10" width="400" height="154" rx="16" fill="#3a2b1b" stroke="#e69a25" stroke-width="1.8"/>
+<text x="1230" y="57" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">Synthetic functions</text>
+<text x="1050" y="94" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="1050" y="126" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="1068" y="94" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">ZDT1–4, ZDT6</text>
+<text x="1068" y="126" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">VLMOP1, VLMOP2</text>
+<rect x="1030" y="178" width="400" height="154" rx="16" fill="#3e2d24" stroke="#bb8f69" stroke-width="1.8"/>
+<text x="1230" y="225" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">ManyObjective</text>
+<text x="1050" y="262" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="1050" y="294" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="1068" y="262" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">DTLZ1–4, MaF1</text>
+<text x="1068" y="294" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">3, 5, 10, 15 objectives and more</text>
+<rect x="1030" y="346" width="400" height="154" rx="16" fill="#38301c" stroke="#d2a647" stroke-width="1.8"/>
+<text x="1230" y="393" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">Multi-task learning</text>
+<text x="1050" y="430" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="1050" y="462" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="1068" y="430" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">MultiMNIST, Multi-Fashion-MNIST</text>
+<text x="1068" y="462" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">Adult, Credit, COMPAS</text>
+<rect x="1030" y="514" width="400" height="154" rx="16" fill="#3f2327" stroke="#d96a63" stroke-width="1.8"/>
+<text x="1230" y="561" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">Engineering design</text>
+<text x="1050" y="598" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="1050" y="630" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="1068" y="598" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">Four-bar truss, pressure vessel</text>
+<text x="1068" y="630" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">Rocket injector, car side impact</text>
+<rect x="1030" y="682" width="400" height="154" rx="16" fill="#352822" stroke="#b88d76" stroke-width="1.8"/>
+<text x="1230" y="729" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">Continuous control</text>
+<text x="1050" y="766" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="1050" y="798" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
+<text x="1068" y="766" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">MO-Ant, MO-HalfCheetah</text>
+<text x="1068" y="798" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">MO-Hopper, MO-Walker2d</text>
+<rect x="528" y="133" width="384" height="419" rx="0" fill="#0d1117" stroke="#f1f4f8" stroke-width="1.8" stroke-dasharray="7 6"/>
+<text x="720" y="181" font-size="28" font-weight="700" fill="#f1f4f8" text-anchor="middle">Coverage</text>
+<path d="M542 235 H898" fill="none" stroke="#91a0af" stroke-width="1.5"/>
+<text x="654" y="219" font-size="17" font-weight="700" fill="#f1f4f8" text-anchor="middle">Syn.</text>
+<text x="708" y="219" font-size="17" font-weight="700" fill="#f1f4f8" text-anchor="middle">Many</text>
+<text x="762" y="219" font-size="17" font-weight="700" fill="#f1f4f8" text-anchor="middle">MTL</text>
+<text x="816" y="219" font-size="17" font-weight="700" fill="#f1f4f8" text-anchor="middle">RE</text>
+<text x="870" y="219" font-size="17" font-weight="700" fill="#f1f4f8" text-anchor="middle">Ctrl.</text>
+<text x="542" y="269" font-size="20" font-weight="700" fill="#f1f4f8" text-anchor="start">MOO</text>
+<path d="M542 288 H898" fill="none" stroke="#91a0af" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="654" cy="262" r="6.5" fill="#f1f4f8"/>
+<circle cx="708" cy="262" r="6.5" fill="#f1f4f8"/>
+<circle cx="762" cy="262" r="6.5" fill="#f1f4f8"/>
+<circle cx="816" cy="262" r="6.5" fill="#f1f4f8"/>
+<path d="M863 262 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<text x="542" y="321" font-size="20" font-weight="700" fill="#f1f4f8" text-anchor="start">ZO-MOO</text>
+<path d="M542 340 H898" fill="none" stroke="#91a0af" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="654" cy="314" r="6.5" fill="#f1f4f8"/>
+<path d="M701 314 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<path d="M755 314 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<circle cx="816" cy="314" r="6.5" fill="#f1f4f8"/>
+<path d="M863 314 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<text x="542" y="373" font-size="20" font-weight="700" fill="#f1f4f8" text-anchor="start">PSL</text>
+<path d="M542 392 H898" fill="none" stroke="#91a0af" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="654" cy="366" r="6.5" fill="#f1f4f8"/>
+<path d="M701 366 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<circle cx="762" cy="366" r="6.5" fill="#f1f4f8"/>
+<circle cx="816" cy="366" r="6.5" fill="#f1f4f8"/>
+<path d="M863 366 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<text x="542" y="425" font-size="20" font-weight="700" fill="#f1f4f8" text-anchor="start">Offline</text>
+<path d="M542 444 H898" fill="none" stroke="#91a0af" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="654" cy="418" r="6.5" fill="#f1f4f8"/>
+<path d="M701 418 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<path d="M755 418 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<path d="M809 418 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<path d="M863 418 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<text x="542" y="477" font-size="20" font-weight="700" fill="#f1f4f8" text-anchor="start">MOBO</text>
+<path d="M542 496 H898" fill="none" stroke="#91a0af" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="654" cy="470" r="6.5" fill="#f1f4f8"/>
+<path d="M701 470 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<circle cx="762" cy="470" r="6.5" fill="#f1f4f8"/>
+<circle cx="816" cy="470" r="6.5" fill="#f1f4f8"/>
+<path d="M863 470 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<text x="542" y="529" font-size="20" font-weight="700" fill="#f1f4f8" text-anchor="start">MORL</text>
+<path d="M647 522 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<path d="M701 522 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<path d="M755 522 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<path d="M809 522 h14" fill="none" stroke="#91a0af" stroke-width="1.8"/>
+<circle cx="870" cy="522" r="6.5" fill="#f1f4f8"/>
+</g></svg>

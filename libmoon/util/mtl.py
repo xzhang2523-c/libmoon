@@ -14,25 +14,27 @@ mtl_dim_dict = {
     'fmnist' : (1,36,36),
 }
 
-def get_dataset(dataset_name, type='train'):
+def get_dataset(dataset_name, type='train', data_root=None, compas_features=None, credit_features=None,
+                *, val_size=.1, split_seed=42):
+    if compas_features is not None and dataset_name != 'compass':
+        raise ValueError('compas_features is only valid for the compass dataset')
+    if credit_features is not None and dataset_name != 'credit':
+        raise ValueError('credit_features is only valid for the credit dataset')
     if dataset_name == 'adult':
-        dataset_ = Adult(split=type)
+        dataset_ = Adult(split=type, data_root=data_root)
     elif dataset_name == 'credit':
-        dataset_ = Credit(split=type)
+        dataset_ = Credit(split=type, data_root=data_root, feature_set='legacy' if credit_features is None else credit_features)
     elif dataset_name == 'compass':
-        dataset_ = Compas(split=type)
-    elif dataset_name == 'mnist':
-        dataset_ = MultiMNISTData(dataset='mnist', split=type)
-    elif dataset_name == 'fashion':
-        dataset_ = MultiMNISTData(dataset='fashion', split=type)
-    elif dataset_name == 'fmnist':
-        dataset_ = MultiMNISTData(dataset='fmnist', split=type)
+        dataset_ = Compas(split=type, data_root=data_root, feature_set='legacy' if compas_features is None else compas_features)
+    elif dataset_name in ('mnist', 'fashion', 'fmnist'):
+        dataset_ = MultiMNISTData(dataset=dataset_name, split=type, root=data_root,
+                                 val_size=val_size, split_seed=split_seed)
     else:
         raise ValueError('Invalid dataset name')
     return dataset_
 
 def model_from_dataset(dataset_name, architecture='M1', **kwargs):
-    dim = mtl_dim_dict[dataset_name]
+    dim = kwargs.pop('dim', mtl_dim_dict[dataset_name])
     # print('dim:',dim)
     if dataset_name == 'adult':
         return FullyConnected(dim, architecture, **kwargs)
@@ -41,7 +43,8 @@ def model_from_dataset(dataset_name, architecture='M1', **kwargs):
     elif dataset_name == 'compass':
         return FullyConnected(dim, architecture, **kwargs)
     elif dataset_name in ['mnist','fashion','fmnist'] :
-        return MultiLeNet(dim=dim, **kwargs)
+        image_architecture = 'legacy' if architecture == 'M1' else architecture
+        return MultiLeNet(dim=dim, architecture=image_architecture, **kwargs)
     else:
         raise ValueError("Unknown model name {}".format(dataset_name))
 
@@ -87,4 +90,3 @@ def numel(model):
         return sum(p.numel() for p in model.values() if p.requires_grad)
     else:
         return sum(p.numel() for p in model.parameters() if p.requires_grad)
-

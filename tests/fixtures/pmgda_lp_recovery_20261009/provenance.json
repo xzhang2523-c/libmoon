@@ -1,0 +1,63 @@
+{
+  "scope": "Saved CUDA failure batches; zero optimizer updates; original results preserved",
+  "protocol_sha256": "ce918ca786260f3fb90d1f29d2aa8ec92def1190138d771fa1174fb55d1d2d0a",
+  "source_manifest_sha256": "d1bdf8b7a137ca004ebf91267f8f105245f8c0b3eaf654785e53653759f33956",
+  "source_pmgda_sha256": "2215721f4f2b69d9cfd2b9f67fb81dc779a85eee36724d777a0b46705f0a53ab",
+  "torch": "2.6.0+cu124",
+  "cases": [
+    {
+      "file": "development-dtlz4-m5-s310-lp-input.npz",
+      "sha256": "6e029af74958cfc0941be2235521ea9c3db3bac248c61003b6887c32b3577bba",
+      "original_result": "development/0033-dtlz4-m5-pmgda-lr0.01-s310/attempt-000/result.json",
+      "original_result_sha256": "11de568ab51e42cbee1c090f863e2f1b8b72fed1e32f9957a68fac7cabd969cc",
+      "original_prefix_sha256": "fed1958f7332adad678facef518abef155659c1a0c29f7923469291af243a401",
+      "task": "dtlz4-m5",
+      "seed": 310,
+      "phase": "development",
+      "learning_rate": 0.01,
+      "update": 680,
+      "particle": 27,
+      "original_error": "LP returned an invalid solution: inequality constraint violation; certificate={'tolerance': 1e-07, 'size': 7, 'inequality_scaled_residual': 6.4536766448547445e-06, 'reason': 'inequality constraint violation'}",
+      "original_status": "algorithm_error",
+      "backend_status": "optimal",
+      "same_error_as_saved": true,
+      "objectives_bitwise_equal": true
+    },
+    {
+      "file": "development-dtlz4-m5-s312-lp-input.npz",
+      "sha256": "200e8a663b9d5239dd275740d45cd66b6188c02b223e911e3f3b6e190753734f",
+      "original_result": "development/0035-dtlz4-m5-pmgda-lr0.01-s312/attempt-000/result.json",
+      "original_result_sha256": "a8fd0bbc241018d92233e821a37feaa109d22c9b6f8db9100e8cae03593fb815",
+      "original_prefix_sha256": "c56f774f1ab2ae1445fa45e12df62d58cbaa718545de30fd2ee2cc9fef332051",
+      "task": "dtlz4-m5",
+      "seed": 312,
+      "phase": "development",
+      "learning_rate": 0.01,
+      "update": 801,
+      "particle": 3,
+      "original_error": "LP returned an invalid solution: inequality constraint violation; certificate={'tolerance': 1e-07, 'size': 7, 'inequality_scaled_residual': 1.4356277094201841e-07, 'reason': 'inequality constraint violation'}",
+      "original_status": "algorithm_error",
+      "backend_status": "optimal",
+      "same_error_as_saved": true,
+      "objectives_bitwise_equal": true
+    },
+    {
+      "file": "evaluation-dtlz1-m5-s419-lp-input.npz",
+      "sha256": "2a38dc3a22bd2fe61ace13d77e82ee342332b8d40394954119de14c098840a7e",
+      "original_result": "evaluation/0019-dtlz1-m5-pmgda-lr0.003-s419/attempt-000/result.json",
+      "original_result_sha256": "24b3b305e67c0f838ca093b1627914a27459ba48716bdf187fa15885b9990c24",
+      "original_prefix_sha256": "1b3b721e16723a445c0d9cd2c3d26626d3e3e5206e02dda1b7c75593b02d60f1",
+      "task": "dtlz1-m5",
+      "seed": 419,
+      "phase": "evaluation",
+      "learning_rate": 0.003,
+      "update": 34,
+      "particle": 24,
+      "original_error": "LP returned an invalid solution: inequality constraint violation; certificate={'tolerance': 1e-07, 'size': 7, 'inequality_scaled_residual': 6.734545270876038e-07, 'reason': 'inequality constraint violation'}",
+      "original_status": "algorithm_error",
+      "backend_status": "optimal",
+      "same_error_as_saved": true,
+      "objectives_bitwise_equal": true
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+# 黑盒优化与候选选择
+
+[方法目录](README.md) · [统一 MOBO 入口](../libmoon/solver/mobo/unified_workflow.py) · [仅目标值接口](../libmoon/solver/value_only_ea.py)
+
+一次真实查询返回完整目标向量。记 $A$ 为已观测的非支配目标集， $z$ 为理想点。下文以最小化写。代理预测、内部搜索与真实观测要分别计数。
+
+## ES-LS 和 ES-MGDA
+
+[反向成对扰动](../libmoon/util/zero_order.py) 每步取 $P$ 个标准高斯方向 $u_k$。用 $\Pi_X$ 表示有界时的截断投影。
+
+$$
+\widehat J=\frac{1}{2P\sigma}\sum_{k=1}^P
+\left[F(\Pi_X(x+\sigma u_k))-F(\Pi_X(x-\sigma u_k))\right]u_k^\top.
+$$
+
+[ES-LS](../libmoon/solver/zeroth_order.py) 以固定线性权重 $w$ 取 $\widehat J^\top w$。ES-MGDA 在单纯形上最小化 $\lVert\widehat J^\top a\rVert_2^2$，再用该组合更新。只估计一次雅可比就需 $2P$ 次向量查询，边界截断也会影响方向估计。
+
+## Sobol
+
+用扰乱后的 Sobol 序列 $u_k\in[0,1]^d$ 填充有界空间。
+
+$$
+x_k=l+(b-l)\odot u_k.
+$$
+
+下一点由序列位置决定。它也可用作多种方法的共同初始设计，用于控制初值差异。
+
+## NSGA-II
+
+[仅目标值接口](../libmoon/solver/value_only_ea.py)调用 pymoo 的 NSGA-II。对父代和子代合并集合做非支配分层，优先选择层号小的个体。遇到装不下的最后一层，按拥挤距离优先保留稀疏区域。
+
+$$
+D_k=\sum_{i=1}^m\frac{y_{k_i^+,i}-y_{k_i^-,i}}{\max_j y_{ji}-\min_j y_{ji}}.
+$$
+
+$k_i^+,k_i^-$ 是在该层按目标 $i$ 排序后的相邻位置。上式给出排序所用的相对尺度。常量列无贡献，边界与重复点由后端处理。
+
+## MOEA/D
+
+每个权重 $w^k$ 对应一个标量子问题。公开预算接口采用具有局部邻域的切比雪夫分解。
+
+$$
+S_k(y)=\max_i w_i^k|y_i-z_i|.
+$$
+
+若新个体在某个邻居的子问题上标量值更低，可替换该邻居。仓库还保留[独立的分解函数](../libmoon/solver/moea/utils/decomposition.py)，包含加权和、Tche、mTche 与 PBI。基准预算接口由 pymoo 驱动。
+
+## MOEA/D-PFL
+
+[带前沿学习的实现](../libmoon/solver/moea/moead_pfl.py) 用当前种群拟合角度到目标空间的映射，再调节分解方向。
+
+$$
+\min_\psi\sum_k\lVert H_\psi(\theta_k)-y_k\rVert_2^2,\qquad
+\max_\theta\min_{i\ne j}\lVert H_\psi(\theta_i)-H_\psi(\theta_j)\rVert_2.
+$$
+
+这里预测的是前沿上的目标向量。PSL 的网络则从偏好产生可提交给目标函数的决策。
+
+## DirHV-EGO
+
+[DirHV-EGO](../libmoon/solver/mobo/methods/dirhvego_solver.py) 先为每个正方向 $u$ 求观测前沿给出的改进阈值。
+
+$$
+t(u)=\min_{y\in A}\max_i\frac{y_i-z_i}{u_i},\qquad
+\xi(u)=z+t(u)u.
+$$
+
+对输入参考向量 $w$，实现将 $1.1w-z$ 单位化得到 $u$。设代理的均值和标准差为 $\mu_i,s_i$， $\Phi,\phi$ 是标准正态分布函数与密度。用各目标的独立期望改进乘积评价候选。
+
+$$
+a_i=\frac{\xi_i-\mu_i}{s_i},\qquad
+E(x,u)=\prod_i\left[(\xi_i-\mu_i)\Phi(a_i)+s_i\phi(a_i)\right].
+$$
+
+当 $s_i=0$，该项取 $\max(\xi_i-\mu_i,0)$。内部用分解搜索寻找候选。批量贪心选择见[数值实现](../libmoon/solver/mobo/methods/numerics.py)。
+
+## PSL-DirHV-EI
+
+[PSL-DirHV-EI](../libmoon/solver/mobo/methods/psldirhvei_solver.py) 直接将参考向量单位化，用上节的阈值和乘积训练 $x=h_\theta(w)$，反传负采集梯度。对候选和方向组成的分数矩阵 $E_{ij}$，逐个增加候选时使用
+
+$$
+i^{\ast}=\arg\max_{i\notin S}\sum_j\max(0,E_{ij}-\beta_j),\qquad
+\beta_j\leftarrow\max(\beta_j,E_{i^{\ast}j}).
+$$
+
+$\beta$ 初值为零。已经被批内某个候选覆盖的改进不会重复贡献同样的分数。
+
+## PSL-MOBO
+
+[PSL-MOBO](../libmoon/solver/mobo/methods/pslmobo_solver.py) 对代理预测构造下置信界，并对每个偏好找到主导目标。
+
+$$
+b_i(x)=\mu_i(x)-0.1s_i(x),\qquad
+k=\arg\max_i w_i(b_i(x)-z_i).
+$$
+
+把 $w_k\nabla_x b_k$ 归一化后反传给条件网络。生成候选后，用下置信界向量计算贪心超体积增量。代理的乐观估计不能当作实测前沿。
+
+## qLogEHVI
+
+[qLogEHVI](../libmoon/solver/mobo/qlogehvi_workflow.py) 通过 BoTorch 优化一批候选 $Q$ 的对数期望超体积改进。对应的理想统计量为
+
+$$
+\log\mathbb E\left[HV(A\cup F(Q);r)-HV(A;r)\right].
+$$
+
+期望针对候选目标的联合后验。后端使用采样和数值平滑，直接对极小改进取对数可能得到负无穷。实现向最大化接口传入相应符号变换后的数据。
+
+## qLogNParEGO
+
+[qLogNParEGO](../libmoon/solver/mobo/qlognparego_workflow.py) 对随机权重构造增广切比雪夫标量化。按最小化约定，令 $b$ 为归一化后的目标差，一个等价的标量化写法是
+
+$$
+s_w(y)=\max_i w_i b_i+\rho\sum_i w_i b_i.
+$$
+
+对每次联合后验采样，比较基线最佳标量损失与加入候选后的最佳值，再对正改进取期望并在对数域求解。基线值也随采样变化。具体归一化、平滑和顺序批选择由 BoTorch 后端完成。
+
+## SMOG
+
+[论文](https://arxiv.org/abs/2601.22131v2) · [实现](../libmoon/solver/mobo/smog.py) · [正弦函数示例](../examples/smog.py) · [接口](../docs/API_REFERENCE.md#smog)
+
+SMOG 利用相关任务的历史观测构造目标任务的多输出高斯过程。对每个源任务 $s$ 单独拟合，得到后验均值 $\hat\mu_s(x)$ 和跨目标协方差 $\hat K_s(x,x')$。令 $W_s$ 是对角矩阵，每个任务对每个目标有独立的有符号权重，目标任务的先验为
+
+$$
+\mu_t(x)=\sum_s W_s\hat\mu_s(x),\qquad
+K_t(x,x')=K_0(x,x')+\sum_s W_s\hat K_s(x,x')W_s^\top.
+$$
+
+$K_0$ 描述源任务无法解释的残差。这里使用 $K_0(x,x')=k(x,x')B$，其中 $k$ 为 RBF 核，$B$ 采用论文式 (10) 的等相关结构。
+
+$$
+B=(1-\rho)\,\mathrm{diag}(\sigma_1^2,\ldots,\sigma_m^2)
++\rho\,\sigma\sigma^\top,\qquad
+-\frac{1}{m-1}\leq\rho\leq 1 .
+$$
+
+冻结各源任务模型，在目标数据上拟合 $W_s$ 和残差核参数。把目标观测按样本和目标展开，令 $A=K_t(X,X)+\Sigma_\mathrm{noise}$，则条件后验为
+
+$$
+\mu_*(x)=\mu_t(x)+K_t(x,X)A^{-1}(y-\mu_t(X)),
+$$
+
+$$
+K_*(x,x')=K_t(x,x')-K_t(x,X)A^{-1}K_t(X,x').
+$$
+
+实现使用 Cholesky 分解求解线性系统，缓存源任务后验在目标训练点上的矩阵。对每批候选，使用该联合后验和 [qLogEHVI](#qlogehvi) 选点。源任务的历史数据不占用目标任务查询预算。

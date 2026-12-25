@@ -40,26 +40,34 @@ def normalize_vec(x, problem ):
         return (x - ideal) / (nadir - ideal)
 
 def get_agg_func(agg, cosmos_hp=8.0):
-    if agg == 'ls':
+    aliases = {
+        'ls': 'LS', 'aasf': 'AASF', 'pnorm': 'PNorm',
+        'mtche': 'mTche', 'tche': 'Tche', 'pbi': 'PBI',
+        'cosmos': 'COSMOS', 'invagg': 'invagg',
+        'stche': 'STche', 'softtche': 'STche',
+        'smtche': 'SmTche', 'softmtche': 'SmTche',
+    }
+    agg = aliases.get(agg.lower(), agg)
+    if agg == 'LS':
         return ls
-    elif agg == 'aasf':
+    elif agg == 'AASF':
         return aasf
-    elif agg == 'pnorm':
+    elif agg == 'PNorm':
         return pnorm
-    elif agg == 'mtche':
+    elif agg == 'mTche':
         return mtche
-    elif agg == 'tche':
+    elif agg == 'Tche':
         return tche
-    elif agg == 'pbi':
+    elif agg == 'PBI':
         return pbi
-    elif agg == 'cosmos':
+    elif agg == 'COSMOS':
         cosmos_func = lambda f_arr, w, z=0: cosmos(f_arr, w, cosmos_hp, z)
         return cosmos_func
     elif agg == 'invagg':
         return invagg
-    elif agg == 'stche':
+    elif agg == 'STche':
         return soft_tche
-    elif agg == 'smtche':
+    elif agg == 'SmTche':
         return soft_mtche
     else:
         raise ValueError('Invalid agg function')
@@ -67,6 +75,7 @@ def get_agg_func(agg, cosmos_hp=8.0):
 
 all_indicators = ['hv', 'igd', 'spacing', 'sparsity', 'uniform', 'soft uniform', 'maxgd']
 oracle_indicators = ['hv', 'spacing', 'sparsity', 'uniform', 'soft uniform']
+
 max_indicators = {'hv', 'uniform', 'soft uniform'}
 
 beautiful_ind_dict = {
@@ -95,7 +104,8 @@ scale_dict = {
     'soft uniform': 10,
 }
 
-def get_hv_ref(problem_name):
+
+def get_hv_ref(problem_name, n_obj=None):
     # return nadir_point_dict[problem_name] + 1e-2
     hv_ref_dict = {
         'VLMOP1': array([1.0, 1.0]),
@@ -107,14 +117,18 @@ def get_hv_ref(problem_name):
         'regression': array([8.0, 8.0]),
     }
     if problem_name in hv_ref_dict:
-        return hv_ref_dict[problem_name]
+        ref = hv_ref_dict[problem_name]
+        if n_obj is not None and len(ref) != n_obj:
+            if problem_name == 'MAF1':
+                return np.full(n_obj, 2.0)
+            raise ValueError('Reference point dimension does not match n_obj')
+        return ref.copy()
     else:
-        problem = get_problem(problem_name)
-        n_obj = problem.n_obj
+        if n_obj is None:
+            n_obj = get_problem(problem_name).n_obj
         return np.ones(n_obj) * 1.2
 
-
-root_name = os.path.dirname( os.path.dirname(os.path.dirname(__file__)) )
+root_name = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
 
 def is_pref_based(mtd):
     if mtd in ['epo', 'mgda', 'agg', 'pmgda']:
@@ -159,7 +173,7 @@ beautiful_dict = {
     'agg_mtche': 'Agg-mTche',
     'agg_cosmos': 'Agg-COSMOS',
     'agg_pbi': 'Agg-PBI',
-    'gradhv': 'GradHV',
+    'hvgrad': 'HVGrad',
     'pmtl': 'PMTL',
     'random' : 'Random',
     'moosvgd' : 'MOO-SVGD',

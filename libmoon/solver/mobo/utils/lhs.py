@@ -1,4 +1,9 @@
 """
+Adapted from pyDOE2/doe_lhs.py (BSD-3-Clause).
+Copyright (c) 2014, Abraham D. Lee
+Copyright (c) 2018, Rickard Sjogren & Daniel Svensson
+See libmoon/third_party/pyDOE2-LICENSE.txt for the full notice.
+
 This code was originally published by the following individuals for use with
 Scilab:
     Copyright (C) 2012 - 2013 - Michael Baudin
@@ -237,7 +242,8 @@ def _lhsmu(N, samples=None, corr=None, M=5):
         norm_u = stats.norm().ppf(rdpoints)
         L = linalg.cholesky(corr, lower=True)
 
-        norm_u = np.matmul(norm_u, L)
+        # Samples are row vectors, so their covariance is L @ L.T.
+        norm_u = np.matmul(norm_u, L.T)
 
         H = stats.norm().cdf(norm_u)
     else:

@@ -1,206 +1,241 @@
-<div align="center">
-   <img  src="img/logo.png" alt="Model" style="width: 60%; height: auto; " />
-</div>
+# <img src="docs/figures/libmoon-plus.png" width="48" height="48" align="middle" alt=""> LibMOON+
 
-# LibMOON: A Gradient-based MultiObjective OptimizatioN Library in PyTorch
-[![Documentation Status](https://readthedocs.org/projects/libmoondocs/badge/?version=latest)](https://libmoondocs.readthedocs.io/en/latest/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/xzhang2523/libmoon/blob/main/LICENSE)
-[![PyPI version](https://badge.fury.io/py/LibMOON.svg)](https://badge.fury.io/py/LibMOON)
-[![Supported Python versions](https://img.shields.io/pypi/pyversions/LibMOON.svg?logo=python&logoColor=FFE873)](https://github.com/xzhang2523/libmoon)
-[![Hits](https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https%3A%2F%2Fgithub.com%2Fxzhang2523%2Flibmoon&count_bg=%2379C83D&title_bg=%23555555&icon=&icon_color=%23E7E7E7&title=hits&edge_flat=false)](https://hits.seeyoufarm.com)
-[![Made With Friends](https://img.shields.io/badge/Made%20With-Love-orange.svg)](https://github.com/xzhang2523/libmoon) 
-[![Paper](https://img.shields.io/badge/arxiv-paper-blue)](https://arxiv.org/abs/2409.02969) 
+[![LibMOON documentation](docs/figures/badges/docs.svg)](https://libmoondocs.readthedocs.io/en/latest/) [![License: MIT](docs/figures/badges/license.svg)](LICENSE) [![Bundled package: 0.2.2](docs/figures/badges/version.svg)](packages/) [![Python 3.11 or later](docs/figures/badges/python.svg)](setup.py) [![PyTorch 2.2.1 through 2.6.x](docs/figures/badges/pytorch.svg)](setup.py) [![Original LibMOON paper at NeurIPS 2024](docs/figures/badges/paper.svg)](https://proceedings.neurips.cc/paper_files/paper/2024/hash/03ce71224741e6596059b8680a62978b-Abstract-Datasets_and_Benchmarks_Track.html) [![VLMOP2 results and metric formulas](docs/figures/badges/benchmark.svg)](#pareto-solutions-on-vlmop2)
 
-``LibMOON`` is an open-source library built on [PyTorch](https://pytorch.org/) for gradient based MultiObjective (MOO). See the [latest documentation](https://readthedocs.org/projects/libmoondocs/badge/?version=latest) for detailed introductions and API instructions.
-This code is the official implement for "LibMOON: A Gradient-based MultiObjective OptimizatioN Library in PyTorch. NeurIPS 2024"
+[![libmoon on PyPI](https://img.shields.io/pypi/v/libmoon.svg?label=PyPI)](https://pypi.org/project/libmoon/)
 
-Star or fork us on GitHub — it motivates us a lot!
+LibMOON+ is a PyTorch library for multi-objective optimization. Use a gradient solver, learn a conditional Pareto set, choose expensive queries, or train multi-objective control policies. The Python import is `libmoon`.
 
-# News
-- **[Sep 26 2024]** LibMOON paper is accepted to NeurIPS 2024. 
+**Start here** · [Workflows and optional dependencies](docs/SUPPORTED_USER_WORKFLOWS.md) · [API](docs/API_REFERENCE.md) · [Verification](docs/CURRENT_SOFTWARE_EVIDENCE.md) · [Results](results/README.md) · [方法公式](academic/README.md) · [中文扩展说明](docs/EXTENSIONS_SINCE_NEURIPS2024.md)
 
-- **[Aug 27 2024]** Added support for [LoRA-PSL](https://arxiv.org/pdf/2407.20734) (ICML 2024). Many thanks to [Weiyu Chen](https://scholar.google.com/citations?user=Zbg7LycAAAAJ&hl=zh-CN) for his contribution.
+For collaboration or questions, contact [xzhang2523-c@my.cityu.edu.hk](mailto:xzhang2523-c@my.cityu.edu.hk) or join the [QQ group](#contact).
 
-- **[June 20 2024]** Supports most popular gradient-based methods: MGDAUB, Random, EPO, PMGDA, Aggregation-based methods, PMTL, HVGrad, MOOSVGD ... 
+## Supported solvers and problems
 
-- **[April 20 2024]** Supports [PMTL](https://arxiv.org/abs/1912.12854) (NeurIPS 2019), [HvGrad](https://arxiv.org/abs/2102.04523) (EMO 2022). Many thanks for Dr. [Xi Lin](https://scholar.google.com/citations?user=QB_MUboAAAAJ&hl=en)'s contribution and helpful communications from Dr. [Hao Wang](https://scholar.google.com/citations?user=Pz9c6XwAAAAJ&hl=en).  
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/overview/solvers-dark.svg">
+  <img src="docs/figures/overview/solvers.svg" alt="LibMOON+ solver and problem families. SVH-PSL is a Pareto set learner. SPREAD supports finite-set and offline optimization. ManyObjective includes DTLZ1–4 and MaF1.">
+</picture>
 
-- **[March 17 2024]** Supports three [MOBO-PSL](https://scholar.google.com/citations?view_op=view_citation&hl=en&user=QB_MUboAAAAJ&citation_for_view=QB_MUboAAAAJ:W7OEmFMy1HYC) methods. Many thanks to [Liang Zhao](https://scholar.google.com.hk/citations?user=DDGCxNkAAAAJ&hl=zh-CN)'s contribution.
+[4K PNG](docs/figures/overview/solvers-4k.png) · [Light SVG](docs/figures/overview/solvers.svg) · [Dark SVG](docs/figures/overview/solvers-dark.svg)
 
-- **[March 10 2024]** Supports [hypernetwork-based](https://openreview.net/pdf/9c01e8c47f7e80e87af0175ac2a5e9a356f518bd.pdf) Pareto set learning methods. 
+**[Results by module](results/README.md)** · [Finite-set MOO](#pareto-solutions-on-vlmop2) · [Zero-order MOO](results/zero-order/README.md) · [PSL](results/PSL/README.md) · [MOBO](results/mobo/README.md) · [MORL](results/morl/README.md) · [MTL](results/mtl/README.md)
 
+A dot marks a family with a [recorded run](docs/EVALUATION_RESULTS.md) or a worked example. A dash means no example is shown. **Many** covers [ManyObjective](docs/MANY_OBJECTIVE_WORKFLOW.md) problems with three or more objectives. The [zero-order benchmark](results/zero-order/README.md#objective-pairs) includes the RE21 truss. MOBO under MTL covers [hyperparameter search on Adult](docs/ADULT_MOBO.md).
 
-# 1. LibMOON Supported Problems
-## 1.1 Synthetic Problems
-LibMOON supports a large number of synthetic problems, including ZDT, DTLZ, RE, MAF, WFG, Fi and UF problems.
+| Method family | Supported methods | Examples and results |
+| --- | --- | --- |
+| [Finite-set MOO](academic/finite.md) | [SPREAD][paper-spread], [MosT][paper-most], [PMGDA][paper-pmgda], [EPO][paper-epo], [MGDA-UB][paper-mgda-ub], [Box-MGDA][paper-box-mgda]†, [HVGrad][paper-hvgrad], [MOO-SVGD][paper-moo-svgd], [PMTL][paper-pmtl], [UMOD][paper-umod], [Random][paper-random], [DominanceRefiner][paper-dominancerefiner]† | [SPREAD example](examples/spread.py) · [MosT example](examples/most.py) · [VLMOP2 solutions](#pareto-solutions-on-vlmop2) |
+| [Scalarization](academic/scalarization.md) | [LS][paper-ls], [Tche][paper-tche], [mTche][paper-mtche], [SmoothTche][paper-smoothtche], [Soft-mTche][paper-soft-mtche]†, [AASF][paper-aasf]†, [PNorm][paper-pnorm], [PBI][paper-pbi], [COSMOS][paper-cosmos], [InvAgg][paper-invagg]† | [Aggregation example](#solve-a-problem-with-three-preferences) · [VLMOP2 solutions](#pareto-solutions-on-vlmop2) |
+| [Pareto set learning (PSL)](academic/psl.md) | [SVH-PSL][paper-svh-psl], [HyperNet][paper-hypernet], [LORPMAN][paper-lorpman], [DOMOO][paper-domoo], [PSL-HV1][paper-psl-hv1], [PSL-HV2][paper-psl-hv2], [LS][paper-ls], [Tche][paper-tche], [SmoothTche][paper-smoothtche], [COSMOS][paper-cosmos], [EPO][paper-epo], [PMGDA][paper-pmgda] | [SVH-PSL example](examples/svh_psl.py) · [HyperNet vs LORPMAN](results/PSL/README.md#hypernet-vs-lorpman) · [VLMOP2](results/PSL/README.md#vlmop2) |
+| [Offline MOO](academic/offline.md) | [DOMOO][paper-domoo], [Offline SPREAD][paper-spread] | [DOMOO example](examples/domoo.py) · [SPREAD from fixed data](examples/offline_spread.py) |
+| [Multi-task gradient rules](academic/multitask.md) | [MGDA][paper-mgda], [PCGrad][paper-pcgrad], [CAGrad][paper-cagrad], [FairGrad][paper-fairgrad], [FAMO][paper-famo], [Nash-MTL][paper-nash-mtl], [SDMGrad][paper-sdmgrad] | [Custom training loop](docs/CUSTOM_NEURAL_WORKFLOW.md) · [MTL results](results/mtl/README.md) |
+| [Bayesian optimization (MOBO)](academic/black-box.md#dirhv-ego) | [SMOG][paper-smog], [DirHV-EGO][paper-dirhv-ego], [PSL-DirHV-EI][paper-psl-dirhv-ei], [PSL-MOBO][paper-psl-mobo], [qLogEHVI][paper-qlogehvi], [qLogNParEGO][paper-qlognparego]† | [SMOG example](examples/smog.py) · [Five-seed HV curves](results/mobo/README.md#hypervolume-curves) |
+| [Zero-order MOO (ZO-MOO)](academic/black-box.md#es-ls-和-es-mgda) | [ES-LS][paper-es-ls]†, [ES-MGDA][paper-es-mgda]† | [Value-only workflow](docs/ZEROTH_ORDER_WORKFLOW.md) · [HV curves](results/zero-order/README.md#hypervolume-curves) · [Final iterates](results/zero-order/README.md#final-iterates) |
+| [Value-only search](academic/black-box.md) | [NSGA-II][paper-nsga-ii], [MOEA/D][paper-moea-d], [MOEA/D-PFL][paper-moea-d-pfl]†, [Sobol][paper-sobol] | [Query budgets](docs/VALUE_ONLY_EA.md) · [Sobol baseline](results/zero-order/README.md#hypervolume-curves) |
+| [Reinforcement learning (MORL)](academic/morl.md) | [PPO][paper-ppo] ([LS][paper-ls], [mTche][paper-mtche], [PMGDA][paper-pmgda]), [PG-MORL][paper-pg-morl], [MORL/D][paper-morl-d], [CAPQL][paper-capql], [GPI-LS][paper-gpi-ls] | [MO-Ant](results/morl/README.md#mo-ant) · [MO-HalfCheetah](results/morl/README.md#mo-halfcheetah) |
 
-## 1.2 Multiobjective Multitask Learning (MO-MTL) Problems
+Method names link to papers. † marks a variant linked to its underlying method or related work.
 
-|Method|$L_1$|$L_2$ |
-|---------|----|----|
-| Fairness classification| Binary cross entropy    | DEO                     |
-| Multiobjective classification| Cross entropy loss BR   | Cross entropy loss UL   |
-| MO machine learning| Mean square loss        | Mean square loss        |
-| MO distribution alignment    | Similarity 1            | Similarity 2            |
+[paper-svh-psl]: https://ojs.aaai.org/index.php/AAAI/article/view/34167
+[paper-spread]: https://proceedings.iclr.cc/paper_files/paper/2026/hash/bb74d3d956cc960f693716b3595593d7-Abstract-Conference.html
+[paper-most]: https://proceedings.iclr.cc/paper_files/paper/2025/hash/8d6f2ca7efed7db6f4cc585a025dae2a-Abstract-Conference.html
+[paper-pmgda]: https://arxiv.org/abs/2402.09492
+[paper-epo]: https://proceedings.mlr.press/v119/mahapatra20a.html
+[paper-mgda-ub]: https://proceedings.neurips.cc/paper/2018/hash/432aca3a1e345e339f35a30c8f65edce-Abstract.html
+[paper-box-mgda]: https://optimization-online.org/2009/09/2410/ "Projected gradient methods for constrained vector optimization"
+[paper-hvgrad]: https://arxiv.org/abs/2102.04523
+[paper-moo-svgd]: https://proceedings.neurips.cc/paper/2021/hash/7bb16972da003e87724f048d76b7e0e1-Abstract.html
+[paper-pmtl]: https://proceedings.neurips.cc/paper/2019/hash/685bfde03eb646c27ed565881917c71c-Abstract.html
+[paper-umod]: https://proceedings.neurips.cc/paper_files/paper/2024/hash/040d3b6af368bf71f952c18da5713b48-Abstract.html
+[paper-random]: https://arxiv.org/abs/2111.10603
+[paper-dominancerefiner]: https://www.gams.com/modlib/adddocs/epscm.pdf "Related formulation — the epsilon-constraint method"
+[paper-ls]: https://arxiv.org/pdf/2409.02969#page=11 "LibMOON, Appendix A.2, Eq. (4) — linear scalarization"
+[paper-tche]: https://ieeexplore.ieee.org/abstract/document/4358754 "MOEA/D, Section II.B — Tchebycheff approach"
+[paper-mtche]: https://ieeexplore.ieee.org/abstract/document/7927726
+[paper-smoothtche]: https://proceedings.mlr.press/v235/lin24y.html
+[paper-soft-mtche]: https://proceedings.mlr.press/v235/lin24y.html "Smooth Tchebycheff scalarization with reciprocal weights in LibMOON+"
+[paper-aasf]: https://arxiv.org/pdf/2409.02969#page=12 "LibMOON, Appendix A.2, Eq. (10) — LibMOON+ smooths the maximum"
+[paper-pnorm]: https://arxiv.org/pdf/2409.02969#page=12 "LibMOON, Appendix A.2, Eq. (9) — weighted p-norm"
+[paper-pbi]: https://ieeexplore.ieee.org/abstract/document/4358754 "MOEA/D, Section II.C — penalty-based boundary intersection"
+[paper-cosmos]: https://arxiv.org/abs/2103.13392
+[paper-invagg]: https://arxiv.org/abs/1506.01113 "Related objective — maximizing the product of reference gaps"
+[paper-hypernet]: https://arxiv.org/abs/2010.04104
+[paper-lorpman]: https://proceedings.mlr.press/v235/chen24x.html
+[paper-domoo]: https://arxiv.org/abs/2606.15115
+[paper-psl-hv1]: https://proceedings.neurips.cc/paper_files/paper/2023/file/7a7f6cc5dc2a84fb4edf0feb8e5cfd50-Paper-Conference.pdf#page=5 "Hypervolume Maximization, Eq. (7) — rays from the reference point"
+[paper-psl-hv2]: https://proceedings.neurips.cc/paper_files/paper/2023/file/7a7f6cc5dc2a84fb4edf0feb8e5cfd50-Paper-Conference.pdf#page=5 "Hypervolume Maximization, Eq. (8) — rays from the ideal point"
+[paper-mgda]: https://www.numdam.org/item/CRMATH_2012__350_5-6_313_0/
+[paper-pcgrad]: https://arxiv.org/abs/2001.06782
+[paper-cagrad]: https://arxiv.org/abs/2110.14048
+[paper-fairgrad]: https://proceedings.mlr.press/v235/ban24a.html
+[paper-famo]: https://arxiv.org/abs/2306.03792
+[paper-nash-mtl]: https://proceedings.mlr.press/v162/navon22a.html
+[paper-sdmgrad]: https://arxiv.org/abs/2305.18409
+[paper-smog]: https://arxiv.org/abs/2601.22131v2
+[paper-dirhv-ego]: https://ieeexplore.ieee.org/abstract/document/10093980
+[paper-psl-dirhv-ei]: https://arxiv.org/pdf/2409.02969#page=6 "LibMOON, Section 3.4 — combining PSL and directional hypervolume improvement"
+[paper-psl-mobo]: https://arxiv.org/abs/2210.08495
+[paper-qlogehvi]: https://arxiv.org/abs/2310.20708
+[paper-qlognparego]: https://arxiv.org/abs/2105.08195 "Noisy ParEGO with the log acquisition used in LibMOON+"
+[paper-es-ls]: https://arxiv.org/abs/1703.03864 "Antithetic evolution strategies applied to a weighted sum"
+[paper-es-mgda]: https://www.mdpi.com/2227-7390/13/4/627 "Related work on zeroth-order multi-gradient descent"
+[paper-nsga-ii]: https://ieeexplore.ieee.org/abstract/document/996017
+[paper-moea-d]: https://ieeexplore.ieee.org/abstract/document/4358754
+[paper-moea-d-pfl]: https://arxiv.org/abs/2402.09486 "UMOEA/D — Pareto front learning for decomposition"
+[paper-sobol]: https://www.mathnet.ru/eng/zvmmf7334
+[paper-ppo]: https://arxiv.org/abs/1707.06347
+[paper-pg-morl]: https://proceedings.mlr.press/v119/xu20h.html
+[paper-morl-d]: https://arxiv.org/abs/2311.12495
+[paper-capql]: https://mlanthology.org/iclr/2023/lu2023iclr-multiobjective/
+[paper-gpi-ls]: https://arxiv.org/abs/2301.07784
 
-**Notes:**
-- DEO: Difference of Equality of Opportunity.
+The [multi-task learning (MTL) results](results/mtl/) cover MultiMNIST, Multi-Fashion-MNIST and fairness classification on Credit, Adult and COMPAS.
 
+The [MORL study](results/morl/) compares LS, mTche and PMGDA on MO-Ant and MO-HalfCheetah with six preference rays and six training seeds. PMGDA uses **σ = 0.10** on both tasks. See [how preference correction differs from mTche](results/morl/#why-tune-sigma).
 
+## Pareto solutions on VLMOP2
 
-# 2. LibMOON Supported Solvers
+The red curve shows the true Pareto front. Black dots mark the eight solutions from seed 0, and dashed rays show the target preferences. PMGDA places a solution near each ray, while the linear scalarization (Agg-LS) concentrates solutions at the two ends of the front.
 
-LibMOON includes a variety of solvers tailored for different needs as image below shows. 
-<img src="img/frame.jpg" width="800"></img>
+![Ten solvers on VLMOP2, with PMGDA in the first panel](docs/figures/vlmop2/pareto-solutions.png)
 
-[//]: # (<img src="img/supported_methods.png" width="500"></img>)
+We ran each solver for 500 steps at a step size of 0.01, with ten decision variables initialized uniformly in [−0.25, 0.25]. The table reports the mean and population standard deviation over five seeds (0–4). Hypervolume uses the reference point (1, 1).
 
-## 2.1 Finite solution solvers
-  - GradAggSolver
-  - EPOSolver
-  - MOO-SVGDSolver
-  - MGDASolver
-  - PMGDASolver
-  - PMTLSolver
-  - HVGradSolver
+![Five-seed results for eleven solvers on VLMOP2. PMGDA achieved a mean hypervolume of 0.281 and a mean preference angle of 0.417 degrees.](docs/figures/vlmop2/solver-metrics.png)
 
-| Method | Property  | Paper| Complexity |
-|----|----|--------|---------|
-| EPO (Mahapatra et al 2020)| Exact solutions| [paper](https://proceedings.mlr.press/v119/mahapatra20a.html)| $O(m^2nK)$ |
-| MGDA-UB (Sener et al 2018) | Arbitrary solutions | [paper](https://arxiv.org/abs/1810.04650)| $O(m^2nK)$ |
-| PMGDA (Zhang et al 2024)  | Specific solutions | [paper](https://arxiv.org/abs/2402.09492)| $O(m^2nK)$ |
-| Random (Lin et al 2021)   | Arbitrary solutions | [paper](https://arxiv.org/abs/2111.10603)| $O(m^2nK)$ |
-| MOO-SVGD (Liu et al 2021) | Diverse solutions | [paper](https://papers.nips.cc/paper_files/paper/2021/hash/7bb16972da003e87724f048d76b7e0e1-Abstract.html)| $O(m^2nK^2)$|
-| PMTL (Lin et al 2019)     | Sector solutions | [paper](https://arxiv.org/abs/1912.12854)|$O(m^2nK^2)$|
-| HVGrad (Deist et al 2021) | Maximal HV solutions | [paper](https://arxiv.org/abs/2102.04523)|$O(m^2nK^2)$|
-| Agg-LS (Miettinen et al 1999) | Convex hull solutions | [book](https://link.springer.com/book/10.1007/978-1-4615-5563-6)| $O(mnK)$|
-| Agg-Tche (Zhang et al 2007) | Exact solutions | [paper](https://ieeexplore.ieee.org/document/4358754)|$O(mnK)$| 
-| Agg-mTche (Ma et al 2017) | Exact solutions | [paper](https://ieeexplore.ieee.org/document/7927726)|$O(mnK)$| 
-| Agg-PBI (Zhang et al 2007) | Approximate exact solutions | [paper](https://ieeexplore.ieee.org/document/4358754)|$O(mnK)$|
-| Agg-COSMOS (Ruchte et al 2007) | Approximate exact solutions | [paper](https://arxiv.org/abs/2103.13392)|$O(mnK)$|
-| Agg-SoftTche (Lin et al 2024) | Fast approximate exact solutions | [paper](https://arxiv.org/abs/2402.19078)|$O(mnK)$|
+## Pareto set learning on VLMOP2
 
-Notations:
-- $m$ is the number of objectives.
-- $K$ is the number of subproblems.
-- $n$ is the number of decision variables.
+[Reproduce the benchmark](academic/vlmop2-psl.md) · [Training and evaluation code](scripts/vlmop2_psl/) · [Regression tests](tests/test_vlmop2_psl.py) · [PSL 公式](academic/psl.md) · [PSL 理论](academic/psl-theory.md)
 
-In neural network methods, $n$ is very large (>10,000), $K$ is also large (e.g., 20-50), and $m$ is relatively small (e.g., 2-4). Consequently, $m^2$ is not a significant issue, but $n^2$ and $K^2$ are major concerns.
+Each method trains a network to map a preference vector to a decision. We trained each network for 3,000 Adam steps with a batch size of 128 and a learning rate of 0.001, then evaluated it at 20 evenly spaced preferences.
 
-## 2.2 Pareto set learning(PSL) Solvers
+The panels show seed 0. Each thin line connects a preference (blue, scaled by 0.4 for display) to the predicted objectives (orange). The red curve is the true Pareto front.
 
-LibMOON supports various models of PSL solvers, categorized as follows:
+![Six Pareto set learning methods on VLMOP2. EPO and PMGDA cover the front, while Agg-LS clusters near the endpoints.](docs/figures/vlmop2/psl-solutions.png)
 
-| Method| Property                               | Paper                                                                      |
-|-----|----------------------------------------|----------------------------------------------------------------------------|
-| EPO-based PSL (Navon et al 2021) | Exact solutions                        | [paper](https://openreview.net/pdf/9c01e8c47f7e80e87af0175ac2a5e9a356f518bd.pdf) |
-| PMGDA-based PSL (Zhang et al 2024) | Specific solutions                     | [paper](https://arxiv.org/abs/2402.09492)                                  |
-| Aggregation-baed PSL (Sener et al 2018) | Minimal aggregation function solutions | [paper](https://openreview.net/pdf/9c01e8c47f7e80e87af0175ac2a5e9a356f518bd.pdf) |
-| Evolutionary PSL (Sener et al 2018) | Mitigate local minimal by ES           | [paper](https://arxiv.org/pdf/2310.20426)                                                                  |
-| LoRA PSL (Chen et al 2024)     | Light model structure | [paper](https://openreview.net/pdf?id=a2uFstsHPb)|
+Across five seeds (0–4), EPO and PMGDA both reached a mean hypervolume of 0.319. Agg-LS spanned nearly the full range of each objective but left the middle of the front empty, giving a mean hypervolume of 0.044.
 
+![Nine metrics for six Pareto set learning methods, reported as mean (population standard deviation). Mean preference angles were 0.336 degrees for EPO and 0.343 degrees for PMGDA.](docs/figures/vlmop2/psl-metrics.png)
 
-## 2.3 MultiObjective Bayesian Optimization (MOBO) Solvers
+## Metric formulas
 
-- PSL-MONO
-- PSL-DirHV-EI
-- DirHV-EGO
+The first experiment uses $n=8$ solutions per seed and Pareto set learning (PSL) uses $n=20$. For each seed we pair the final objective vectors $y_i$ with their original preference vectors $p_i$ in row order. Both objectives are minimized. The preferences are $p_i=(w_i,1-w_i)$ with $w_i$ equally spaced from 0.01 to 0.99. Write $u_i=p_i/\lVert p_i\rVert_2$ for a unit direction and $a_i=y_i^\top u_i$ for the projection onto it.
 
-## 3. Installation and quick start
+Let $d_{ij}=\lVert y_i-y_j\rVert_2$, $d_i=\min_{j\ne i}d_{ij}$ and $\bar d=\frac{1}{n}\sum_i d_i$. For Sparsity, sort each objective separately across the $m$ nondominated solutions. Write $z_{k,j}$ for the $k$-th smallest value of objective $j$.
 
-Libmoon is available on PyPI. You can install it using pip:
+For HV, list the same nondominated points as $(x_k,v_k)$ in order of increasing first objective and set $x_{m+1}=1$. Each point contributes one vertical strip of width $x_{k+1}-x_k$ and height $1-v_k$.
+
+| Metric | Formula for one seed | Interpretation |
+| --- | --- | --- |
+| $\ell_{\min}$ ↑ | $\min_{i\ne j} d_{ij}$ | Distance between the closest pair. |
+| $s\ell_{\min}$ ↑ | $-\frac{1}{20}\log\left(\sum_{i\ne j}\exp(-20d_{ij})\right)$ | Smooth minimum over all $n(n-1)$ ordered pairs. It can be negative. |
+| Spacing ↓ | $\sqrt{\frac{1}{n}\sum_i(d_i-\bar d)^2}$ | Population standard deviation of nearest-neighbor distances. |
+| Sparsity ↓ | $\frac{1}{m-1}\sum_{j=1}^{2}\sum_{k=1}^{m-1}(z_{k+1,j}-z_{k,j})^2$ | Squared gaps along the front. Defined as zero for $m\le 1$. |
+| HV ↑ | $\sum_{k=1}^{m}(x_{k+1}-x_k)(1-v_k)$ | Area dominated up to $(1,1)$. Each strip counts once. |
+| IP ↓ | $\frac{1}{n}\sum_i y_i^\top p_i$ | Mean inner product using the original preference weights. |
+| Cross Angle ↓ | $\frac{180}{\pi n}\sum_i\arccos\left(\frac{a_i}{\lVert y_i\rVert_2}\right)$ | Mean angle to the assigned preference ray, in degrees. |
+| PBI ↓ | $\frac{1}{n}\sum_i\left(a_i+5\lVert y_i-a_i u_i\rVert_2\right)$ | Mean projection plus five times the perpendicular distance. |
+| Span ↑ (PSL) | $\min_{j=1,2}(\max_i y_{ij}-\min_i y_{ij})$ | Smaller of the two objective ranges. |
+
+For five seed scores $b_s$, each cell shows $\bar b=\frac{1}{5}\sum_{s=0}^4 b_s$ with $\sqrt{\frac{1}{5}\sum_{s=0}^4(b_s-\bar b)^2}$ in parentheses. Bold marks the highest (↑) or lowest (↓) unrounded mean.
+
+Identical points can give zero Spacing, so check HV and the plot as well. The first table reports raw Spacing and Sparsity. The PSL table multiplies both by 100, following [`compute_indicators`](libmoon/metrics/metrics.py). Both experiments use the same HV reference point (1, 1).
+
+## Install the bundled wheel
+
+Start in the repository root with a new Python 3.11 environment. The commands below use Linux and CPU PyTorch. On Windows, activate with `.venv\Scripts\Activate.ps1`. Use the packaged files under `packages/` from this checkout together. Different development builds share version `0.2.2`.
 
 ```bash
-pip install libmoon==0.1.11
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install packages/libmoon-0.2.2-py3-none-any.whl
+python -m pip check
 ```
 
-- **Example1**: Finding a size-K (K=5) Pareto solutions with four lines of code.
+To build from source, run `python -m pip install .` in a clean environment with PyTorch installed. For a packaged source installation, use `python -m pip install packages/libmoon-0.2.2.tar.gz`. The [CPU constraints](constraints/cpu-tested.txt) record a previously tested configuration. Optional backends have their own requirements.
+
+## Solve a problem with three preferences
 
 ```python
-from libmoon.solver.gradient.methods import EPOSolver
-from libmoon.util.synthetic import synthetic_init
-from libmoon.util.prefs import get_uniform_pref
+import torch
 from libmoon.util import get_problem
+from libmoon.solver.gradient.methods.base_solver import GradAggSolver
 
-problem = get_problem(problem_name='ZDT1')
-prefs = get_uniform_pref(n_prob=5, n_obj=problem.n_obj, clip_eps=1e-2)
-solver = EPOSolver(step_size=1e-2, n_iter=1000, tol=1e-2, problem=problem, prefs=prefs)
-res = solver.solve(x=synthetic_init(problem, prefs))
+problem = get_problem("ZDT1", n_var=5)
+prefs = torch.tensor([[0.2, 0.8], [0.5, 0.5], [0.8, 0.2]], dtype=torch.float64)
+x_init = torch.full((3, 5), 0.5, dtype=torch.float64)
+solver = GradAggSolver(problem, prefs, agg_name="Tche", step_size=0.01,
+                       n_epoch=30, tol=None, hv_ref=[1.2, 10.0])
+result = solver.solve(x_init)
+print(result["y"])  # One objective vector per solution.
 ```
 
-- **Example2**: PSL in a problem with three lines of solving problem and two lines of
-  evaluating the results.
+Each row of `result["y"]` contains two objectives for one decision vector. For a file-based example, use separate processes to save and independently check the result. No dataset or GPU is needed.
 
-```python
-from libmoon.solver.psl.core_psl import BasePSLSolver
-from libmoon.util import get_problem
-from libmoon.util.prefs import get_uniform_pref
-from torch import Tensor
-
-problem = get_problem(problem_name='ZDT1')
-# agg list [ ’ls ’, ’tche ’, ’mtche ’, ’pbi ’, ... ]
-prefs = get_uniform_pref(n_prob=100, n_obj=problem.n_obj, clip_eps=1e-2)
-solver = BasePSLSolver(problem, solver_name='agg_ls')
-model, _ = solver.solve()
-eval_y = problem.evaluate(model(Tensor(prefs).cuda()))
-
+```bash
+python -I examples/synthetic_workflow.py --method tche --device cpu --epochs 30 --output build/first-run/result.npz
+python -I examples/synthetic_workflow.py --verify build/first-run/result.npz
+python -I scripts/verify_results.py
 ```
 
-## 4. Citing LibMOON and Acknowledgements
+## Choose a workflow
 
-### 4.1 If you find our code useful, please cite our codebase:
+| Available inputs | Entry point | What you can keep |
+|---|---|---|
+| Differentiable objectives | [Built-in and custom solvers](docs/EXTENDING_LIBMOON.md) | Decisions, objective vectors and optional histories |
+| Conditional model | [PSL](docs/INHERITED_PSL_MOBO_WORKFLOWS.md) and [image workflows](docs/MULTIMNIST_CONDITIONAL_PSL.md) | Trained predictor and optimizer state |
+| Expensive evaluations | [MOBO](docs/MOBO_BOUNDED_WORKFLOW.md) and [value-only search](docs/VALUE_ONLY_EA.md) | Counted queries and resumable state |
+| Continuous control | [MORL](docs/MORL_BASELINES.md) and [GPI-LS](docs/GPI_LS_WORKFLOW.md) | Policies, replay state and interaction counts |
+| Your own model and losses | [Neural example](docs/CUSTOM_NEURAL_WORKFLOW.md) | Model, optimizer and sampler state |
 
-```bibtex
-@article{zhang2024libmoon,
-      title={LibMOON: A Gradient-based MultiObjective OptimizatioN Library in PyTorch}, 
-      author={Xiaoyuan Zhang and Liang Zhao and Yingying Yu and Xi Lin and Yifan Chen and Han Zhao and Qingfu Zhang},
-      year={2024},
-      journal={Advances in Neural Information Processing Systems},
-}
+For modern Bayesian optimization, add `python -m pip install "packages/libmoon-0.2.2-py3-none-any.whl[mobo-modern]"`. Other extras include `images`, `value-only-ea` and `morl-gpils`. The full control stack is tested on Linux. Supply real datasets separately as described in the [dataset notes](libmoon/third_party/DATASETS.md). Only load trusted checkpoints.
 
-```
+## 版本与复核
 
-## 4.2 Main Contributors
+本仓库保留 `libmoon` 包名和 `0.2.2` 版本号。请用同一提交的安装包、示例和说明，按 `packages/SHA256SUMS` 核对文件摘要后安装。可直接运行上面的 CPU 示例，再用第二个进程读回并复核目标值。
 
-| **Name**               | **Institution** | **Role**                                     |
-|------------------------|-----------------|----------------------------------------------|
-| **Xiaoyuan Zhang (*)** | CityUHK         | Pareto set learning/MOO solvers/Project lead |
-| **Liang Zhao (*)**     | CityUHK         | MOBO                                         |
-| **Yingying Yu (*)**    | CityUHK         | Software design                              |
-| **Xi Lin**             | CityUHK         | Software design                              |
+[结果表](docs/EVALUATION_RESULTS.md)区分实际验收的运行、不可行的求解、同一路径的不同评价与应用级模型数。复核脚本只读取随库指标，不加载数据集或训练模型。历史数值仍属于各自的运行版本。
 
-(*): The first three authors contribute equally to this work. 
+[License](LICENSE) · [Third-party notices](libmoon/third_party/README.md)
 
-## 4.3 Advisory Board
-We sincernely thank the following contributors for their valuable contributions or feedbacks. We also want thanks for our collobrators from XDU, SZU, SUSTech, ECNU, NEU, SEU for their early use of our code.
+## Development
 
-We also espeically thank for the following contributors:
-Xuehai Pan, Hongzong Li, Zhe Zhao, Meitong Liu, Weiduo Liao, Baijiong Lin, Weiyu Chen, Prof. Jingda Deng, Prof. Yifan Chen, Prof. Ke Shang, Prof. Genghui Li, Prof. Han Zhao, Prof. Zhenkun Wang, Prof. Tao Qin, and Prof. Qingfu Zhang (Corresponding) .
+See [testing and private build checks](docs/TESTING.md) for the platform matrix,
+coverage gates and build commands. Run `python -I scripts/verify_bundle.py` to compare
+the bundled archives to this checkout before installation. The [RE37 EPO guide](docs/RE37_EPO.md)
+explains how to capture a failed linear program and verify an infeasibility report.
 
-## 4.4 Projects using LibMOON
-(1) A telecommunication project.
+## Contact
 
-(2) Two top conference papers recent submitted. 
+For collaboration or questions, contact Xiaoyuan Zhang at [xzhang2523-c@my.cityu.edu.hk](mailto:xzhang2523-c@my.cityu.edu.hk).
 
-## 4.5 Contact
-- Xiaoyuan Zhang [xzhang2523-c@my.cityu.edu.hk]
-- QQ group:
+**QQ group**
 
- <p align="center">
-  <img src="img/qq_group.jpg" alt="Moon" width="200">
-</p>
-
-- Wechat group:
 <p align="center">
-  <img src="img/wechat_group.jpg" alt="Moon" width="200">
+  <img src="img/qq_group.jpg" alt="LibMOON QQ group QR code" width="200">
 </p>
 
-- Slack group: https://cityu-hiv5987.slack.com/archives/C07GU3N2H2S
-
-LibMOON is not allowed for commercial use without permission. For commerical use, please contact Xiaoyuan Zhang or Prof. Qingfu Zhang. 
-
-## 4.6 Star History
+## Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=xzhang2523/libmoon&type=Date)](https://star-history.com/#xzhang2523/libmoon&Date)
 
+## Citation
 
+If you find our work useful, please cite [LibMOON](https://proceedings.neurips.cc/paper_files/paper/2024/hash/03ce71224741e6596059b8680a62978b-Abstract-Datasets_and_Benchmarks_Track.html).
+
+```bibtex
+@inproceedings{NEURIPS2024_03ce7122,
+  author    = {Zhang, Xiaoyuan and Zhao, Liang and Yu, Yingying and Lin, Xi and Chen, Yifan and Zhao, Han and Zhang, Qingfu},
+  title     = {{LibMOON}: A Gradient-based {MultiObjective} {OptimizatioN} Library in {PyTorch}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  editor    = {A. Globerson and L. Mackey and D. Belgrave and A. Fan and U. Paquet and J. Tomczak and C. Zhang},
+  volume    = {37},
+  pages     = {2026--2044},
+  year      = {2024},
+  publisher = {Curran Associates, Inc.},
+  doi       = {10.52202/079017-0065},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2024/file/03ce71224741e6596059b8680a62978b-Paper-Datasets_and_Benchmarks_Track.pdf}
+}
+```

@@ -1,0 +1,50 @@
+{
+  "problem": "dtlz4",
+  "objectives": 3,
+  "variables": 12,
+  "alpha": 100,
+  "calibration_seed": 900,
+  "formal_result": false,
+  "original_source_commit": "91bcc9f4dcf57e1114de749fc3e69e42d92a45d0",
+  "targets": "Direct original formula on exact binary inputs; 200/400/800-digit reconstructed Gram and independent feasible-vertex enumeration",
+  "cases": [
+    {
+      "case": 0,
+      "update": 0,
+      "particle": 3,
+      "input_sha256": "673382162c1607d2e8a6a2d1a4445e157d44c96cd95ba1171aba0451d7e2884d",
+      "old_alpha": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "original_formula_gap": 4.916037564722413e-82,
+      "branch": "bal",
+      "vertex_digits": 800,
+      "vertex_alpha": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "case": 1,
+      "update": 0,
+      "particle": 2,
+      "input_sha256": "38bfe1dec685833146ed7a43ec48c73e5519a58661b4d518496e596257a867fa",
+      "old_alpha": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "original_formula_gap": 0.00022388093029365256,
+      "branch": "bal",
+      "vertex_digits": 800,
+      "vertex_alpha": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  ]
+}

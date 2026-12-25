@@ -2,7 +2,6 @@ import matplotlib.pyplot as plt
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from torchvision import datasets, transforms
 from torch.utils.data import DataLoader
 import torch.nn.functional as F
 import argparse
@@ -78,7 +77,7 @@ class VAETrainer:
     def __init__(self, z_dim=20, lr=1e-3):
         # pass
         self.z_dim = z_dim
-        self.vae = VAE(z_dim=args.z_dim)
+        self.vae = VAE(z_dim=z_dim)
         self.optimizer = optim.Adam(self.vae.parameters(), lr=lr)
 
     def train_vae(self, train_loader_1, train_loader_2, epochs=10, pref0=0.1):
@@ -109,6 +108,7 @@ class VAETrainer:
 
 
 if __name__ == '__main__':
+    from torchvision import datasets, transforms
     parser = argparse.ArgumentParser(description='VAE example')
     parser.add_argument('--batch-size', type=int, default=128)
     parser.add_argument('--epochs', type=int, default=20)

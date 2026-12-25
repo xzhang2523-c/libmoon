@@ -15,6 +15,7 @@ from libmoon.util_global.constant import color_arr, normalize_vec
 from libmoon.util_global.grad_util import calc_gradients, flatten_grads
 import os
 from libmoon.util_global.constant import root_name
+from libmoon.util.constant import get_agg_func
 
 if __name__ == '__main__':
     if torch.cuda.is_available():
@@ -110,11 +111,11 @@ if __name__ == '__main__':
                         alpha = torch.Tensor( alpha )
 
                 if args.solver == 'agg':
-                    agg_func = agg_dict[args.agg]
+                    agg_func = get_agg_func(args.agg)
                     scalar_loss = torch.squeeze(agg_func(loss_vec.unsqueeze(0), pref.unsqueeze(0)))
 
                 elif args.solver == 'uniform':
-                    agg_func = agg_dict['mtche']
+                    agg_func = get_agg_func('mtche')
                     scalar_loss = torch.squeeze(agg_func(loss_vec.unsqueeze(0), pref.unsqueeze(0)))
 
                 else:

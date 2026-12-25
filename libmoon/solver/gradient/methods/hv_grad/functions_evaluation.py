@@ -7,13 +7,19 @@
 
 
 import numpy as np
-import pdb
 from .functions_hv_python3 import HyperVolume
+
+def _objective_matrix(values):
+    values = np.asarray(values)
+    if values.ndim != 2 or not values.shape[0] or not np.isfinite(values).all():
+        raise ValueError("Expected a finite (objectives, solutions) matrix")
+    return values
+
 
 def determine_non_dom_mo_sol(mo_obj_val):
     # get set of non-dominated solutions, returns indices of non-dominated and booleans of dominated mo_sol
-    n_mo_sol = mo_obj_val.shape[1]
     domination_rank = fastNonDominatedSort(mo_obj_val)
+    n_mo_sol = len(domination_rank)
     non_dom_indices = np.where(domination_rank == 0)
     non_dom_indices = non_dom_indices[0] # np.where returns a tuple, so we need to get the array inside the tuple
     # non_dom_mo_sol = mo_sol[:,non_dom_indices]
@@ -25,7 +31,7 @@ def determine_non_dom_mo_sol(mo_obj_val):
 
 def fastNonDominatedSort(objVal):
     # Based on Deb et al. (2002) NSGA-II
-    N_OBJECTIVES = objVal.shape[0]
+    objVal = _objective_matrix(objVal)
     N_SOLUTIONS = objVal.shape[1]
 
     rankIndArray = - 999 * np.ones(N_SOLUTIONS, dtype = int) # -999 indicates unassigned rank
@@ -68,10 +74,7 @@ def fastNonDominatedSort(objVal):
         dominationCounter[isInNextRank] = -99
         # increase front counter
         rankCounter += 1
-        # check which solutions are in current rank (next rank became current rank)
-        isInCurRank = (rankIndArray == rankCounter)
-        if not np.all(isInNextRank == isInCurRank): # DEBUGGING, if it works fine, replace above assignment
-            pdb.set_trace()
+        isInCurRank = isInNextRank
     return(rankIndArray)
 
 def checkDomination(objValA,objValArray):
@@ -79,9 +82,11 @@ def checkDomination(objValA,objValArray):
     return(dominates)
 
 def compute_hv_in_higher_dimensions(mo_obj_val,ref_point):
-    n_mo_obj = mo_obj_val.shape[0]
-    n_mo_sol = mo_obj_val.shape[1]
-    assert len(ref_point) == n_mo_obj
+    mo_obj_val = _objective_matrix(mo_obj_val)
+    n_mo_obj, n_mo_sol = mo_obj_val.shape
+    ref_point = np.asarray(ref_point)
+    if ref_point.shape != (n_mo_obj,) or not np.isfinite(ref_point).all():
+        raise ValueError("Expected one finite reference value per objective")
     # initialize hv computation instance
     hv_computation_instance = HyperVolume(tuple(ref_point))
     # turn numpy array to list of tuples

@@ -1,0 +1,68 @@
+{
+  "source_repository": "https://github.com/mit-gfx/PGMORL",
+  "source_commit": "71fd9ac1128ca129de4a7c8725d5f650e329379f",
+  "backend": "Gymnasium1.2.3_MuJoCo3.3.7",
+  "license": "MIT",
+  "license_file": "third_party/PGMORL-LICENSE.txt",
+  "source_task_files": {
+    "ant.py": "131cd94122ee46d0283170727bc600dac127e2e9385fc53c7692a51cf9c9b4d7",
+    "half_cheetah.py": "48e1b25c0635a0e1f346dbfc7f715788968d452b528cb4c5aa8c579dafb17a27",
+    "hopper.py": "4e13b7c16105587385f75949ef46ddb8ffb91b7a35beba4aa6c3f44da62d41ed",
+    "hopper_v3.py": "cd4878c6c3a5c5de29513a5e2242f3507695c0eb704028d915d59140c2521c63",
+    "humanoid.py": "007d17773217e95788d36b20194c1b42a847856f5c81f4586ef43e40459c4c76",
+    "swimmer.py": "c1c3baa274f6841b8d08de596159d6dd98bbe747e4d927e8ae5769bf24079699",
+    "walker2d.py": "ce80e766211313da668c7621881de8a243f7bfa55c2506d22de268ba6249100b",
+    "__init__.py": "ace652882074ea43756d0c1824d6b94a934f1d950b03369640728e905a88d3f9"
+  },
+  "assets": [
+    {
+      "asset": "half_cheetah",
+      "source_sha256": "41fc7fa6d49530541a41b82fef68260f0a2376cf7aaad66abc342c572edf38d3",
+      "runtime_sha256": "41fc7fa6d49530541a41b82fef68260f0a2376cf7aaad66abc342c572edf38d3",
+      "migration": "unchanged_XML",
+      "joint_range_precision": null
+    },
+    {
+      "asset": "hopper",
+      "source_sha256": "a31c401577e7bb4a52801b0c2bc6adb47882721ac9f674fdca5caae8b8747632",
+      "runtime_sha256": "eb2190496caf9d26df8c9a78c68d830d30a3e155fa5a1bcb888b0909778d2577",
+      "migration": "MuJoCo2.3.3_compile_save_local_coordinates",
+      "joint_range_precision": null
+    },
+    {
+      "asset": "swimmer",
+      "source_sha256": "1dc991ff481b48947e0e2a396f2190e86d05ee425128b9e415a2893162d07a63",
+      "runtime_sha256": "bcab8c2b5c5971ba852543a670a72eca14779ac49cc154a601e4dc887f809ada",
+      "migration": "predefined_no_pairs_to_contact_disabled",
+      "joint_range_precision": null
+    },
+    {
+      "asset": "ant",
+      "source_sha256": "36bce8aadccb58d3561311868a5a1e52b49d30052532395a8ba5f0ee44f72196",
+      "runtime_sha256": "36bce8aadccb58d3561311868a5a1e52b49d30052532395a8ba5f0ee44f72196",
+      "migration": "unchanged_XML",
+      "joint_range_precision": null
+    },
+    {
+      "asset": "walker2d",
+      "source_sha256": "9fc3ebc6ba39c84589027e8d939ab691c74c9d1e28bc0e1829d0eb91d6a32333",
+      "runtime_sha256": "a263f91a9d69f1adcd4af826ff26692bbfbad9f4ca13108f6c46d06b66f9648a",
+      "migration": "MuJoCo2.3.3_compile_save_local_coordinates",
+      "joint_range_precision": "exact_source_degree_to_radian"
+    },
+    {
+      "asset": "humanoid",
+      "source_sha256": "e660b1fed8929d04fe575340d12b0afe7c861bdd3a59fa67fc4a17962075e25e",
+      "runtime_sha256": "e660b1fed8929d04fe575340d12b0afe7c861bdd3a59fa67fc4a17962075e25e",
+      "migration": "unchanged_XML",
+      "joint_range_precision": null
+    }
+  ],
+  "legacy_binary_equivalence": false,
+  "simulator_differences": [
+    "MuJoCo3_compiler_integrator_solver_semantics",
+    "Gymnasium_reset_seed_generator",
+    "Gymnasium_post_constraint_force_refresh"
+  ],
+  "documentation": "https://mujoco.readthedocs.io/en/3.3.7/XMLreference.html#compiler-coordinate"
+}

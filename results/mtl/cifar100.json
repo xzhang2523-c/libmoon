@@ -1,0 +1,1025 @@
+{
+  "reference": [
+    3,
+    3
+  ],
+  "methods": [
+    {
+      "method": "ls",
+      "points_per_seed": 5,
+      "models": 15,
+      "test": [
+        4.622493104252264,
+        4.489631727287666,
+        4.593397215266339
+      ],
+      "test_mean": 4.568507348935423,
+      "test_sd": 0.06984028534241848,
+      "test_macro_accuracy": 0.7022066666666666,
+      "retained_updates": 337500
+    },
+    {
+      "method": "tche",
+      "points_per_seed": 5,
+      "models": 15,
+      "test": [
+        4.746746868758389,
+        4.699647602907677,
+        4.778748230133258
+      ],
+      "test_mean": 4.7417142339331075,
+      "test_sd": 0.039789733183743854,
+      "test_macro_accuracy": 0.6597266666666667,
+      "retained_updates": 337500
+    },
+    {
+      "method": "pmgda",
+      "points_per_seed": 5,
+      "models": 15,
+      "test": [
+        4.5748821999134615,
+        4.419015400083927,
+        4.535730975803472
+      ],
+      "test_mean": 4.50987619193362,
+      "test_sd": 0.08108617150286859,
+      "test_macro_accuracy": 0.5290266666666666,
+      "retained_updates": 337500
+    },
+    {
+      "method": "mgda",
+      "points_per_seed": 1,
+      "models": 3,
+      "test": [
+        4.359183791692063,
+        4.500698939295023,
+        4.462336231871681
+      ],
+      "test_mean": 4.440739654286255,
+      "test_sd": 0.0731877269275687,
+      "test_macro_accuracy": 0.7182666666666667,
+      "retained_updates": 67500
+    },
+    {
+      "method": "epo",
+      "points_per_seed": 5,
+      "models": 15,
+      "test": [
+        4.917225211453946,
+        4.667397281757505,
+        4.935783455700142
+      ],
+      "test_mean": 4.840135316303864,
+      "test_sd": 0.14988303286756605,
+      "test_macro_accuracy": 0.6923666666666667,
+      "retained_updates": 337500
+    }
+  ],
+  "models": [
+    {
+      "method": "ls",
+      "seed": 0,
+      "index": 0,
+      "test_group_CE": [
+        0.9813933621303195,
+        0.8346095241169067
+      ],
+      "test_group_accuracy": [
+        0.6232000000000001,
+        0.7676000000000001
+      ],
+      "test_macro_accuracy": 0.6954,
+      "retained_updates": 22500
+    },
+    {
+      "method": "ls",
+      "seed": 0,
+      "index": 1,
+      "test_group_CE": [
+        0.9247837619346043,
+        0.7725246075746072
+      ],
+      "test_group_accuracy": [
+        0.6736,
+        0.7774
+      ],
+      "test_macro_accuracy": 0.7255,
+      "retained_updates": 22500
+    },
+    {
+      "method": "ls",
+      "seed": 0,
+      "index": 2,
+      "test_group_CE": [
+        0.9855442424190624,
+        0.8122473520513639
+      ],
+      "test_group_accuracy": [
+        0.6798,
+        0.757
+      ],
+      "test_macro_accuracy": 0.7184,
+      "retained_updates": 22500
+    },
+    {
+      "method": "ls",
+      "seed": 0,
+      "index": 3,
+      "test_group_CE": [
+        1.074662558075906,
+        0.7832765360763403
+      ],
+      "test_group_accuracy": [
+        0.6834,
+        0.7337999999999999
+      ],
+      "test_macro_accuracy": 0.7085999999999999,
+      "retained_updates": 22500
+    },
+    {
+      "method": "ls",
+      "seed": 0,
+      "index": 4,
+      "test_group_CE": [
+        1.1175430600257232,
+        0.8586334718870994
+      ],
+      "test_group_accuracy": [
+        0.6786,
+        0.6766
+      ],
+      "test_macro_accuracy": 0.6776,
+      "retained_updates": 22500
+    },
+    {
+      "method": "ls",
+      "seed": 1,
+      "index": 0,
+      "test_group_CE": [
+        0.9881972092851715,
+        0.7954488166697309
+      ],
+      "test_group_accuracy": [
+        0.6186,
+        0.7666000000000002
+      ],
+      "test_macro_accuracy": 0.6926,
+      "retained_updates": 22500
+    },
+    {
+      "method": "ls",
+      "seed": 1,
+      "index": 1,
+      "test_group_CE": [
+        0.9719642641939397,
+        0.8047135756039004
+      ],
+      "test_group_accuracy": [
+        0.6556,
+        0.768
+      ],
+      "test_macro_accuracy": 0.7118,
+      "retained_updates": 22500
+    },
+    {
+      "method": "ls",
+      "seed": 1,
+      "index": 2,
+      "test_group_CE": [
+        0.9853757072482349,
+        0.8021941203543046
+      ],
+      "test_group_accuracy": [
+        0.6928000000000001,
+        0.753
+      ],
+      "test_macro_accuracy": 0.7228999999999999,
+      "retained_updates": 22500
+    },
+    {
+      "method": "ls",
+      "seed": 1,
+      "index": 3,
+      "test_group_CE": [
+        1.0623266738559005,
+        0.7857121745326224
+      ],
+      "test_group_accuracy": [
+        0.6824,
+        0.737
+      ],
+      "test_macro_accuracy": 0.7097,
+      "retained_updates": 22500
+    },
+    {
+      "method": "ls",
+      "seed": 1,
+      "index": 4,
+      "test_group_CE": [
+        1.1434698068773321,
+        0.9116046116991839
+      ],
+      "test_group_accuracy": [
+        0.6664,
+        0.6632
+      ],
+      "test_macro_accuracy": 0.6648,
+      "retained_updates": 22500
+    },
+    {
+      "method": "ls",
+      "seed": 2,
+      "index": 0,
+      "test_group_CE": [
+        0.9759530649234387,
+        0.8109878465614939
+      ],
+      "test_group_accuracy": [
+        0.6302,
+        0.7754000000000001
+      ],
+      "test_macro_accuracy": 0.7028000000000001,
+      "retained_updates": 22500
+    },
+    {
+      "method": "ls",
+      "seed": 2,
+      "index": 1,
+      "test_group_CE": [
+        0.945836480946826,
+        0.8069484531812524
+      ],
+      "test_group_accuracy": [
+        0.6666000000000001,
+        0.7736
+      ],
+      "test_macro_accuracy": 0.7201,
+      "retained_updates": 22500
+    },
+    {
+      "method": "ls",
+      "seed": 2,
+      "index": 2,
+      "test_group_CE": [
+        1.0450818530457022,
+        0.7616725256310217
+      ],
+      "test_group_accuracy": [
+        0.6702,
+        0.7564
+      ],
+      "test_macro_accuracy": 0.7133,
+      "retained_updates": 22500
+    },
+    {
+      "method": "ls",
+      "seed": 2,
+      "index": 3,
+      "test_group_CE": [
+        1.1231870669106425,
+        0.799267330533437
+      ],
+      "test_group_accuracy": [
+        0.6788,
+        0.7228000000000001
+      ],
+      "test_macro_accuracy": 0.7008,
+      "retained_updates": 22500
+    },
+    {
+      "method": "ls",
+      "seed": 2,
+      "index": 4,
+      "test_group_CE": [
+        1.1434858749565906,
+        0.8800113253603661
+      ],
+      "test_group_accuracy": [
+        0.6724,
+        0.6651999999999999
+      ],
+      "test_macro_accuracy": 0.6688000000000001,
+      "retained_updates": 22500
+    },
+    {
+      "method": "tche",
+      "seed": 0,
+      "index": 0,
+      "test_group_CE": [
+        1.1315115804833307,
+        0.7955645017778331
+      ],
+      "test_group_accuracy": [
+        0.5395999999999999,
+        0.7738
+      ],
+      "test_macro_accuracy": 0.6567000000000001,
+      "retained_updates": 22500
+    },
+    {
+      "method": "tche",
+      "seed": 0,
+      "index": 1,
+      "test_group_CE": [
+        0.9395380877703353,
+        0.6962705107119187
+      ],
+      "test_group_accuracy": [
+        0.6441999999999999,
+        0.7672
+      ],
+      "test_macro_accuracy": 0.7057,
+      "retained_updates": 22500
+    },
+    {
+      "method": "tche",
+      "seed": 0,
+      "index": 2,
+      "test_group_CE": [
+        0.9534864812149755,
+        0.7330867445378636
+      ],
+      "test_group_accuracy": [
+        0.6604,
+        0.7310000000000001
+      ],
+      "test_macro_accuracy": 0.6957000000000001,
+      "retained_updates": 22500
+    },
+    {
+      "method": "tche",
+      "seed": 0,
+      "index": 3,
+      "test_group_CE": [
+        1.0765819227475446,
+        0.8810876498876716
+      ],
+      "test_group_accuracy": [
+        0.6479999999999999,
+        0.6552
+      ],
+      "test_macro_accuracy": 0.6516,
+      "retained_updates": 22500
+    },
+    {
+      "method": "tche",
+      "seed": 0,
+      "index": 4,
+      "test_group_CE": [
+        1.1448345316787802,
+        1.2650736483390617
+      ],
+      "test_group_accuracy": [
+        0.6726,
+        0.48279999999999995
+      ],
+      "test_macro_accuracy": 0.5777000000000001,
+      "retained_updates": 22500
+    },
+    {
+      "method": "tche",
+      "seed": 1,
+      "index": 0,
+      "test_group_CE": [
+        1.1552219623725146,
+        0.7967258986676937
+      ],
+      "test_group_accuracy": [
+        0.5278,
+        0.767
+      ],
+      "test_macro_accuracy": 0.6474,
+      "retained_updates": 22500
+    },
+    {
+      "method": "tche",
+      "seed": 1,
+      "index": 1,
+      "test_group_CE": [
+        0.9485628967736673,
+        0.709094958106951
+      ],
+      "test_group_accuracy": [
+        0.6387999999999999,
+        0.7602
+      ],
+      "test_macro_accuracy": 0.6994999999999999,
+      "retained_updates": 22500
+    },
+    {
+      "method": "tche",
+      "seed": 1,
+      "index": 2,
+      "test_group_CE": [
+        0.9914544812251196,
+        0.7663872692799931
+      ],
+      "test_group_accuracy": [
+        0.6442,
+        0.7298
+      ],
+      "test_macro_accuracy": 0.687,
+      "retained_updates": 22500
+    },
+    {
+      "method": "tche",
+      "seed": 1,
+      "index": 3,
+      "test_group_CE": [
+        1.0579378609801164,
+        0.8712590141091663
+      ],
+      "test_group_accuracy": [
+        0.6644,
+        0.6714
+      ],
+      "test_macro_accuracy": 0.6679,
+      "retained_updates": 22500
+    },
+    {
+      "method": "tche",
+      "seed": 1,
+      "index": 4,
+      "test_group_CE": [
+        1.2112238726157905,
+        1.2928780417211798
+      ],
+      "test_group_accuracy": [
+        0.6646,
+        0.48179999999999995
+      ],
+      "test_macro_accuracy": 0.5731999999999999,
+      "retained_updates": 22500
+    },
+    {
+      "method": "tche",
+      "seed": 2,
+      "index": 0,
+      "test_group_CE": [
+        1.1176933300484944,
+        0.8777328412499908
+      ],
+      "test_group_accuracy": [
+        0.5516,
+        0.7566
+      ],
+      "test_macro_accuracy": 0.6541,
+      "retained_updates": 22500
+    },
+    {
+      "method": "tche",
+      "seed": 2,
+      "index": 1,
+      "test_group_CE": [
+        0.91643432108813,
+        0.710109320571932
+      ],
+      "test_group_accuracy": [
+        0.6529999999999999,
+        0.7654000000000001
+      ],
+      "test_macro_accuracy": 0.7091999999999998,
+      "retained_updates": 22500
+    },
+    {
+      "method": "tche",
+      "seed": 2,
+      "index": 2,
+      "test_group_CE": [
+        0.9151703066770921,
+        0.7078471946950041
+      ],
+      "test_group_accuracy": [
+        0.6726,
+        0.7438
+      ],
+      "test_macro_accuracy": 0.7081999999999999,
+      "retained_updates": 22500
+    },
+    {
+      "method": "tche",
+      "seed": 2,
+      "index": 3,
+      "test_group_CE": [
+        1.0306211502451657,
+        0.8894092951814189
+      ],
+      "test_group_accuracy": [
+        0.6664,
+        0.6618
+      ],
+      "test_macro_accuracy": 0.6641,
+      "retained_updates": 22500
+    },
+    {
+      "method": "tche",
+      "seed": 2,
+      "index": 4,
+      "test_group_CE": [
+        1.1922775573364626,
+        1.180455437805087
+      ],
+      "test_group_accuracy": [
+        0.6666,
+        0.5292
+      ],
+      "test_macro_accuracy": 0.5979,
+      "retained_updates": 22500
+    },
+    {
+      "method": "pmgda",
+      "seed": 0,
+      "index": 0,
+      "test_group_CE": [
+        1.000235862936344,
+        0.7122891069388974
+      ],
+      "test_group_accuracy": [
+        0.6048,
+        0.7773999999999999
+      ],
+      "test_macro_accuracy": 0.6910999999999999,
+      "retained_updates": 22500
+    },
+    {
+      "method": "pmgda",
+      "seed": 0,
+      "index": 1,
+      "test_group_CE": [
+        1.2348468109741355,
+        0.7576832437057004
+      ],
+      "test_group_accuracy": [
+        0.48740000000000006,
+        0.7068000000000001
+      ],
+      "test_macro_accuracy": 0.5971,
+      "retained_updates": 22500
+    },
+    {
+      "method": "pmgda",
+      "seed": 0,
+      "index": 2,
+      "test_group_CE": [
+        1.2275694211589285,
+        0.7519040236580405
+      ],
+      "test_group_accuracy": [
+        0.4948,
+        0.7152000000000001
+      ],
+      "test_macro_accuracy": 0.605,
+      "retained_updates": 22500
+    },
+    {
+      "method": "pmgda",
+      "seed": 0,
+      "index": 3,
+      "test_group_CE": [
+        1.1325046917274724,
+        1.660339643270095
+      ],
+      "test_group_accuracy": [
+        0.5294,
+        0.2
+      ],
+      "test_macro_accuracy": 0.3647,
+      "retained_updates": 22500
+    },
+    {
+      "method": "pmgda",
+      "seed": 0,
+      "index": 4,
+      "test_group_CE": [
+        1.143002330419597,
+        4.062363621791534
+      ],
+      "test_group_accuracy": [
+        0.5326000000000001,
+        0.2
+      ],
+      "test_macro_accuracy": 0.36630000000000007,
+      "retained_updates": 22500
+    },
+    {
+      "method": "pmgda",
+      "seed": 1,
+      "index": 0,
+      "test_group_CE": [
+        1.0546497898860823,
+        0.7709148466703806
+      ],
+      "test_group_accuracy": [
+        0.584,
+        0.771
+      ],
+      "test_macro_accuracy": 0.6775000000000001,
+      "retained_updates": 22500
+    },
+    {
+      "method": "pmgda",
+      "seed": 1,
+      "index": 1,
+      "test_group_CE": [
+        1.211163550418793,
+        0.7293160077788189
+      ],
+      "test_group_accuracy": [
+        0.49779999999999996,
+        0.7238
+      ],
+      "test_macro_accuracy": 0.6108,
+      "retained_updates": 22500
+    },
+    {
+      "method": "pmgda",
+      "seed": 1,
+      "index": 2,
+      "test_group_CE": [
+        1.3668422387123913,
+        1.2584839174990197
+      ],
+      "test_group_accuracy": [
+        0.4302,
+        0.5229999999999999
+      ],
+      "test_macro_accuracy": 0.4766000000000001,
+      "retained_updates": 22500
+    },
+    {
+      "method": "pmgda",
+      "seed": 1,
+      "index": 3,
+      "test_group_CE": [
+        1.0499785999744424,
+        1.2337242589310073
+      ],
+      "test_group_accuracy": [
+        0.5738,
+        0.5104
+      ],
+      "test_macro_accuracy": 0.5421000000000001,
+      "retained_updates": 22500
+    },
+    {
+      "method": "pmgda",
+      "seed": 1,
+      "index": 4,
+      "test_group_CE": [
+        1.2090606554536785,
+        3.0779018578490485
+      ],
+      "test_group_accuracy": [
+        0.492,
+        0.16720000000000002
+      ],
+      "test_macro_accuracy": 0.3296,
+      "retained_updates": 22500
+    },
+    {
+      "method": "pmgda",
+      "seed": 2,
+      "index": 0,
+      "test_group_CE": [
+        1.018626047674286,
+        0.7401735675553154
+      ],
+      "test_group_accuracy": [
+        0.6024,
+        0.7708
+      ],
+      "test_macro_accuracy": 0.6865999999999999,
+      "retained_updates": 22500
+    },
+    {
+      "method": "pmgda",
+      "seed": 2,
+      "index": 1,
+      "test_group_CE": [
+        1.1733236047933384,
+        0.7083289858149093
+      ],
+      "test_group_accuracy": [
+        0.514,
+        0.7447999999999999
+      ],
+      "test_macro_accuracy": 0.6293999999999998,
+      "retained_updates": 22500
+    },
+    {
+      "method": "pmgda",
+      "seed": 2,
+      "index": 2,
+      "test_group_CE": [
+        1.2501785263408671,
+        0.9113567118017423
+      ],
+      "test_group_accuracy": [
+        0.4800000000000001,
+        0.6484
+      ],
+      "test_macro_accuracy": 0.5641999999999999,
+      "retained_updates": 22500
+    },
+    {
+      "method": "pmgda",
+      "seed": 2,
+      "index": 3,
+      "test_group_CE": [
+        1.052818778784404,
+        1.4715574706052081
+      ],
+      "test_group_accuracy": [
+        0.5768000000000001,
+        0.3578
+      ],
+      "test_macro_accuracy": 0.4673,
+      "retained_updates": 22500
+    },
+    {
+      "method": "pmgda",
+      "seed": 2,
+      "index": 4,
+      "test_group_CE": [
+        1.1096699105927041,
+        2.471270930933774
+      ],
+      "test_group_accuracy": [
+        0.5471999999999999,
+        0.10699999999999998
+      ],
+      "test_macro_accuracy": 0.3271,
+      "retained_updates": 22500
+    },
+    {
+      "method": "mgda",
+      "seed": 0,
+      "index": null,
+      "test_group_CE": [
+        1.0026015447102117,
+        0.8175692585785942
+      ],
+      "test_group_accuracy": [
+        0.6738000000000001,
+        0.7474000000000001
+      ],
+      "test_macro_accuracy": 0.7106,
+      "retained_updates": 22500
+    },
+    {
+      "method": "mgda",
+      "seed": 1,
+      "index": null,
+      "test_group_CE": [
+        0.9890885274829417,
+        0.7618612252176887
+      ],
+      "test_group_accuracy": [
+        0.6811999999999999,
+        0.7671999999999999
+      ],
+      "test_macro_accuracy": 0.7242,
+      "retained_updates": 22500
+    },
+    {
+      "method": "mgda",
+      "seed": 2,
+      "index": null,
+      "test_group_CE": [
+        0.9896824994265752,
+        0.7802828505453296
+      ],
+      "test_group_accuracy": [
+        0.678,
+        0.762
+      ],
+      "test_macro_accuracy": 0.7200000000000001,
+      "retained_updates": 22500
+    },
+    {
+      "method": "epo",
+      "seed": 0,
+      "index": 0,
+      "test_group_CE": [
+        0.9781671528699858,
+        0.757540106992307
+      ],
+      "test_group_accuracy": [
+        0.6164,
+        0.772
+      ],
+      "test_macro_accuracy": 0.6942000000000002,
+      "retained_updates": 22500
+    },
+    {
+      "method": "epo",
+      "seed": 0,
+      "index": 1,
+      "test_group_CE": [
+        0.9279188640570147,
+        0.6976870851682733
+      ],
+      "test_group_accuracy": [
+        0.6441999999999999,
+        0.7737999999999999
+      ],
+      "test_macro_accuracy": 0.709,
+      "retained_updates": 22500
+    },
+    {
+      "method": "epo",
+      "seed": 0,
+      "index": 2,
+      "test_group_CE": [
+        0.8910348250237131,
+        0.668418013820814
+      ],
+      "test_group_accuracy": [
+        0.6684,
+        0.7687999999999999
+      ],
+      "test_macro_accuracy": 0.7186,
+      "retained_updates": 22500
+    },
+    {
+      "method": "epo",
+      "seed": 0,
+      "index": 3,
+      "test_group_CE": [
+        0.9987124565903498,
+        0.7983707832780249
+      ],
+      "test_group_accuracy": [
+        0.6718000000000001,
+        0.6938000000000001
+      ],
+      "test_macro_accuracy": 0.6828000000000001,
+      "retained_updates": 22500
+    },
+    {
+      "method": "epo",
+      "seed": 0,
+      "index": 4,
+      "test_group_CE": [
+        1.1058278212723578,
+        0.8898159074647218
+      ],
+      "test_group_accuracy": [
+        0.6736,
+        0.6506000000000001
+      ],
+      "test_macro_accuracy": 0.6621,
+      "retained_updates": 22500
+    },
+    {
+      "method": "epo",
+      "seed": 1,
+      "index": 0,
+      "test_group_CE": [
+        1.0729600485150654,
+        0.7798966623140045
+      ],
+      "test_group_accuracy": [
+        0.5742,
+        0.7746
+      ],
+      "test_macro_accuracy": 0.6744000000000001,
+      "retained_updates": 22500
+    },
+    {
+      "method": "epo",
+      "seed": 1,
+      "index": 1,
+      "test_group_CE": [
+        0.9680775782670029,
+        0.7401710457510202
+      ],
+      "test_group_accuracy": [
+        0.626,
+        0.7642
+      ],
+      "test_macro_accuracy": 0.6950999999999999,
+      "retained_updates": 22500
+    },
+    {
+      "method": "epo",
+      "seed": 1,
+      "index": 2,
+      "test_group_CE": [
+        0.9496772877700888,
+        0.723579193696153
+      ],
+      "test_group_accuracy": [
+        0.6679999999999999,
+        0.7446
+      ],
+      "test_macro_accuracy": 0.7062999999999999,
+      "retained_updates": 22500
+    },
+    {
+      "method": "epo",
+      "seed": 1,
+      "index": 3,
+      "test_group_CE": [
+        0.9674404164827844,
+        0.7733174582450462
+      ],
+      "test_group_accuracy": [
+        0.671,
+        0.7134
+      ],
+      "test_macro_accuracy": 0.6921999999999999,
+      "retained_updates": 22500
+    },
+    {
+      "method": "epo",
+      "seed": 1,
+      "index": 4,
+      "test_group_CE": [
+        1.0778334874334274,
+        0.8731081722900662
+      ],
+      "test_group_accuracy": [
+        0.6638,
+        0.6597999999999999
+      ],
+      "test_macro_accuracy": 0.6618,
+      "retained_updates": 22500
+    },
+    {
+      "method": "epo",
+      "seed": 2,
+      "index": 0,
+      "test_group_CE": [
+        0.994619033475322,
+        0.762645471381511
+      ],
+      "test_group_accuracy": [
+        0.6035999999999999,
+        0.7698
+      ],
+      "test_macro_accuracy": 0.6867,
+      "retained_updates": 22500
+    },
+    {
+      "method": "epo",
+      "seed": 2,
+      "index": 1,
+      "test_group_CE": [
+        0.9227952770149072,
+        0.7112366878909593
+      ],
+      "test_group_accuracy": [
+        0.6392,
+        0.775
+      ],
+      "test_macro_accuracy": 0.7071,
+      "retained_updates": 22500
+    },
+    {
+      "method": "epo",
+      "seed": 2,
+      "index": 2,
+      "test_group_CE": [
+        0.8621020771977961,
+        0.6912913366646293
+      ],
+      "test_group_accuracy": [
+        0.6888,
+        0.7628
+      ],
+      "test_macro_accuracy": 0.7258,
+      "retained_updates": 22500
+    },
+    {
+      "method": "epo",
+      "seed": 2,
+      "index": 3,
+      "test_group_CE": [
+        0.9686909247499074,
+        0.8111091634314963
+      ],
+      "test_group_accuracy": [
+        0.6782,
+        0.7032
+      ],
+      "test_macro_accuracy": 0.6907000000000001,
+      "retained_updates": 22500
+    },
+    {
+      "method": "epo",
+      "seed": 2,
+      "index": 4,
+      "test_group_CE": [
+        1.0260302843416391,
+        0.8416362202599059
+      ],
+      "test_group_accuracy": [
+        0.6766,
+        0.6808
+      ],
+      "test_macro_accuracy": 0.6786999999999999,
+      "retained_updates": 22500
+    }
+  ]
+}

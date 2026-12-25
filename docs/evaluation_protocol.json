@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "protocol_id": "jmlr-evaluation-design-v1",
+  "status": "designed_not_frozen",
+  "document": "EVALUATION_PROTOCOL.md",
+  "versions": {
+    "libmoon_design_snapshot": "4e4d970d8bfa3c5e94f85e32374b833fff18af0d11a8d4790f5b29516f292f06",
+    "local_pre_audit_commit": "b43d8252ec0deba940786dc7fdbb05d1728b467c",
+    "published_paper_commit": null,
+    "pymoo": "0.6.2",
+    "torchjd": "0.17.0",
+    "torchjd_wheel_sha256": "5a330e3d6c553a2de1e36a8ea9eaf4b9914a76fad15b8913a6817cdca0159b77",
+    "torchjd_source": "https://pypi.org/pypi/torchjd/0.17.0/json",
+    "torch": "2.6.0+cu124",
+    "numpy": "1.26.4"
+  },
+  "historical_development_seeds": [0, 1, 2],
+  "synthetic": {
+    "device": "cuda",
+    "dtype": "float64",
+    "particles": 16,
+    "updates": 1000,
+    "step_tolerance": null,
+    "objective_transform": "none",
+    "budget_label": "equal_objective_point_evaluations_not_equal_compute",
+    "preference_margin": 0.05,
+    "initialization_margin": 0.05,
+    "front_samples": 10001,
+    "learning_rates": [0.001, 0.003, 0.01],
+    "development_seeds": [10, 11, 12],
+    "evaluation_seeds": [100, 101, 102, 103, 104, 105, 106, 107, 108, 109],
+    "development_tasks": [
+      {"id": "zdt1-n10", "name": "ZDT1", "n_var": 10, "n_obj": 2, "hv_ref": [1.1, 1.1]},
+      {"id": "vlmop2-n2", "name": "VLMOP2", "n_var": 2, "n_obj": 2, "hv_ref": [1.1, 1.1]}
+    ],
+    "evaluation_tasks": [
+      {"id": "zdt1-n30", "name": "ZDT1", "n_var": 30, "n_obj": 2, "hv_ref": [1.1, 1.1]},
+      {"id": "zdt2-n30", "name": "ZDT2", "n_var": 30, "n_obj": 2, "hv_ref": [1.1, 1.1]},
+      {"id": "vlmop2-n2", "name": "VLMOP2", "n_var": 2, "n_obj": 2, "hv_ref": [1.1, 1.1]},
+      {"id": "dtlz2-n10-m2", "name": "DTLZ2", "n_var": 10, "n_obj": 2, "hv_ref": [1.1, 1.1]}
+    ],
+    "methods": [
+      {"id": "ls", "preference_meaning": "scalarization_weights", "options": {}},
+      {"id": "tche", "preference_meaning": "scalarization_weights", "options": {}},
+      {"id": "mgda", "preference_meaning": "none", "options": {}},
+      {"id": "epo", "preference_meaning": "positive_target_ray", "options": {"eps": 0.0001}},
+      {"id": "pmgda", "preference_meaning": "positive_target_ray", "options": {"sigma": 0.95, "h_tol": 0.01}}
+    ],
+    "nsga2": {
+      "device": "cpu", "dtype": "float64", "population": 16, "offspring": 16,
+      "sbx": {"prob": 0.9, "eta": 15, "prob_var": 0.5},
+      "pm": {"prob": 0.9, "eta": 20, "prob_var": "1/n_var"},
+      "eliminate_duplicates": true, "output": "final_population"
+    }
+  },
+  "tabular": {
+    "device": "cuda", "dtype": "float32", "batch_size": 128,
+    "architecture": "existing_full_M1_rank5",
+    "training_objectives": ["binary_cross_entropy", "legacy_weighted_deo_surrogate"],
+    "scalarization": "max(f_i/p_i)",
+    "random_preference_distribution": "Dirichlet(1,1)",
+    "preference_first_coordinates": [0.05, 0.14, 0.23, 0.32, 0.41, 0.5, 0.59, 0.68, 0.77, 0.86, 0.95],
+    "learning_rates": [0.0003, 0.001, 0.003],
+    "max_development_epochs": 200,
+    "development_seeds": [10, 11],
+    "evaluation_seeds": [100, 101, 102, 103, 104],
+    "split": {"fractions": [0.7, 0.1, 0.2], "random_state": 1, "fit_preprocessor_on": "train"},
+    "selection_split": "val",
+    "selection_metric": "hv_of_BCE_and_hard_equalized_odds_gap",
+    "selection_hv_ref": [1.0, 1.0],
+    "prediction_threshold": 0.5,
+    "schemes": ["preference_conditioned", "independent_fixed_preference_bank"],
+    "datasets": [
+      {"id": "adult", "sha256": "1f13ee2bf9d7c66098429281ab91fa1b51cbabd3b805cc365b3c6b44491ea2c0", "upstream_mapping": "pending", "source": "https://archive.ics.uci.edu/dataset/2/adult"},
+      {"id": "credit", "sha256": "0f4e5c8d4b8f96ba8a9a5f21538876603994f348955ea88e162a54cd3183bd9c", "upstream_mapping": "pending", "source": "https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients"}
+    ]
+  },
+  "resources": {
+    "problem": "ZDT1", "dimensions": [10, 100, 1000], "particles": [16, 64],
+    "methods": ["ls", "mgda", "epo"], "seed": 7, "device": "cuda", "dtype": "float64",
+    "updates": 100, "learning_rate": 0.01, "warmup_updates": 10, "timing_repeats": 3,
+    "rss_sampling_ms": 10, "threads": 1,
+    "modes": ["default_api_without_audit_wrapper", "optional_recording_disabled"]
+  },
+  "statistics": {"unit": "seed", "bootstrap_replicates": 10000, "analysis_seed": 20260922, "incomplete_group_quality": null},
+  "pending_execution_requirements": ["runner", "timing", "external", "tabular", "data", "analysis", "freeze"]
+}

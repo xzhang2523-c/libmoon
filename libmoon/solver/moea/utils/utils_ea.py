@@ -66,13 +66,15 @@ def OperatorDE(Parent1, Parent2, Parent3, mop):
     # Polynomial mutation
     Lower = np.atleast_2d( mop.get_lower_bound )  # numpy  Upper=np.array(Upper)[None,:]
     Upper = np.atleast_2d( mop.get_upper_bound)  # Lower = np.atleast_2d(Lower)
-    U_L = Upper - Lower
+    # Mutation masks cover the full parent batch, including fixed coordinates.
+    U_L = np.broadcast_to(Upper - Lower, Offspring.shape)
+    span = np.where(U_L == 0, 1, U_L)
     Site = np.random.rand(N, D) < proM / D
     mu = np.random.rand(N, D)
     temp = np.logical_and(Site, mu <= 0.5)
     Offspring = np.minimum(np.maximum(Offspring, Lower), Upper)
-    delta1 = (Offspring - Lower) / U_L
-    delta2 = (Upper - Offspring) / U_L
+    delta1 = (Offspring - Lower) / span
+    delta2 = (Upper - Offspring) / span
     #  mu <= 0.5
     val = 2. * mu + (1 - 2. * mu) * (np.power(1. - delta1, disM + 1))
     Offspring[temp] = Offspring[temp] + (np.power(val[temp], 1.0 / (disM + 1)) - 1.) * U_L[temp]
@@ -104,6 +106,6 @@ if __name__ == '__main__':
     print(p1)
     print(p2)
 
-    res = _OperatorDE(p1, p2, p1, problem)
+    res = OperatorDE(p1, p2, p3, problem)
     print( res )
 

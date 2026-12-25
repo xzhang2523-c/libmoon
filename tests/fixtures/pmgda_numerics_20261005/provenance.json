@@ -1,0 +1,55 @@
+{
+  "scope": "Synthetic DTLZ failure inputs, captured from original CUDA float64 execution. No optimization result replacements.",
+  "protocol_sha256": "974bb7de886b8b5b22c112583da13cb00840677ab49d749b376b418b0946a314",
+  "manifest_sha256": "7ecfe2e698b56a3f867d32d94e1cd213e8c600b211cbda848a49ad00b49bc0d7",
+  "cases": [
+    {
+      "file": "dtlz2-m5-s415.npz",
+      "sha256": "22fb6f7fbbb560e0a27362ad0815a44255410602293989c8cee47971bea55958",
+      "task": "dtlz2-m5",
+      "seed": 415,
+      "original_error": "PMGDA tangent QP failed: unknown",
+      "original_result_sha256": "beb179465ae870fbf7bc971d399d778152fb6ffe60b6e83693bc63c64afc14e4",
+      "update": 310,
+      "particle": 30,
+      "sigma": 0.95,
+      "h_tol": 0.01
+    },
+    {
+      "file": "dtlz2-m5-s418.npz",
+      "sha256": "a75f6ec1d67f17bc1c6197a58200a81db8cb083c8126ea010ee6cd4840d45b84",
+      "task": "dtlz2-m5",
+      "seed": 418,
+      "original_error": "PMGDA tangent QP failed: unknown",
+      "original_result_sha256": "106789116f7b15f37a2986084180416c525f148719219e62cbab04671b375d0c",
+      "update": 258,
+      "particle": 13,
+      "sigma": 0.95,
+      "h_tol": 0.01
+    },
+    {
+      "file": "dtlz2-m5-s419.npz",
+      "sha256": "1453c28376e9c52a4bd77d51a79905c86e0145b492ada982131f1ba2e31bc047",
+      "task": "dtlz2-m5",
+      "seed": 419,
+      "original_error": "PMGDA tangent QP failed: unknown",
+      "original_result_sha256": "29fa995d66bd66f53a54c8b7bb1b50ce8bfa79302dd8c02216676f77eefacad3",
+      "update": 318,
+      "particle": 5,
+      "sigma": 0.95,
+      "h_tol": 0.01
+    },
+    {
+      "file": "dtlz4-m5-s412.npz",
+      "sha256": "deb7468ecb67c88557b669cc6125eb9d3ff67c508ea7625cef04989087dc4bb7",
+      "task": "dtlz4-m5",
+      "seed": 412,
+      "original_error": "LP scaling would underflow a nonzero coefficient",
+      "original_result_sha256": "98b04a89475d30b5737d57aec5840d80333b0f884384efa183538233643327c6",
+      "update": 907,
+      "particle": 4,
+      "sigma": 0.95,
+      "h_tol": 0.01
+    }
+  ]
+}

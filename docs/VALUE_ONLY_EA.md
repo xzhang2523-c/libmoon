@@ -1,0 +1,155 @@
+# Budgeted value-only evolutionary optimization
+
+`libmoon.solver.value_only_ea` provides NSGA-II, MOEA/D and Sobol through one
+physical-coordinate `evaluate(x) -> objective vector` interface. It uses the
+published algorithms implemented by pymoo. LibMOON already contains an older
+MOEA/D implementation under `solver.moea`; that entry remains available.
+The new workflow adds query accounting, callback transport and recoverable
+user entry points. It is not a new evolutionary algorithm.
+
+Install this repository revision in a separate environment, or install a wheel
+built from it. The new workflow is available in the repository; a new package
+release has not been published.
+
+```sh
+python -m pip install 'packages/libmoon-0.2.2-py3-none-any.whl[value-only-ea]'
+```
+
+From a checkout containing these changes:
+
+```sh
+python -m pip install '.[value-only-ea]'
+```
+
+This workflow requires pymoo 0.6.2 or later in the 0.6 series. Existing library
+workflows retain their previous dependency range. New methods reject an older
+backend with an installation message rather than silently selecting another
+algorithm. The validated profile uses pymoo0.6.2, NumPy1.26.4 and SciPy1.14.1.
+
+## A callback that supplies values only
+
+```python
+import numpy as np
+from libmoon.solver.value_only_ea import run_value_only, resume_value_only, observed_front
+
+def evaluate(x):
+    return np.column_stack((np.sum(x*x, axis=1), np.sum((x-.7)**2, axis=1)))
+
+result = run_value_only(
+    evaluate, identity="my-two-objective-design.v1",
+    bounds=[[0., 0., 0., 0.], [1., 1., 1., 1.]],
+    n_obj=2, reference=[5., 5.], method="nsga2", seed=0,
+    budget=300, population_size=15,
+    output="results/design-prefix", stop_after=30,
+)
+result = resume_value_only(
+    evaluate, "results/design-prefix/checkpoint.json",
+    identity="my-two-objective-design.v1", output="results/design-final",
+)
+front = observed_front("results/design-final/checkpoint.json")
+```
+
+The callback receives a finite NumPy float64 `N x D` batch in physical units
+and returns finite raw minimization values with shape `N x M`. It needs no
+gradient interface. The current workflow supports deterministic, bound-only
+problems. Model explicit nonlinear constraints in a separate application
+contract; the workflow does not invent a penalty or a constraint treatment.
+
+Every initial, duplicate and failed vector attempt consumes the same budget.
+Initialization is not free. A request to evaluate beyond the remaining budget
+is prevented. The workflow can save part of a proposed offspring batch, so an
+arbitrary query cap does not require completing a generation or exceeding the
+cap. Backend evaluation counts can temporarily lag real queries for a partially
+evaluated batch; `completed` and the query journal report real callback rows.
+
+All methods use the same-seed scrambled Sobol initial population unless an
+explicit unit-cube design is supplied. By default NSGA-II uses pymoo's native
+rank/crowding selection, SBX probability .9/eta15 and PM eta20. MOEA/D uses a
+Das-Dennis reference lattice, Tchebycheff decomposition, up to ten neighbors,
+neighbor mating probability .9, SBX probability1/eta20 and PM eta20. Its population
+must match the lattice size; fifteen points use fourteen partitions for two
+objectives or four partitions for three objectives. Operators otherwise retain
+the backend defaults. These are explicit workflow configurations, not claims
+of an exact original-paper experiment reproduction.
+
+## Objective units and set metrics
+
+`REValueProblem(source, 'RE35')` accepts a caller-supplied RE35 definition with
+seven variables and three objectives. It retains the third decision variable's
+rounding and the author's third objective, the sum of eleven original constraint
+violations. The adapter does not introduce a penalty, relax rounding, or expose
+those eleven quantities as new constraints. It records `rounded_variables=(2,)`
+and the folded-objective contract; other supported cases remain bound-only.
+Use fixed author objective scales and a reference in the same raw units when
+comparing this route with the existing RE21/RE37 value-only panel.
+
+Decision vectors are normalized internally to the unit cube. Optional
+`objective_offset` and positive `objective_scale` specify a fixed affine
+transform for backend selection and reported hypervolume. Keep these inputs
+fixed before running. The journal and checkpoint preserve raw physical
+coordinates and raw objective values. `reference` is supplied in raw units.
+
+`observed_front` computes the nondominated archive of all successful queried
+points and its hypervolume, using no extra objective evaluations. This archive
+can differ from the final selected population. It does not establish that
+the true Pareto front or its complete coverage is known. The callback identity,
+dimensions, reference, objective transform, initialization and method settings
+are fixed in the saved contract.
+
+## Saving and resuming
+
+Each successful proposal boundary writes `checkpoint.json`, `queries.jsonl`
+and `result.json`. A partial offspring batch is also a valid saved boundary.
+Recovery rebuilds the backend ask/tell state using the original seed and saved
+objective vectors. It compares every regenerated proposal and the saved
+population/random-stream witness before continuing. No objective callback is
+called during reconstruction. This also handles MOEA/D's active Python
+generator without relying on pickled executable objects.
+
+Reconstruction has a cost proportional to the saved proposal history; its
+time is recorded separately. The saved NumPy/SciPy/pymoo versions must match.
+Checkpoint loading does not change the budget, method or caller's random
+streams. If the durable query journal contains attempts after the last
+committed checkpoint, loading refuses to repeat them. Preserve those records
+and inspect the interruption rather than retrying failed or uncertain queries.
+The current validation covers recovery on the same CPU runtime; it does not
+establish equivalent continuation across operating systems or hardware.
+
+## Separately supplied RE engineering cases
+
+`REValueProblem` adapts a user-supplied RE-suite Python source for RE21 and RE37.
+The package does not download or redistribute that source. Use the chosen
+implementation and its corresponding ideal/nadir data consistently. The
+author's repository contains corrected and historical `bug_*` data; do not
+mix them. These are analytic engineering benchmarks, not physical experiments.
+
+```sh
+python -m libmoon.solver.value_only_cli \
+  --re-source /path/to/reproblem.py --problem RE37 \
+  --method moead --seed 0 --query-budget 300 \
+  --ideal-file /path/to/ideal_point_RE37.dat \
+  --nadir-file /path/to/nadir_point_RE37.dat \
+  --stop-after 30 --output ./results/re37-prefix
+
+python -m libmoon.solver.value_only_cli \
+  --re-source /path/to/reproblem.py --problem RE37 \
+  --resume ./results/re37-prefix/checkpoint.json \
+  --output ./results/re37-final
+```
+
+The entry uses `(raw_y-ideal)/(nadir-ideal)` for backend objectives and a
+normalized reference of1.1 in each coordinate. The ideal/nadir files are
+externally supplied benchmark estimates, not bounds inferred from the current
+results or guaranteed global ideal/nadir points. RE37 has three optimized
+responses in the selected source; do not label its third coordinate as the
+RE35 constraint-penalty objective. The source identity is checked on resume.
+
+For source-checkout use, `examples/value_only_engineering.py` calls the same
+installed entry. Each output includes raw queries, a saved contract, set
+metrics and actual query/cost counts. There is no wall-clock termination or
+automatic retry.
+
+References: [pymoo NSGA-II](https://pymoo.org/algorithms/moo/nsga2.html),
+[pymoo MOEA/D](https://pymoo.org/algorithms/moo/moead.html),
+[pymoo ask/tell interface](https://pymoo.org/algorithms/usage.html), and the
+[RE-suite author repository](https://github.com/ryojitanabe/reproblems).

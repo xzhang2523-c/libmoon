@@ -149,12 +149,12 @@ if __name__ == '__main__':
     parser.add_argument('--seed', type=int, default=1)
 
     args = parser.parse_args()
-    if self.solver == 'agg':
+    if args.solver == 'agg':
         args.task_name = 'agg_{}'.format(args.agg)
     else:
-        args.task_name = self.solver
+        args.task_name = args.solver
 
-    output_folder_name = os.path.join(root_name, 'output', 'mtl', args.task_name, self.dataset_name, '{}'.format(args.seed))
+    output_folder_name = os.path.join(root_name, 'output', 'mtl', args.task_name, args.dataset, '{}'.format(args.seed))
     os.makedirs(output_folder_name, exist_ok=True)
     args.output_folder_name = output_folder_name
 

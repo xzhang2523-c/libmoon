@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=69,<81", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+timeout = 120
+markers = [
+  "integration: exercises a real optimizer or training loop",
+]
+
+[tool.coverage.run]
+source = ["libmoon"]
+branch = true
+patch = ["subprocess"]
+omit = [
+  "*/auto_tester/*", "*/manual_tester/*", "*/gan_tester/*",
+  "*/moogan/*", "*/backup/*", "*/tester/*", "*/visulization/*",
+]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_empty = true
+
+[tool.coverage.paths]
+libmoon = ["libmoon", "*/site-packages/libmoon"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]

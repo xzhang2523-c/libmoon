@@ -192,6 +192,25 @@ class RE23(BaseMOP):
         f_norm = (f - self.ideal) / (self.nadir - self.ideal)
         return f_norm
 
+    def _evaluate_torch(self, x):
+        f = x.new_zeros( (len(x), self.n_obj) )
+        g = x.new_zeros( (len(x), self.n_original_constraints))
+        x1 = 0.0625 * torch.round(x[:,0])
+        x2 = 0.0625 * torch.round(x[:,1])
+        x3 = x[:,2]
+        x4 = x[:,3]
+        # First original objective function
+        f[:,0] = (0.6224 * x1 * x3 * x4) + (1.7781 * x2 * x3 * x3) + (3.1661 * x1 * x1 * x4) + (19.84 * x1 * x1 * x3)
+        # Original constraint functions
+        g[:,0] = x1 - (0.0193 * x3)
+        g[:,1] = x2 - (0.00954 * x3)
+        g[:,2] = (np.pi * x3 * x3 * x4) + ((4.0 / 3.0) * (np.pi * x3 * x3 * x3)) - 1296000
+        g = torch.clamp(-g, min=0)
+        f[:,1] = g[:,0] + g[:,1] + g[:,2]
+        f_norm = (f - x.new_tensor(self.ideal)) / (x.new_tensor(self.nadir) - x.new_tensor(self.ideal))
+        return f_norm
+
+
 
 class RE24(BaseMOP):
     def __init__(self, n_var=2, n_obj=2, lbound=np.zeros(2),
@@ -243,7 +262,31 @@ class RE24(BaseMOP):
 
 
     def _evaluate_torch(self, x):
-        pass
+        n_sub = len(x)
+        # f = x.new_zeros(self.n_objectives)
+        g = x.new_zeros( (n_sub, self.n_original_constraints) )
+        x1 = x[:,0]
+        x2 = x[:,1]
+        # First original objective function
+        f1 = x1 + (120 * x2)
+        E = 700000
+        sigma_b_max = 700
+        tau_max = 450
+        delta_max = 1.5
+        sigma_k = (E * x1 * x1) / 100
+        sigma_b = 4500 / (x1 * x2)
+        tau = 1800 / x2
+        delta = (56.2 * 10000) / (E * x1 * x2 * x2)
+        g[:,0] = 1 - (sigma_b / sigma_b_max)
+        g[:,1] = 1 - (tau / tau_max)
+        g[:,2] = 1 - (delta / delta_max)
+        g[:,3] = 1 - (sigma_b / sigma_k)
+        g = torch.clamp(-g, min=0)
+        f2 = g[:,0] + g[:,1] + g[:,2] + g[:,3]
+        f_arr = torch.stack((f1, f2), dim=1)
+        f_norm = (f_arr - x.new_tensor(self.ideal)) / (x.new_tensor(self.nadir) - x.new_tensor(self.ideal))
+        return f_norm
+
 
 
 class RE25(BaseMOP):
@@ -316,7 +359,47 @@ class RE25(BaseMOP):
         return f_norm
 
     def _evaluate_torch(self, x):
-        pass
+        n_sub = len(x)
+        f = x.new_zeros( (n_sub, self.n_obj) )
+        g = x.new_zeros( (n_sub, self.n_original_constraints) )
+        x1 = torch.round(x[:,0])
+        x2 = x[:,1]
+
+        feasible = x.new_tensor(self.feasible_vals)
+        indices = torch.abs(x[:, 2, None] - feasible).argmin(dim=1)
+        x3 = feasible[indices]
+
+        # first original objective function
+        f[:,0] = (np.pi * np.pi * x2 * x3 * x3 * (x1 + 2)) / 4.0
+
+        # constraint functions
+        Cf = ((4.0 * (x2 / x3) - 1) / (4.0 * (x2 / x3) - 4)) + (0.615 * x3 / x2)
+        Fmax = 1000.0
+        S = 189000.0
+        G = 11.5 * 1e+6
+        K = (G * x3 * x3 * x3 * x3) / (8 * x1 * x2 * x2 * x2)
+        lmax = 14.0
+        lf = (Fmax / K) + 1.05 * (x1 + 2) * x3
+        dmin = 0.2
+        Dmax = 3
+        Fp = 300.0
+        sigmaP = Fp / K
+        sigmaPM = 6
+        sigmaW = 1.25
+
+        g[:,0] = -((8 * Cf * Fmax * x2) / (np.pi * x3 * x3 * x3)) + S
+        g[:,1] = -lf + lmax
+        g[:,2] = -3 + (x2 / x3)
+        g[:,3] = -sigmaP + sigmaPM
+        g[:,4] = -sigmaP - ((Fmax - Fp) / K) - 1.05 * (x1 + 2) * x3 + lf
+        g[:,5] = sigmaW - ((Fmax - Fp) / K)
+
+        g = torch.clamp(-g, min=0)
+        f[:,1] = g[:,0] + g[:,1] + g[:,2] + g[:,3] + g[:,4] + g[:,5]
+
+        f_norm = (f - x.new_tensor(self.ideal)) / (x.new_tensor(self.nadir) - x.new_tensor(self.ideal))
+        return f_norm
+
 
 
 class RE31(BaseMOP):
@@ -358,7 +441,25 @@ class RE31(BaseMOP):
         return f_norm
 
     def _evaluate_torch(self, x):
-        assert False, '_evaluate_torch not implemented'
+        n_sub = len(x)
+        f = x.new_zeros( (n_sub, self.n_obj) )
+        g = x.new_zeros( (n_sub, self.n_original_constraints) )
+        x1 = x[:,0]
+        x2 = x[:,1]
+        x3 = x[:,2]
+        # First original objective function
+        f[:,0] = x1 * torch.sqrt(16.0 + (x3 * x3)) + x2 * torch.sqrt(1.0 + x3 * x3)
+        # Second original objective function
+        f[:,1] = (20.0 * torch.sqrt(16.0 + (x3 * x3))) / (x1 * x3)
+        # Constraint functions
+        g[:,0] = 0.1 - f[:,0]
+        g[:,1] = 100000.0 - f[:,1]
+        g[:,2] = 100000 - ((80.0 * torch.sqrt(1.0 + x3 * x3)) / (x3 * x2))
+        g = torch.clamp(-g, min=0)
+        f[:,2] = g[:,0] + g[:,1] + g[:,2]
+        f_norm = (f - x.new_tensor(self.ideal)) / (x.new_tensor(self.nadir) - x.new_tensor(self.ideal))
+        return f_norm
+
 
 
 class RE37(BaseMOP):
@@ -523,7 +624,45 @@ class RE41(BaseMOP):
         return f_norm
 
     def _evaluate_torch(self, x):
-        pass
+        n_sub = len(x)
+
+        f = x.new_zeros( (n_sub, self.n_obj) )
+        g = x.new_zeros( (n_sub, self.n_original_constraints) )
+
+        x1 = x[:,0]
+        x2 = x[:,1]
+        x3 = x[:,2]
+        x4 = x[:,3]
+        x5 = x[:,4]
+        x6 = x[:,5]
+        x7 = x[:,6]
+
+        # First original objective function
+        f[:,0] = 1.98 + 4.9 * x1 + 6.67 * x2 + 6.98 * x3 + 4.01 * x4 + 1.78 * x5 + 0.00001 * x6 + 2.73 * x7
+        # Second original objective function
+        f[:,1] = 4.72 - 0.5 * x4 - 0.19 * x2 * x3
+        # Third original objective function
+        Vmbp = 10.58 - 0.674 * x1 * x2 - 0.67275 * x2
+        Vfd = 16.45 - 0.489 * x3 * x7 - 0.843 * x5 * x6
+        f[:,2] = 0.5 * (Vmbp + Vfd)
+
+        # Constraint functions
+        g[:,0] = 1 - (1.16 - 0.3717 * x2 * x4 - 0.0092928 * x3)
+        g[:,1] = 0.32 - (0.261 - 0.0159 * x1 * x2 - 0.06486 * x1 - 0.019 * x2 * x7 + 0.0144 * x3 * x5 + 0.0154464 * x6)
+        g[:,2] = 0.32 - (
+                    0.214 + 0.00817 * x5 - 0.045195 * x1 - 0.0135168 * x1 + 0.03099 * x2 * x6 - 0.018 * x2 * x7 + 0.007176 * x3 + 0.023232 * x3 - 0.00364 * x5 * x6 - 0.018 * x2 * x2)
+        g[:,3] = 0.32 - (0.74 - 0.61 * x2 - 0.031296 * x3 - 0.031872 * x7 + 0.227 * x2 * x2)
+        g[:,4] = 32 - (28.98 + 3.818 * x3 - 4.2 * x1 * x2 + 1.27296 * x6 - 2.68065 * x7)
+        g[:,5] = 32 - (33.86 + 2.95 * x3 - 5.057 * x1 * x2 - 3.795 * x2 - 3.4431 * x7 + 1.45728)
+        g[:,6] = 32 - (46.36 - 9.9 * x2 - 4.4505 * x1)
+        g[:,7] = 4 - f[:,1]
+        g[:,8] = 9.9 - Vmbp
+        g[:,9] = 15.7 - Vfd
+        g = torch.clamp(-g, min=0)
+        f[:,3] = g[:,0] + g[:,1] + g[:,2] + g[:,3] + g[:,4] + g[:,5] + g[:,6] + g[:,7] + g[:,8] + g[:,9]
+        f_norm = (f - x.new_tensor(self.ideal)) / (x.new_tensor(self.nadir) - x.new_tensor(self.ideal))
+        return f_norm
+
 
 
 class RE42(BaseMOP):
@@ -632,6 +771,89 @@ class RE42(BaseMOP):
 
         f_norm = (f - self.ideal) / (self.nadir - self.ideal)
         return f
+
+    def _evaluate_torch(self, x):
+        n_sub = len(x)
+
+        f = x.new_zeros( (n_sub, self.n_obj) )
+        # NOT g
+        constraintFuncs = x.new_zeros( (n_sub, self.n_original_constraints) )
+
+        x_L = x[:,0]
+        x_B = x[:,1]
+        x_D = x[:,2]
+        x_T = x[:,3]
+        x_Vk = x[:,4]
+        x_CB = x[:,5]
+
+        displacement = 1.025 * x_L * x_B * x_T * x_CB
+        V = 0.5144 * x_Vk
+        g = 9.8065
+        Fn = V / torch.pow(g * x_L, 0.5)
+        a = (4977.06 * x_CB * x_CB) - (8105.61 * x_CB) + 4456.51
+        b = (-10847.2 * x_CB * x_CB) + (12817.0 * x_CB) - 6960.32
+
+        power = (torch.pow(displacement, 2.0 / 3.0) * torch.pow(x_Vk, 3.0)) / (a + (b * Fn))
+        outfit_weight = 1.0 * torch.pow(x_L, 0.8) * torch.pow(x_B, 0.6) * torch.pow(x_D, 0.3) * torch.pow(x_CB, 0.1)
+        steel_weight = 0.034 * torch.pow(x_L, 1.7) * torch.pow(x_B, 0.7) * torch.pow(x_D, 0.4) * torch.pow(x_CB, 0.5)
+        machinery_weight = 0.17 * torch.pow(power, 0.9)
+        light_ship_weight = steel_weight + outfit_weight + machinery_weight
+
+        ship_cost = 1.3 * ((2000.0 * torch.pow(steel_weight, 0.85)) + (3500.0 * outfit_weight) + (
+                    2400.0 * torch.pow(power, 0.8)))
+        capital_costs = 0.2 * ship_cost
+
+        DWT = displacement - light_ship_weight
+
+        running_costs = 40000.0 * torch.pow(DWT, 0.3)
+
+        round_trip_miles = 5000.0
+        sea_days = (round_trip_miles / 24.0) * x_Vk
+        handling_rate = 8000.0
+
+        daily_consumption = ((0.19 * power * 24.0) / 1000.0) + 0.2
+        fuel_price = 100.0
+        fuel_cost = 1.05 * daily_consumption * sea_days * fuel_price
+        port_cost = 6.3 * torch.pow(DWT, 0.8)
+
+        fuel_carried = daily_consumption * (sea_days + 5.0)
+        miscellaneous_DWT = 2.0 * torch.pow(DWT, 0.5)
+
+        cargo_DWT = DWT - fuel_carried - miscellaneous_DWT
+        port_days = 2.0 * ((cargo_DWT / handling_rate) + 0.5)
+        RTPA = 350.0 / (sea_days + port_days)
+
+        voyage_costs = (fuel_cost + port_cost) * RTPA
+        annual_costs = capital_costs + running_costs + voyage_costs
+        annual_cargo = cargo_DWT * RTPA
+
+        f[:,0] = annual_costs / annual_cargo
+        f[:,1] = light_ship_weight
+        # f_2 is dealt as a minimization problem
+        f[:,2] = -annual_cargo
+
+        # Reformulated objective functions
+        constraintFuncs[:,0] = (x_L / x_B) - 6.0
+        constraintFuncs[:,1] = -(x_L / x_D) + 15.0
+        constraintFuncs[:,2] = -(x_L / x_T) + 19.0
+        constraintFuncs[:,3] = 0.45 * torch.pow(DWT, 0.31) - x_T
+        constraintFuncs[:,4] = 0.7 * x_D + 0.7 - x_T
+        constraintFuncs[:,5] = 500000.0 - DWT
+        constraintFuncs[:,6] = DWT - 3000.0
+        constraintFuncs[:,7] = 0.32 - Fn
+
+        KB = 0.53 * x_T
+        BMT = ((0.085 * x_CB - 0.002) * x_B * x_B) / (x_T * x_CB)
+        KG = 1.0 + 0.52 * x_D
+        constraintFuncs[:,8] = (KB + BMT - KG) - (0.07 * x_B)
+
+        constraintFuncs = torch.clamp(-constraintFuncs, min=0)
+        f[:,3] = constraintFuncs[:,0] + constraintFuncs[:,1] + constraintFuncs[:,2] + constraintFuncs[:,3] + constraintFuncs[:,4] + \
+               constraintFuncs[:,5] + constraintFuncs[:,6] + constraintFuncs[:,7] + constraintFuncs[:,8]
+
+        f_norm = (f - x.new_tensor(self.ideal)) / (x.new_tensor(self.nadir) - x.new_tensor(self.ideal))
+        return f
+
 
 
 

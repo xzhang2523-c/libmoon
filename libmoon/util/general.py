@@ -3,7 +3,6 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset, DataLoader
 import os
-import cv2
 
 
 def set_indicators_rank(Indicators, indicator_dict_dict_saved, mtd_arr):
@@ -37,6 +36,8 @@ def get_indicator(problem_name, mtd_name, num_seed, use_save=False):
 
 class FolderDataset(Dataset):
     def __init__(self, folder_name):
+        import cv2
+
         self.folder_name = folder_name
         file_names = [f for f in os.listdir(self.folder_name) if os.path.isfile(os.path.join(self.folder_name, f))]
         image_array = []

@@ -1,45 +1,38 @@
-from numpy import array
-import torch
+"""MaF1 (inverted simplex); scale=0.5 reproduces the old LibMOON scaling.
+
+Definition checked against PlatEMO Problems/Multi-objective optimization/MaF/MaF1.m.
+"""
 import numpy as np
-from libmoon.problem.synthetic.mop import BaseMOP
-'''
-    Reference: 
-'''
+import torch
+from .dtlz import _DTLZ
 
-class MAF1(BaseMOP):
-    def __init__(self, n_var=30, n_obj=3, lbound=np.zeros(30),
-                 ubound=np.ones(30)):
-        '''
-            n_obj can be set as any number. For simlicity, we set it as 3.
-        '''
-        lbound = np.zeros(n_var)
-        ubound = np.ones(n_var)
 
-        super().__init__(n_var=n_var,
-                         n_obj=n_obj,
-                         lbound=lbound,
-                         ubound=ubound)
+class MAF1(_DTLZ):
+    def __init__(self, n_var=30, n_obj=3, lbound=None, ubound=None, scale=1.0):
+        super().__init__(n_var, n_obj, lbound, ubound)
+        if not np.isfinite(scale) or scale <= 0:
+            raise ValueError('scale must be positive and finite')
+        self.scale = scale
         self.problem_name = 'MAF1'
 
-    def _evaluate_torch(self, x: torch.Tensor):
-        if type(x) == torch.Tensor:
-            g = torch.sum( torch.pow(x[:, 2:] - 0.5, 2), dim=1 )
-            f1 = (1 - x[:,0] * x[:,1]) * (1 + g)
-            f2 = (1 - x[:,0] * (1 - x[:,1]) ) * (1 + g)
-            f3 = x[:,0] * (1 + g)
-            return torch.stack((f1, f2, f3), dim=1)/2
-        else:
-            assert False
+    def _evaluate(self, x, xp):
+        if x.ndim != 2 or x.shape[1] != self.n_var:
+            raise ValueError('Expected a matrix with n_var columns')
+        g = ((x[:, self.n_obj - 1:] - 0.5) ** 2).sum(axis=1)
+        result = []
+        for i in range(self.n_obj):
+            simplex_coordinate = g * 0 + 1
+            for j in range(self.n_obj - i - 1):
+                simplex_coordinate = simplex_coordinate * x[:, j]
+            if i:
+                simplex_coordinate = simplex_coordinate * (1 - x[:, self.n_obj - i - 1])
+            result.append(self.scale * (1 + g) * (1 - simplex_coordinate))
+        return xp.stack(result, axis=1)
 
-    def get_pf(self):
-        return array([[0.0, 0.0, 0.0]])
-
-
-
-if __name__ == '__main__':
-    x = torch.rand(100, 30)
-    problem = MAF1()
-
-    y = problem.evaluate(x)
-    print()
-
+    def get_pf(self, n_points=100):
+        """Return deterministic samples of the front; this is not an IGD protocol."""
+        if n_points < self.n_obj:
+            raise ValueError('n_points must be >= n_obj to include the vertices')
+        simplex = np.vstack((np.eye(self.n_obj), np.random.default_rng(0).dirichlet(
+            np.ones(self.n_obj), n_points - self.n_obj)))
+        return self.scale * (1 - simplex)

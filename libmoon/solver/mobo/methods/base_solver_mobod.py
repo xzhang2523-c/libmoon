@@ -1,5 +1,6 @@
+from .numerics import initialize, normalize_objectives
 '''
-    Main algorithm framework for Decomposition-based Multi-objective Bayesian Optimization.
+    Main algorithm framework for  Decomposition-based Multi-objective Bayesian Optimization.
 
     [1] Liang Zhao and Qingfu Zhang. Hypervolume-Guided Decomposition for Parallel
     Expensive Multiobjective Optimization. IEEE Transactions on Evolutionary
@@ -7,85 +8,90 @@
 '''
 
 import numpy as np
-import torch 
-import math
-from tqdm import tqdm
+import torch
 from pymoo.util.nds.non_dominated_sorting import NonDominatedSorting
 from pymoo.util.ref_dirs import get_reference_directions
 from libmoon.solver.mobo.utils.lhs import lhs
 from libmoon.solver.mobo.surrogate_models import GaussianProcess
+import math
+from tqdm import tqdm
 from libmoon.metrics import compute_hv
 
+
+
 class MOBOD(object):
-    def __init__(self, problem, x_init, MAX_FE, BATCH_SIZE):
-        self.n_var = problem.n_var
-        self.n_obj = problem.n_obj
-        self.x_init = x_init
-        self.n_init = x_init.shape[0]
-        self.MAX_FE = MAX_FE
-        self.BATCH_SIZE = BATCH_SIZE
-        self.max_iter = math.ceil((MAX_FE - self.n_init)/BATCH_SIZE)
-        self.problem = problem
-        self.bounds = torch.from_numpy(np.vstack((problem.lbound,problem.ubound)))
-        self.ref_point = None
-        self.x, self.y = None, None
-        
+    def __init__(self, problem, x_init, MAX_FE, BATCH_SIZE, *, ref_point=None,
+                 n_partitions=None, moead_iterations=50):
+        initialize(self, problem, x_init, MAX_FE, BATCH_SIZE, ref_point)
+        if problem.n_obj not in (2, 3) and n_partitions is None:
+            raise ValueError('Supply n_partitions for more than three objectives')
+        self.n_partitions = n_partitions if n_partitions is not None else {2: 199, 3: 19}[problem.n_obj]
+        if self.n_partitions < 1 or moead_iterations < 1:
+            raise ValueError('n_partitions and moead_iterations must be positive')
+        self.moead_iterations = moead_iterations
+
     def _get_acquisition(self, u, sigma, ref_vec, pref_inc):
        # calculate the preference conditional acquisition functions
        pass
-       
+
     def _step(self,batch_size):
         # optimize the preference conditional acquisition functions
         # subset selection
-        pass     
-     
+        pass
+
     def solve(self):
+        self.x, self.y = None, None
         # get initial samples
         # x_init = torch.from_numpy(lhs(self.n_var,samples=self.n_init))
-        x_init = self.bounds[0] + (self.bounds[1] - self.bounds[0]) * self.x_init
+        x_init = self.bounds[0,...] + (self.bounds[1,...] - self.bounds[0,...]) *  self.x_init
         y_init = self.problem.evaluate(x_init)
         self._record(x_init, y_init)
         # generate reference vectors
-        params_H =  [199,19] # parameter for weight vectors, for M = 2,3,4,5,6 respectively.
-        if self.n_obj in (2, 3):
-            self.ref_vecs = torch.from_numpy(
-                get_reference_directions("uniform", self.n_obj, n_partitions=params_H[self.n_obj-2])
-            )
+        self.ref_vecs = torch.from_numpy(get_reference_directions(
+            "uniform", self.n_obj, n_partitions=self.n_partitions))
+        if self.BATCH_SIZE > len(self.ref_vecs):
+            raise ValueError('Increase n_partitions to provide enough batch candidates')
 
-        hv_dict = {self.n_init: compute_hv(self.y.detach().cpu().numpy(), self.problem.problem_name)}
+        hv_dict = {}
+        hv_dict[self.n_init] = compute_hv(self.y.detach().cpu().numpy(), self.problem.problem_name, ref_point=self.hv_ref)
         for i in tqdm(range(self.max_iter)):
-            # Scale the objective values 
+            # Scale the objective values
             train_x = self.x.clone()
             min_vals, _ = torch.min(self.y, dim=0)
             max_vals, _ = torch.max(self.y, dim=0)
-            train_y = torch.div(torch.sub(self.y, min_vals), torch.sub(max_vals, min_vals)) 
-            self.z = -0.01*torch.ones((1,self.n_obj))
+            train_y = normalize_objectives(self.y)
+            self.z = -0.01*self.y.new_ones((1,self.n_obj))
             self.train_y_nds = train_y[self.idx_nds[0]].clone()
-            
+
             # Bulid GP model for each objective function
             # TODO, train GPs using Gpytorch
-            self.gps =  GaussianProcess(self.n_var, self.n_obj) 
+            self.gps =  GaussianProcess(self.n_var, self.n_obj)
             self.gps.fit(train_x.detach().cpu().numpy(), train_y.detach().cpu().numpy())
-            
+
             # greedy batch selection
-            batch_size = min(self.MAX_FE - self.x.size(0),self.BATCH_SIZE)  
+            batch_size = min(self.MAX_FE - self.x.size(0),self.BATCH_SIZE)
             new_x = self._step(batch_size)
 
             # observe new values
             new_obj = self.problem.evaluate(new_x)
             self._record(new_x, new_obj)
-            hv_val = compute_hv(self.y.detach().cpu().numpy(), self.problem.problem_name)
+            hv_val = compute_hv(self.y.detach().cpu().numpy(), self.problem.problem_name, ref_point=self.hv_ref)
             print('Iteration: %d, HV: %.4f'%(i,hv_val))
-            hv_dict[(i+1)*batch_size + self.n_init] = hv_val
-        res = {
-            'x': self.x.detach().numpy(),
-            'y': self.y.detach().numpy(),
-            'idx_nds': self.idx_nds,
-            'hv': hv_dict
-        }
+            hv_dict[len(self.x)] = hv_val
+
+        res = {}
+        res['x'] = self.x.detach().numpy()
+        res['y'] = self.y.detach().numpy()
+        res['idx_nds'] = self.idx_nds
+        res['hv'] = hv_dict
+        res['hv_ref'] = self.hv_ref.copy()
         return res
 
+
+
     def _record(self, new_x, new_obj):
+        if not torch.isfinite(new_obj).all():
+            raise ValueError("Problem produced nonfinite objectives")
         # after add new observations
         if self.x is None:
             self.x = new_x.clone()
@@ -93,16 +99,20 @@ class MOBOD(object):
         else:
             self.x = torch.cat((self.x, new_x),dim=0)
             self.y = torch.cat((self.y, new_obj),dim=0)
+
         # nondominated sorting
         nds = NonDominatedSorting()
         self.idx_nds = nds.do(self.y.detach().cpu().numpy())
 
+
+
     def _moead_GR(self, ref_vecs, pref_incs):
         # using MOEA/D-GR to solve subproblems
-        maxIter = 50
-        pop_size = int(self.ref_vecs.shape[0]) # pop_size
-        T = int(np.ceil(0.1 * pop_size))  # size of neighbourhood: 0.1*N
+        maxIter = self.moead_iterations
+        pop_size = self.ref_vecs.shape[0] # pop_size
+        T = max(2, int(np.ceil(0.1 * pop_size).item()))  # size of neighbourhood: 0.1*N
         B = torch.argsort(torch.cdist(ref_vecs, ref_vecs), dim=1)[:, :T]
+
 
         # the initial population for MOEA/D
         x_ini = torch.from_numpy(lhs(self.n_var,samples=pop_size))
@@ -118,9 +128,9 @@ class MOBOD(object):
         for gen in range(maxIter - 1):
             for i in range(pop_size):
                 if torch.rand(1) < 0.8:  # delta
-                    P = B[i, torch.randperm(B.shape[1])]
+                    P = B[i, np.random.permutation(B.shape[1])]
                 else:
-                    P = torch.randperm(pop_size)
+                    P = np.random.permutation(pop_size)
                 # generate an offspring 1*d
                 off_x = self._operator_DE(pop_x[i:i+1, :], pop_x[P[0:1], :], pop_x[P[1:2], :])
                 # TODO, train GPs using Gpytorch
@@ -135,10 +145,9 @@ class MOBOD(object):
 
                 offindex = P[pop_acq[P] < acq_all[P]]
                 if len(offindex) > 0:
-                    k = len(offindex)
-                    pop_x[offindex, :] = off_x.repeat(k, 1)
-                    pop_mean[offindex, :] = off_mean.repeat(k, 1)
-                    pop_std[offindex, :] = off_std.repeat(k, 1)
+                    pop_x[offindex, :] = off_x.repeat(len(offindex), 1)
+                    pop_mean[offindex, :] = off_mean.repeat(len(offindex), 1)
+                    pop_std[offindex, :] = off_std.repeat(len(offindex), 1)
                     pop_acq[offindex] = acq_all[offindex]
 
         return pop_x, pop_mean, pop_std
@@ -159,25 +168,24 @@ class MOBOD(object):
         Offspring = Parent1.clone()
         Offspring[Site] = Offspring[Site] + F * (Parent2[Site] - Parent3[Site])
         # Polynomial mutation
-        Lower = self.bounds[0:1]
-        Upper = self.bounds[1:2]
-        U_L = Upper - Lower
+        Lower = self.bounds[0:1,...]
+        Upper = self.bounds[1:2,...]
 
-        Site = torch.rand(N, D) < (proM / D)
+        U_L = Upper - Lower
+        Site = torch.rand(N, D) < proM / D
         mu = torch.rand(N, D)
-        
+        temp = torch.logical_and(Site, mu <= 0.5)
         Offspring = torch.min(torch.max(Offspring, Lower), Upper)
-     
+
         delta1 = (Offspring - Lower) / U_L
         delta2 = (Upper - Offspring) / U_L
         #  mu <= 0.5
-        temp = torch.logical_and(Site, mu <= 0.5)
-        val = 2.0 * mu + (1.0 - 2.0 * mu) * ((1.0 - delta1).pow(disM + 1))
-        Offspring[temp] = Offspring[temp] + ((val[temp]).pow(1.0 / (disM + 1)) - 1.0) * U_L[temp]
+        val = 2. * mu + (1 - 2. * mu) * ((1. - delta1).pow(disM + 1))
+        Offspring[temp] = Offspring[temp] + ((val[temp]).pow(1.0 / (disM + 1)) - 1.) * U_L[temp]
         # mu > 0.5
         temp = torch.logical_and(Site, mu > 0.5)
-        val = 2.0 * (1.0 - mu) + 2.0 * (mu - 0.5) * ((1.0 - delta2).pow(disM + 1))
+        val = 2. * (1.0 - mu) + 2. * (mu - 0.5) * ((1. - delta2).pow(disM + 1))
         Offspring[temp] = Offspring[temp] + (1.0 - (val[temp]).pow(1.0 / (disM + 1))) * U_L[temp]
-    
+
         return Offspring
- 
+

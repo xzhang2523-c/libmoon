@@ -1,8 +1,47 @@
-from setuptools import setup, find_packages
-
 from pathlib import Path
+
+from setuptools import find_packages, setup
+from setuptools.command.build_py import build_py
+
 this_directory = Path(__file__).parent
-long_description = (this_directory / "README.md").read_text()
+long_description = (this_directory / "README.md").read_text(encoding="utf-8")
+
+
+# These historical modules remain in the development checkout and archived
+# experiments, but are outside the supported distribution's solver families.
+_NON_DISTRIBUTED_MODULES = {
+    ('libmoon.solver', 'bilevel'),
+    ('libmoon.solver', 'fosmo'),
+    ('libmoon.solver', 'fosmo_storm'),
+    ('libmoon.solver', 'forum'),
+    ('libmoon.model', 'forum_training'),
+    ('libmoon.problem.synthetic', 'bilevel_quadratic'),
+    ('libmoon.problem.synthetic', 'fosmo_linear'),
+    ('libmoon.problem.synthetic', 'fosmo_stochastic'),
+}
+
+
+class ScopedBuildPy(build_py):
+    """Keep the wheel's public scope consistent even with a stale build tree."""
+
+    def find_package_modules(self, package, package_dir):
+        return [item for item in super().find_package_modules(package, package_dir)
+                if (item[0], item[1]) not in _NON_DISTRIBUTED_MODULES]
+
+    def run(self):
+        excluded_outputs = []
+        for package, module in sorted(_NON_DISTRIBUTED_MODULES):
+            package_parts = package.split('.')
+            output = Path(self.get_module_outfile(self.build_lib, package_parts, module))
+            source = this_directory.joinpath(*package_parts, f'{module}.py')
+            if output.resolve() == source.resolve():
+                raise ValueError('Build output must be separate from the package sources.')
+            excluded_outputs.append(output)
+        super().run()
+        # Files from earlier builds can still be picked up by bdist_wheel.
+        if not self.dry_run:
+            for output in excluded_outputs:
+                output.unlink(missing_ok=True)
 
 
 setup(
@@ -11,12 +50,14 @@ setup(
     author='Xiaoyuan Zhang et al.',
     author_email='xzhang2523-c@my.cityu.edu.hk',
     description='LibMOON: A Gradient-based MultiObjective OptimizatioN Library in PyTorch',
-    packages=find_packages(
-        # include=['solver.gradient.epo_solver',
-        #          'solver.gradient',
-        #          'src.libmoon']
-        # include=find_packages()
-    ),
+    packages=find_packages(include=['libmoon', 'libmoon.*']),
+    cmdclass={'build_py': ScopedBuildPy},
+    package_data={'libmoon': ['config/*.json',
+                             'third_party/*.txt', 'third_party/*.json', 'third_party/*.md',
+                             'problem/morl/assets/pgmorl/*.xml', 'problem/morl/assets/pgmorl/*.json']},
+    # Users supply tabular datasets separately; do not redistribute person-level
+    # records through the wheel even if a local source tree contains them.
+    exclude_package_data={'libmoon': ['problem/mtl/mtl_data/*/*.csv']},
     classifiers=[
         'Programming Language :: Python :: 3',
         'License :: OSI Approved :: MIT License',
@@ -24,25 +65,32 @@ setup(
     ],
     python_requires='>=3.11',
     install_requires=[
-        'numpy==1.26.2',
-        'torch==2.2.1',
-        # Used by multimnist loader to download MNIST when pickle is missing
-        'torchvision',
-        'matplotlib==3.8.3',
-        'tqdm==4.66.2',
-        'pymoo==0.6.1.1',
-        'cvxopt==1.3.2',
-        'cvxpy==1.4.2',
-        'ffmpeg-python',
-        'ffmpeg',
-        'scikit-learn',
-        'seaborn>=0.11',
-        # OpenCV (headless for CI/server environments)
-        'opencv-python-headless>=4.7',
-        # Botorch and gpytorch (for Bayesian optimization utilities)
-        'gpytorch',
-        'botorch'
+        'numpy>=1.26.2,<2',
+        'torch>=2.2.1,<2.7',
+        'matplotlib>=3.8.3,<4',
+        'tqdm>=4.66.2,<5',
+        'pymoo>=0.6.1.1,<0.7',
+        'cvxopt>=1.3.2,<2',
+        'cvxpy>=1.4.2,<1.6',
+        'ecos>=2.0.14,<3',
+        'scikit-learn>=1.3,<1.7',
+        'scipy>=1.11,<1.15',
+        'pandas>=2.1,<3',
+        'seaborn>=0.13,<0.14',
     ],
+    extras_require={
+        'dev': ['pytest>=7,<9', 'pytest-cov>=6,<7', 'pytest-timeout>=2,<3',
+                'build>=1,<2', 'ruff', 'PyYAML>=6,<7'],
+        'mobo': ['botorch>=0.10,<0.12'],
+        'mobo-modern': ['botorch>=0.11.3,<0.12'],
+        'value-only-ea': ['pymoo>=0.6.2,<0.7', 'packaging>=23'],
+        'images': ['opencv-python-headless>=4.7,<4.11', 'torchvision>=0.17,<0.22'],
+        'morl': ['gymnasium[mujoco]==1.2.3', 'mujoco==3.3.7'],
+        'morl-baselines': ['gymnasium[mujoco]==1.2.3', 'mujoco==3.3.7',
+                           'mo-gymnasium==1.3.0', 'morl-baselines==1.3.0'],
+        'morl-gpils': ['gymnasium[mujoco]==1.2.3', 'mujoco==3.3.7',
+                       'mo-gymnasium==1.3.0', 'morl-baselines==1.3.0', 'pycddlib==2.1.6'],
+    },
     long_description=long_description,
     long_description_content_type='text/markdown'
 )

@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "protocol_id": "many-objective-design-20260929-v1",
+  "status": "designed_not_frozen",
+  "execution_ready": false,
+  "goal": "Evaluate current library behavior, reliability, front distance and coverage under explicit common budgets; no new method superiority claim",
+  "publication_track": "undecided",
+  "tasks": [
+    {
+      "id": "dtlz1-m3",
+      "problem": "dtlz1",
+      "objectives": 3,
+      "variables": 12,
+      "tail_variables": 10,
+      "alpha": null,
+      "hv_reference": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "reference_key": "dtlz1-m3",
+      "interpretation": "multimodal_linear_front"
+    },
+    {
+      "id": "dtlz1-m5",
+      "problem": "dtlz1",
+      "objectives": 5,
+      "variables": 14,
+      "tail_variables": 10,
+      "alpha": null,
+      "hv_reference": [
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1
+      ],
+      "reference_key": "dtlz1-m5",
+      "interpretation": "multimodal_linear_front"
+    },
+    {
+      "id": "dtlz2-m3",
+      "problem": "dtlz2",
+      "objectives": 3,
+      "variables": 12,
+      "tail_variables": 10,
+      "alpha": null,
+      "hv_reference": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "reference_key": "dtlz2-m3",
+      "interpretation": "quadratic_distance_spherical_front"
+    },
+    {
+      "id": "dtlz2-m5",
+      "problem": "dtlz2",
+      "objectives": 5,
+      "variables": 14,
+      "tail_variables": 10,
+      "alpha": null,
+      "hv_reference": [
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1
+      ],
+      "reference_key": "dtlz2-m5",
+      "interpretation": "quadratic_distance_spherical_front"
+    },
+    {
+      "id": "dtlz3-m3",
+      "problem": "dtlz3",
+      "objectives": 3,
+      "variables": 12,
+      "tail_variables": 10,
+      "alpha": null,
+      "hv_reference": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "reference_key": "dtlz2-m3",
+      "interpretation": "multimodal_spherical_front"
+    },
+    {
+      "id": "dtlz3-m5",
+      "problem": "dtlz3",
+      "objectives": 5,
+      "variables": 14,
+      "tail_variables": 10,
+      "alpha": null,
+      "hv_reference": [
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1
+      ],
+      "reference_key": "dtlz2-m5",
+      "interpretation": "multimodal_spherical_front"
+    },
+    {
+      "id": "dtlz4-m3",
+      "problem": "dtlz4",
+      "objectives": 3,
+      "variables": 12,
+      "tail_variables": 10,
+      "alpha": 100,
+      "hv_reference": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "reference_key": "dtlz2-m3",
+      "interpretation": "biased_parameterization_spherical_front"
+    },
+    {
+      "id": "dtlz4-m5",
+      "problem": "dtlz4",
+      "objectives": 5,
+      "variables": 14,
+      "tail_variables": 10,
+      "alpha": 100,
+      "hv_reference": [
+        1.1,
+        1.1,
+        1.1,
+        1.1,
+        1.1
+      ],
+      "reference_key": "dtlz2-m5",
+      "interpretation": "biased_parameterization_spherical_front"
+    }
+  ],
+  "methods": [
+    {
+      "id": "ls",
+      "implementation": "libmoon/solver/gradient/methods/base_solver.py",
+      "preference_role": "scalarization_weights",
+      "options": {},
+      "implementation_sha256": "61989dd4ca945b7eb806d02a6727e7acc8a601dc5e499c6908388a743a21ca12"
+    },
+    {
+      "id": "tche",
+      "implementation": "libmoon/solver/gradient/methods/base_solver.py",
+      "preference_role": "scalarization_weights",
+      "options": {},
+      "implementation_sha256": "61989dd4ca945b7eb806d02a6727e7acc8a601dc5e499c6908388a743a21ca12"
+    },
+    {
+      "id": "mgda",
+      "implementation": "libmoon/solver/gradient/methods/core/mgda_core.py",
+      "preference_role": "none",
+      "options": {},
+      "implementation_sha256": "d4b107d110e737dbec4312e1419869c84ec91a2d65a00f4cd2cb895fb102c474"
+    },
+    {
+      "id": "epo",
+      "implementation": "libmoon/solver/gradient/methods/epo_solver.py",
+      "preference_role": "positive_target_ray",
+      "options": {
+        "eps": 0.0001
+      },
+      "implementation_sha256": "e3729a7035b5ab1b81b8878cf50413e758ff23e5a92334d59eeaaf15042fbe37"
+    },
+    {
+      "id": "pmgda",
+      "implementation": "libmoon/solver/gradient/methods/pmgda_solver.py",
+      "preference_role": "positive_target_ray",
+      "options": {
+        "sigma": 0.95,
+        "h_tol": 0.01
+      },
+      "implementation_sha256": "51df6a7e794b1814897dc2dc308df6e5ebe7b2d283d3ed3392f2fe3aff6342ef"
+    },
+    {
+      "id": "nsga2",
+      "implementation": "scripts/evaluation_costs.py:run_nsga2",
+      "preference_role": "none",
+      "options": {
+        "pymoo": "0.6.2",
+        "population": 32,
+        "offspring": 32,
+        "sbx": {
+          "prob": 0.9,
+          "eta": 15,
+          "prob_var": 0.5
+        },
+        "pm": {
+          "prob": 0.9,
+          "eta": 20,
+          "prob_var": "1/n_var"
+        },
+        "eliminate_duplicates": true,
+        "output": "final_population"
+      },
+      "purpose": "existing evolutionary baseline, not a claim of strongest many-objective optimizer",
+      "implementation_sha256": "83669575fec6af5c38ba8b914b939694ca573b6d5a82b3fac6e008e7afac41c8"
+    }
+  ],
+  "reference_fronts": {
+    "dtlz1-m3": {
+      "path": "reports/many-objective-planning/reference-dtlz1-3.npy",
+      "sha256": "4a8e516f333de276702a08c3e52ae1dd93bc31c7bf0582ea79965168d7b0c4bc",
+      "points": 4099,
+      "geometry": "half_simplex"
+    },
+    "dtlz1-m5": {
+      "path": "reports/many-objective-planning/reference-dtlz1-5.npy",
+      "sha256": "b25d649b71a3c8e02dc028f0bd7f15be694b36122a391c979adcd2338f5d102e",
+      "points": 4101,
+      "geometry": "half_simplex"
+    },
+    "dtlz2-m3": {
+      "path": "reports/many-objective-planning/reference-dtlz2-3.npy",
+      "sha256": "a11280cd44cc3b50af4f05efa80927a8857a040a5b7c9dece95ffbeb3e7b748f",
+      "points": 4099,
+      "geometry": "positive_unit_sphere"
+    },
+    "dtlz2-m5": {
+      "path": "reports/many-objective-planning/reference-dtlz2-5.npy",
+      "sha256": "a2e3fca6ce94d0f73d78f7e827316492e05225c1c79dbd7d4ce4b2bf7f5be505",
+      "points": 4101,
+      "geometry": "positive_unit_sphere"
+    }
+  },
+  "budget": {
+    "particles": 32,
+    "gradient_updates": 1000,
+    "optimizer": "Adam",
+    "step_tolerance": null,
+    "dtype": "float64",
+    "gradient_device": "cuda",
+    "evolutionary_device": "cpu",
+    "nsga2_objective_point_budget": 32032,
+    "gradient_objective_point_budget": 32032,
+    "budget_meaning": "equal objective-point evaluations, not equal total compute",
+    "record_history": false,
+    "checkpoints": [
+      0,
+      100,
+      500,
+      1000
+    ],
+    "selection_endpoint": 1000,
+    "budget_rationale": "Predeclared common 1000-update endpoint consistent with earlier two-objective protocol; diagnostic 2000-step runs do not justify automatic budget increases; intermediate points are not selected per method"
+  },
+  "initialization": {
+    "distribution": "Uniform(.05,.95) in [0,1]^n_var",
+    "shared_initial_points_per_task_seed": true,
+    "preferences": "fixed clipped Dirichlet(ones(m)); min component before renormalization .001; RNG seed 20260929+m",
+    "central_basin_initialization_allowed": false,
+    "objective_shift_or_rescale": "none"
+  },
+  "development": {
+    "tasks": [
+      "dtlz2-m3",
+      "dtlz2-m5",
+      "dtlz4-m3",
+      "dtlz4-m5"
+    ],
+    "seeds": [
+      310,
+      311,
+      312
+    ],
+    "learning_rates": [
+      0.001,
+      0.003,
+      0.01
+    ],
+    "methods": [
+      "ls",
+      "tche",
+      "mgda",
+      "epo",
+      "pmgda"
+    ],
+    "selection_unit": "one learning rate per method and objective count",
+    "eligibility": "all six task/seed records at this rate complete and audited",
+    "rule": "highest mean HV across DTLZ2/4 at fixed m, ties within 1e-12 by lowest mean IGD+, then smallest learning rate",
+    "no_eligible_candidate": "mark development_failed; preserve every failure; no extra search or silent method removal",
+    "expected_runs": 180
+  },
+  "evaluation": {
+    "tasks": [
+      "dtlz1-m3",
+      "dtlz1-m5",
+      "dtlz2-m3",
+      "dtlz2-m5",
+      "dtlz3-m3",
+      "dtlz3-m5",
+      "dtlz4-m3",
+      "dtlz4-m5"
+    ],
+    "seeds": [
+      410,
+      411,
+      412,
+      413,
+      414,
+      415,
+      416,
+      417,
+      418,
+      419
+    ],
+    "expected_slots": 480,
+    "learning_rates": "bound to completed development selection digest before evaluation starts",
+    "seed_interpretation": "fresh replicate seeds on previously examined problem families, not unseen benchmarks"
+  },
+  "statistics": {
+    "unit": "seed, not particle",
+    "primary_metrics": [
+      "hv",
+      "igd_plus"
+    ],
+    "secondary_metrics": [
+      "g_min",
+      "g_median",
+      "nondominated_unique",
+      "nondominated_fraction",
+      "outside_reference_count"
+    ],
+    "ray_metrics": "EPO and PMGDA only; other methods not assigned a ray score",
+    "aggregate": "mean and sample standard deviation within each method/task only; no pooling raw HV across dimensions",
+    "incomplete_group": "success/failure counts plus per-seed results; full-group comparative mean stays unavailable",
+    "paired_comparisons": "optional paired seed differences and bootstrap intervals; multiplicity correction before claims across a family of tests",
+    "reference_changes_after_results": false
+  },
+  "artifacts": {
+    "required": [
+      "protocol_and_selected_rates_digest",
+      "source_and_environment_hashes",
+      "initial_points_and_preferences",
+      "raw_endpoint_saved_before_validation",
+      "objective_point_and_gradient_accounting",
+      "per_seed_status_with_failure_reason",
+      "checkpoint_arrays_and_metrics",
+      "algorithm_internal_failure_diagnostics"
+    ],
+    "recovery": "When supported, save decision parameters, Adam moments, step index and Python/NumPy/Torch CPU/CUDA RNG states atomically; otherwise label restart as a new attempt and preserve interrupted evidence. Arrays alone do not imply exact resume.",
+    "failures": "algorithm and domain failures retained; external interruption retries preserve original settings and all attempts; no favorable-result selection",
+    "wall_time": "shared local machine: record diagnostic elapsed time; no exclusive-hardware speed claims"
+  },
+  "gates": [
+    {
+      "id": "many_objective_worker",
+      "status": "pending",
+      "reason": "Current formal_problems/formal_metrics explicitly require two objectives; add a separate higher-dimensional adapter without changing old evidence."
+    },
+    {
+      "id": "method_contracts",
+      "status": "pending",
+      "reason": "EPO positive-objective constraints, PMGDA full options and NSGA-II higher-dimensional budget accounting must be connected and checked; preserve domain failures, do not offset losses."
+    },
+    {
+      "id": "independent_metrics",
+      "status": "pending",
+      "reason": "Higher-dimensional HV checks on small analytic cases plus IGD+ direct definition and reference-front hashes."
+    },
+    {
+      "id": "source_and_environment_freeze",
+      "status": "pending",
+      "reason": "Freeze only after worker integration and necessary checks."
+    },
+    {
+      "id": "development_complete",
+      "status": "pending",
+      "reason": "Complete all 180 declared slots and audited selection before evaluation."
+    },
+    {
+      "id": "final_execution",
+      "status": "not_started",
+      "reason": "480 planned slots, zero new formal results in this protocol."
+    }
+  ],
+  "prior_evidence": {
+    "dtlz24_audit": "reports/many-objective-planning/dtlz24-audit.json",
+    "dtlz13_repair": "reports/dtlz-repair-results-20260929/summary.json",
+    "ls_tche_diagnosis": "reports/dtlz-convergence-diagnostic-20260929/summary.json",
+    "mgda_diagnosis": "reports/mgda-convergence-diagnostic-20260929/completion-audit.json",
+    "promotion": "Old runs remain development evidence; no reuse as new float64 formal runs. Failed/hard families retained in complete task matrix."
+  }
+}

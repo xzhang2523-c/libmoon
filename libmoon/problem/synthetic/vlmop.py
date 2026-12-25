@@ -10,12 +10,14 @@ from libmoon.problem.synthetic.mop import BaseMOP
 
 
 class VLMOP1(BaseMOP):
-    def __init__(self, n_var=10, n_obj=2, lbound=-np.ones(10), ubound=np.ones(10)):
+    def __init__(self, n_var=10, n_obj=2, lbound=None, ubound=None):
+        lbound = -np.ones(n_var) if lbound is None else np.array(lbound, copy=True)
+        ubound = np.ones(n_var) if ubound is None else np.array(ubound, copy=True)
         super().__init__(n_var=n_var,
                          n_obj=n_obj,
                          lbound=lbound,
                          ubound=ubound, )
-        self.problem_name = 'VLMOP2'
+        self.problem_name = 'VLMOP1'
 
     def _evaluate_torch(self, x):
         f1 = torch.norm(x - 1 / np.sqrt(self.n_var), dim=1)**2 / 4
@@ -34,12 +36,14 @@ class VLMOP1(BaseMOP):
             return self._evaluate_torch(x).numpy()
 
 class VLMOP2(BaseMOP):
-    def __init__( self, n_var=10, n_obj=2, lbound=-np.ones(10), ubound=np.ones(10) ):
+    def __init__(self, n_var=10, n_obj=2, lbound=None, ubound=None):
+        lbound = -np.ones(n_var) if lbound is None else np.array(lbound, copy=True)
+        ubound = np.ones(n_var) if ubound is None else np.array(ubound, copy=True)
         super().__init__(n_var=n_var,
                          n_obj=n_obj,
                          lbound=lbound,
                          ubound=ubound, )
-        self.problem_name = 'VLMOP1'
+        self.problem_name = 'VLMOP2'
 
     def _evaluate_torch(self, x):
         f1 = 1 - torch.exp(-1 * torch.sum((x - 1 / np.sqrt(self.n_var))**2, dim=1))

@@ -1,130 +1,73 @@
+"""DTLZ1--4, with arbitrary objective counts and differentiable Torch evaluation."""
 import numpy as np
 import torch
-from libmoon.problem.synthetic.mop import BaseMOP
+from .mop import BaseMOP
 
 
-class DTLZ1(BaseMOP):
-    def __init__(self, n_var=30, n_obj=3, lbound=np.zeros(30),
-                 ubound=np.ones(30)):
-        super().__init__(n_var=n_var,
-                         n_obj=n_obj,
-                         lbound=lbound,
-                         ubound=ubound)
-        self.problem_name= 'DTLZ1'
+class _DTLZ(BaseMOP):
+    kind = 0
 
-    def _evaluate_torch(self, x: torch.Tensor):
-        x1 = x[:,0]
-        x2 = x[:,1]
-        xm = x[:, 2:]
-        g = 100 * (self.n_var - 2 + torch.sum(torch.pow(xm - 0.5, 2) -
-                                              torch.cos(20 * np.pi * (xm - 0.5)), dim=1))
-        f1 = 0.5 * x1 * x2 * (1+g)
-        f2 = 0.5 * x1 * (1 - x2) * (1+g)
-        f3 = 0.5 * (1 - x1) * (1+g)
-        return torch.stack((f1, f2, f3), dim=1)
+    def __init__(self, n_var=30, n_obj=3, lbound=None, ubound=None):
+        if not isinstance(n_obj, int) or not isinstance(n_var, int) or not 2 <= n_obj <= n_var:
+            raise ValueError("DTLZ requires integer n_var >= n_obj >= 2")
+        lower = np.zeros(n_var) if lbound is None else np.asarray(lbound).copy()
+        upper = np.ones(n_var) if ubound is None else np.asarray(ubound).copy()
+        if lower.shape != (n_var,) or upper.shape != (n_var,) or np.any(lower >= upper):
+            raise ValueError("Bounds must have n_var entries and lower < upper")
+        super().__init__(n_var, n_obj, lower, upper)
+        self.problem_name = f"DTLZ{self.kind}"
 
-    def _evaluate_numpy(self, x: np.ndarray):
-        x1 = x[:, 0]
-        x2 = x[:, 1]
-        xm = x[:, 2:]
-        g = 100 * (self.n_var - 2 + np.sum(np.power(xm - 0.5, 2) -
-                                              np.cos(20 * np.pi * (xm - 0.5)), axis=1))
-        f1 = 0.5 * x1 * x2 * (1+g)
-        f2 = 0.5 * x1 * (1 - x2) * (1+g)
-        f3 = 0.5 * (1 - x1) * (1+g)
-        return np.stack((f1, f2, f3), axis=1)
-
-
-
-class DTLZ2(BaseMOP):
-    def __init__(self, n_var=30, n_obj=3):
-
-        lbound = np.zeros(n_var)
-        ubound = np.ones(n_var)
-        super().__init__(n_var=n_var,
-                         n_obj=n_obj,
-                         lbound=lbound,
-                         ubound=ubound, )
-        self.problem_name = 'DTLZ2'
-
+    def _evaluate(self, x, xp):
+        if x.ndim != 2 or x.shape[1] != self.n_var:
+            raise ValueError("Expected a matrix with n_var columns")
+        tail = x[:, self.n_obj - 1:] - 0.5
+        g = (tail ** 2).sum(axis=1)
+        if self.kind in (1, 3):
+            # 1 - cos(2a) = 2 sin(a)^2 avoids cancellation near g=0.
+            g = 100 * (tail ** 2 + 2 * xp.sin(10 * np.pi * tail) ** 2).sum(axis=1)
+        angles = x[:, :self.n_obj - 1] ** getattr(self, "alpha", 1) * (np.pi / 2)
+        values = []
+        for i in range(self.n_obj):
+            value = (1 + g) * (0.5 if self.kind == 1 else 1)
+            for j in range(self.n_obj - i - 1):
+                if self.kind == 1:
+                    factor = x[:, j]
+                elif self.kind == 3:
+                    # Evaluate the small complementary angle before rounding pi/2.
+                    factor = xp.sin((1 - x[:, j]) * (np.pi / 2))
+                else:
+                    factor = xp.cos(angles[:, j])
+                value = value * factor
+            if i:
+                j = self.n_obj - i - 1
+                value = value * (1 - x[:, j] if self.kind == 1 else xp.sin(angles[:, j]))
+            values.append(value)
+        return xp.stack(values, axis=1)
 
     def _evaluate_torch(self, x):
-        xm = x[:, 2:]
-        g = torch.sum(torch.pow(xm - 0.5, 2), dim=1)
-        f1 = torch.cos(x[:, 0] * np.pi / 2) * torch.cos(x[:, 1] * np.pi / 2) * (1 + g)
-        f2 = torch.cos(x[:, 0] * np.pi / 2) * torch.sin(x[:, 1] * np.pi / 2) * (1 + g)
-        f3 = torch.sin(x[:, 0] * np.pi / 2) * (1 + g)
-        return torch.stack((f1, f2, f3), dim=1)
+        return self._evaluate(x, torch)
 
     def _evaluate_numpy(self, x):
-        xm = x[:, 2:]
-        g = np.sum(np.power(xm - 0.5, 2), axis=1)
-        f1 = np.cos(x[:, 0] * np.pi / 2) * np.cos(x[:, 1] * np.pi / 2) * (1 + g)
-        f2 = np.cos(x[:, 0] * np.pi / 2) * np.sin(x[:, 1] * np.pi / 2) * (1 + g)
-        f3 = np.sin(x[:, 0] * np.pi / 2) * (1 + g)
-        return np.stack((f1, f2, f3), axis=1)
+        return self._evaluate(x, np)
 
 
-class DTLZ3(BaseMOP):
-    def __init__(self, n_var=30, n_obj=3, lbound=np.zeros(30),
-                 ubound=np.ones(30)):
-        super().__init__(n_var=n_var,
-                         n_obj=n_obj,
-                         lbound=lbound,
-                         ubound=ubound, )
-        self.problem_name = 'DTLZ3'
+class DTLZ1(_DTLZ):
+    kind = 1
 
 
-    def _evaluate_torch(self, x):
-        xm = x[:, 2:]
-        g = 100 * (self.n_var - 2 + torch.sum(torch.pow(xm - 0.5, 2) -
-                                              torch.cos(20 * np.pi * (xm - 0.5)), dim=1))
-        f1 = torch.cos(x[:, 0] * np.pi / 2) * torch.cos(x[:, 1] * np.pi / 2) * (1 + g)
-        f2 = torch.cos(x[:, 0] * np.pi / 2) * torch.sin(x[:, 1] * np.pi / 2) * (1 + g)
-        f3 = torch.sin(x[:, 0] * np.pi / 2) * (1 + g)
-        return torch.stack((f1, f2, f3), dim=1)
-
-    def _evaluate_numpy(self, x):
-        xm = x[:, 2:]
-        g = 100 * (self.n_var - 2 + np.sum(np.power(xm - 0.5, 2) -
-                                              np.cos(20 * np.pi * (xm - 0.5)), axis=1))
-        f1 = np.cos(x[:, 0] * np.pi / 2) * np.cos(x[:, 1] * np.pi / 2) * (1 + g)
-        f2 = np.cos(x[:, 0] * np.pi / 2) * np.sin(x[:, 1] * np.pi / 2) * (1 + g)
-        f3 = np.sin(x[:, 0] * np.pi / 2) * (1 + g)
-        return np.stack((f1, f2, f3), axis=1)
-
-class DTLZ4(BaseMOP):
-    def __init__(self, n_var=30, n_obj=3, lbound=np.zeros(30),
-                 ubound=np.ones(30)):
-        super().__init__(n_var=n_var,
-                         n_obj=n_obj,
-                         lbound=lbound,
-                         ubound=ubound, )
-        self.problem_name = 'DTLZ4'
-        self.alpha = 20
-
-    def _evaluate_torch(self, x):
-        xm = x[:, 2:]
-        g = torch.sum(torch.pow(xm - 0.5, 2), dim=1)
-        f1 = torch.cos(x[:, 0] ** self.alpha * np.pi / 2) * torch.cos(x[:, 1] ** self.alpha * np.pi / 2) * (1 + g)
-        f2 = torch.cos(x[:, 0] ** self.alpha * np.pi / 2) * torch.sin(x[:, 1] ** self.alpha * np.pi / 2) * (1 + g)
-        f3 = torch.sin(x[:, 0] ** self.alpha * np.pi / 2) * (1 + g)
-        return torch.stack((f1, f2, f3), dim=1)
-
-    def _evaluate_numpy(self, x):
-        xm = x[:, 2:]
-        g = np.sum(np.power(xm - 0.5, 2), axis=1)
-        f1 = np.cos(x[:, 0] ** self.alpha * np.pi / 2) * np.cos(x[:, 1] ** self.alpha * np.pi / 2) * (1 + g)
-        f2 = np.cos(x[:, 0] ** self.alpha * np.pi / 2) * np.sin(x[:, 1] ** self.alpha * np.pi / 2) * (1 + g)
-        f3 = np.sin(x[:, 0] ** self.alpha * np.pi / 2) * (1 + g)
-        return np.stack((f1, f2, f3), axis=1 )
+class DTLZ2(_DTLZ):
+    kind = 2
 
 
-if __name__ == '__main__':
-    x = torch.rand(100, 30)
-    problem = DTLZ4()
-    y = problem.evaluate(x)
-    print( y )
+class DTLZ3(_DTLZ):
+    kind = 3
 
 
+class DTLZ4(_DTLZ):
+    kind = 4
 
+    def __init__(self, n_var=30, n_obj=3, lbound=None, ubound=None, alpha=100):
+        super().__init__(n_var, n_obj, lbound, ubound)
+        if not np.isfinite(alpha) or alpha <= 0:
+            raise ValueError("alpha must be positive and finite")
+        self.alpha = alpha

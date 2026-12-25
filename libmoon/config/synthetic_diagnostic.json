@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "purpose": "development_diagnostic",
+  "seeds": [0, 1, 2],
+  "particles": 8,
+  "epochs": 200,
+  "step_size": 0.01,
+  "dtype": "float64",
+  "preference_margin": 0.05,
+  "initialization_margin": 0.05,
+  "front_samples": 1001,
+  "problems": [
+    {"name": "ZDT1", "n_var": 10, "hv_ref": [1.1, 1.1]},
+    {"name": "VLMOP2", "n_var": 2, "hv_ref": [1.1, 1.1]}
+  ],
+  "methods": ["ls", "tche", "mgda", "epo", "pmgda", "svgd"]
+}

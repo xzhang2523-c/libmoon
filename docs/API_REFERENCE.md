@@ -1,0 +1,215 @@
+# Core workflow API reference
+
+For conditional PSL, modern MOBO, value-only and MORL entry points, use the
+[current user-workflow map](SUPPORTED_USER_WORKFLOWS.md). It links method-specific
+state/inference contracts and the installed-wheel checks.
+
+This is a focused reference for the currently documented workflows, not a
+complete catalog of every historical module. `K` is the number of solutions or
+preferences, `n` the number of decision variables, and `m` the number of objectives.
+
+## Problems
+
+`libmoon.util.get_problem(problem_name, n_var=10)` returns a registered problem.
+Names are case-sensitive. Inspect `n_var`, `n_obj`, `lbound` and `ubound` on the
+returned object. `problem.evaluate(x)` accepts a NumPy array or Torch tensor
+of shape `(K, n)` and returns objective values `(K, m)`.
+
+The factory does not accept `n_obj`. Use a documented direct constructor when
+an explicit objective count is needed. Fixed-dimension engineering problems
+retain their own dimensions. See [exact names and dimensions](PROBLEM_CATALOG.md)
+and [factory source](../libmoon/util/problems.py).
+
+## Built-in scalarization solver
+
+```python
+from libmoon.solver.gradient.methods.base_solver import GradAggSolver
+
+solver = GradAggSolver(
+    problem, prefs, step_size=1e-3, n_epoch=500, tol=None,
+    agg_name="Tche", record_history=True, hv_ref=[1.1, 1.1],
+)
+result = solver.solve(x_init)
+```
+
+Set `prefs` to `(K, m)` and `x_init` to a compatible Torch tensor `(K, n)` on
+the intended device. Use an HV reference appropriate to the problem; the
+two-element value above is an example for a two-objective problem. The constructor's
+actual default tolerance is `1e-3`; `tol=None` above deliberately uses the full
+update budget. Return fields include final `x`, `y`, `n_iter`, `stop_reason`
+and optional histories. Final decisions and objectives correspond to the same
+state. History timing and disabled-history behavior are described in
+[recording modes](RECORDING_MODES.md). The [first-run tutorial](FIRST_RUN.md)
+provides a complete executable example with saved-result verification.
+
+## Preference-directed EPO and PMGDA
+
+```python
+from libmoon.solver.gradient.methods import EPOSolver
+from libmoon.solver.gradient.methods.pmgda_solver import PMGDASolver
+
+epo = EPOSolver(problem, prefs, n_epoch=1000, tol=None,
+                record_history=False, hv_ref=reference_point, lp_scaling=True)
+pmgda = PMGDASolver(problem, prefs, n_epoch=1000, tol=None,
+                   sigma=0.95, h_tol=0.01, record_history=False,
+                   hv_ref=reference_point, lp_scaling=True)
+result = epo.solve(x_init)
+```
+
+Both use `(K, m)` preference rays and `(K, n)` Torch decisions. EPO requires
+strictly positive preferences; its importance weights are the reciprocals of
+these target-ray coordinates. PMGDA's geometric preference constraint uses a
+nonnegative, nonzero ray. The explicit `sigma` and `h_tol` values above match
+the packaged PMGDA defaults; passing `None` loads those values from configuration.
+
+The shared solve entry checks finite floating decisions and matching preference
+rows before evaluating the problem. Objective tensors must have shape `(K, m)`
+on the decision device, including the final evaluation. EPO requires strictly
+positive objectives at every evaluated state, including a zero-update result;
+an update that leaves this domain raises an error. No automatic objective shift
+is applied. PMGDA preserves the decision/objective precision when reading NumPy
+preference rays, and validates each ray even when `n_epoch=0`.
+
+`n_epoch` must be a nonnegative integer. Each call starts fresh Adam state and
+leaves the supplied initial decisions unchanged. Finite ordered box bounds may
+be scalars or vectors of length `n`; the usual interior margin is `1e-5`, capped
+at half the interval width so narrow or fixed intervals remain feasible.
+
+`lp_scaling` defaults to `True` for EPO and PMGDA, including their low-level
+entry points. Pass `False` explicitly to reproduce the historical raw LP path. Positive scaling of the LP objective and constraint rows changes
+their numerical magnitudes; returned variables are checked against the original
+constraints. The backend stays the same. Where multiple LP optima exist, the
+selected direction and subsequent trajectory can differ.
+
+EPO also accepts `lp_time_limit_ms=1000` in `EPOSolver`, `EPOCore` and
+`EPO_LP`. The default is `None`, leaving the native time limit unbounded.
+A positive integer sets GLPK's per-LP native time limit in milliseconds;
+it excludes Python/CVXPY setup and is not a hard wall-clock deadline for the
+whole optimization. A backend that does not certify an optimum raises an error;
+no approximate weights or substitute algorithm are silently used. An error with
+a configured limit is not proof that timeout was its cause. Use an external
+process deadline when a hard end-to-end bound is required.
+See [bounded-backend validation](EPO_BOUNDED_SOLVE.md).
+
+EPO sets GLPK's boundary and dual tolerances (`tol_bnd`, `tol_dj`) to `1e-9`.
+It uses dual simplex (`meth="GLP_DUAL"`) to avoid false infeasible statuses
+observed with tight primal-simplex tolerances at nearly stationary states.
+This numerical solve policy prevents slightly infeasible dominance weights near
+a rank-deficient Gram matrix. The original LP objective/constraints and the
+post-solve feasibility certificate remain unchanged. The optional time limit is
+forwarded together with these accuracy settings.
+
+The shared default stopping tolerance is `1e-3`; `tol=None` requests the full
+iteration budget. Results follow the common final-state and recording contract
+above. For executable CPU/CUDA commands, see the
+[synthetic workflow](SUPPORTED_USER_WORKFLOWS.md).
+The [method configuration](METHOD_CONFIGURATION.md) specifies the shared Adam
+update, MGDA input and endpoint policy, EPO formula, PMGDA subproblems and frozen
+benchmark settings. The EPO adjustment repair was validated on CPU against a
+pinned author reference and independent high-precision LPs; archived results
+retain their original source identity.
+The [LP default policy](LP_DEFAULT_POLICY.md) explains numerical validation and
+the evaluation transition. Install the corresponding source or
+wheel; the package version string alone does not identify this development API.
+
+## User-defined gradient callback
+
+```python
+from libmoon.solver.gradient.methods.callback_solver import GradientCallbackSolver
+
+def weighted_gradient(*, jacobian, decisions, losses, preferences, iteration):
+    return (jacobian * preferences.unsqueeze(-1)).sum(dim=1)
+
+solver = GradientCallbackSolver(
+    problem, preferences, weighted_gradient,
+    preference_meaning="linear scalarization weights", hv_ref=reference_point,
+    step_size=1e-3, n_epoch=500, tol=None,
+)
+result = solver.solve(x_init)
+```
+
+| Callback argument | Shape / meaning |
+| --- | --- |
+| `jacobian` | `(K, m, n)` objective derivatives |
+| `decisions` | `(K, n)` current decisions |
+| `losses` | `(K, m)` current objectives |
+| `preferences` | `(K, m)` explicitly interpreted by the callback |
+| `iteration` | Zero-based iteration index |
+| Return | Finite Torch gradient `(K, n)`, matching decision dtype and device |
+
+Inputs are detached copies. Return a gradient, not its negative: Adam performs
+the update before box projection. Supported decisions are float32/float64;
+rows must be independent and deterministic. General constraints are unsupported.
+See the [complete extension example](EXTENDING_LIBMOON.md) and
+[callback implementation](../libmoon/solver/gradient/methods/callback_solver.py).
+
+## Metrics with explicit semantics
+
+| Interface | Input contract | Output interpretation |
+| --- | --- | --- |
+| `libmoon.metrics.preference_ray_report(objectives, preferences, *, epo_tol=1e-4, pmgda_tol=.01)` | Matching `(K, m)` finite arrays; nonnegative, nonzero objective rows; strictly positive target rays | Assigned-ray diagnostics in the original objective coordinates; not a Pareto or coverage certificate |
+| `libmoon.metrics.fairness.binary_fairness_report(logits, labels, sensitive, *, threshold=.5)` | Matching one-dimensional finite inputs; labels and groups encoded 0/1; threshold strictly between 0 and 1 | Hard-classification rates and absolute group gaps; undefined denominators remain explicitly undefined |
+
+The fairness function consumes logits, not probabilities. It uses a fixed
+threshold and does not fit one. The historical fairness training surrogates
+have different definitions; see [fairness evaluation](ADULT_MOBO.md).
+Use preference diagnostics for the distinction
+between rays and scalarization weights.
+
+## Portable tabular prediction
+
+```python
+from libmoon.model.tabular_predictor import TabularPredictor
+
+predictor = TabularPredictor.load("model-bundle", device="cpu")
+output = predictor.predict(raw_dataframe, [[0.2, 0.8], [0.5, 0.5]], batch_size=128)
+```
+
+Create the bundle with `MTLPSLLoRAModel.save_bundle(path, threshold=.5)` after
+training. It contains the model and fitted preprocessing. `predict` accepts
+raw rows with the required schema and nonnegative two-column preferences whose
+rows sum to one. It returns `logits`, `probabilities` and `predicted_labels`
+of shape `(number of preferences, number of input rows)`, plus row positions,
+unknown-category counts and the saved threshold.
+
+The predictor reuses fitted preprocessing rather than fitting to prediction
+data. Current bundles support the specified float32 M1/rank-5 tabular network.
+See [training/export/inference](TABULAR_MODEL_BUNDLE.md) and
+[implementation](../libmoon/model/tabular_predictor.py).
+
+For development and validation commands, see Contributing.
+## Finite sets, offline learning and transfer MOBO
+
+| Goal | Entry point | Example |
+| --- | --- | --- |
+| Optimize K solutions together | `from libmoon.solver.gradient import MosTSolver` | [Eight VLMOP1 solutions](../examples/most.py) |
+| Learn from a frozen design table | `from libmoon.solver.psl import DOMOO` | [Offline VLMOP2](../examples/domoo.py) |
+| Transfer past observations into Bayesian optimization | `from libmoon.solver.mobo.unified_workflow import run_mobo` with `method="smog"` | [Three related source tasks](../examples/smog.py) |
+
+### MosT
+
+`MosTSolver(problem, n_epoch=200, step_size=0.01, seed=13).solve(x_init)` takes a floating `K × n` starting population. It returns the usual final `x`, `y` and pre-update histories. Optional `prefs` provide the population shape only. The solver assigns objectives by balanced optimal transport and computes a weighted MGDA direction for each solution. It places no ray constraints on the result.
+
+For fewer objectives than solutions, the default augments the original objectives to `4 * K` using fixed Dirichlet mixtures. Set `n_aux=0` for plain MosT. `tau=0` solves the linear transport problem exactly. Positive `tau` enables a local refinement for the row-maximum regularizer. LibMOON+ takes one projected Adam step per transport plan. The [implementation](../libmoon/solver/gradient/methods/most_solver.py) also works as `most` in `libmoon.benchmark`. A nonconvex front such as VLMOP2 can still attract several solutions near the same endpoint. [Paper](https://arxiv.org/abs/2403.04099) · [Authors' code](https://github.com/tianyi-lab/MosT)
+
+### DOMOO
+
+`DOMOO(bounds).fit(X, Y)` learns an offline conditional model. Use `predict(preferences)` for a particular trade-off or `select(count)` for a limited evaluation budget. The [guide](DOMOO.md) specifies the inputs, risk control, candidate pools and outputs.
+
+### SMOG
+
+Install the `mobo-modern` extra and run `python examples/smog.py`. Use `run_mobo` with the usual target callback, reference, bounds, output directory and query budget. Pass historical data in `solver_options` as shown below.
+
+```python
+options = dict(
+    meta_tasks=[dict(unit_x=source_x, y=source_losses)],
+    fit_steps=60, fit_restarts=3,
+    mc_samples=128, num_restarts=10, raw_samples=512, maxiter=200,
+)
+```
+
+Each source uses unit-cube inputs and raw minimization losses. All tasks must share input coordinates, objective order and compatible loss units. Different tasks may have different sample counts. Target callbacks receive **physical** coordinates. The shared workflow requires at least two initial target designs. Only target evaluations count toward the budget, including the initial design. The run files include the source records, so treat them as data-bearing artifacts.
+
+[SMOG](https://arxiv.org/abs/2601.22131v2) supplies the surrogate. The [adapter](../libmoon/solver/mobo/smog.py) fits a separate multi-output GP to each source, then learns signed weights per source and objective and a residual GP. It accounts for cross-objective uncertainty when transferring the posterior. This implementation uses dense RBF kernels, equicorrelated objective blocks, pooled source standardization and Adam for marginal-likelihood fitting. It supports continuous boxes and uses joint qLogEHVI for acquisition. Large source tasks incur the cost of dense matrix factorizations.
+
+Source fits are cached within a run. `resume_mobo` rebuilds them deterministically from the checkpoint and resumes at a batch boundary. The existing runtime and source checks still apply. Use the original code revision to resume an older qLogEHVI run if its implementation hash differs.

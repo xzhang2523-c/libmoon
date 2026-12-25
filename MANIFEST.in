@@ -1,0 +1,37 @@
+include README.md LICENSE pyproject.toml requirements-ci.txt
+include pytest.ini
+recursive-include examples *.py
+recursive-include constraints *.txt
+recursive-include .github/workflows *.yml
+recursive-include docs *.md *.json
+recursive-include academic *.md
+recursive-include results *.md *.json
+prune packages
+prune dist
+recursive-include libmoon/config *.json
+recursive-include libmoon/third_party *.txt *.json *.md
+recursive-include libmoon/problem/morl/assets/pgmorl *.xml *.json
+recursive-exclude libmoon/problem/mtl/mtl_data *.csv
+recursive-include tests *.py
+recursive-include tests/fixtures *.npz *.json
+recursive-include scripts *.py
+# Raw run arrays/events belong to the separate experiment archive, not sdist.
+prune build
+prune libmoon/problem/synthetic/data
+global-exclude *.py[cod] *.pth *.rar
+
+# Bounded EPO diagnostic and its two small saved-input matrices.
+include research/epo_bounded_diagnosis.py
+include docs/validation/r2-native-lp-20261002/epo-415-cpu-lp.npz
+include docs/validation/r2-native-lp-20261002/epo-415-cuda-lp.npz
+
+# Historical, out-of-scope implementations stay in the working archive, not
+# in the source distribution used to build the supported wheel.
+exclude libmoon/solver/bilevel.py libmoon/solver/fosmo.py libmoon/solver/fosmo_storm.py
+exclude libmoon/solver/forum.py libmoon/model/forum_training.py
+exclude libmoon/problem/synthetic/bilevel_quadratic.py
+exclude libmoon/problem/synthetic/fosmo_linear.py libmoon/problem/synthetic/fosmo_stochastic.py
+exclude examples/bilevel_workflow.py examples/fosmo_workflow.py examples/fosmo_storm_workflow.py
+exclude examples/forum_multimnist.py
+exclude docs/BILEVEL_WORKFLOW.md docs/FOSMO_WORKFLOW.md docs/FOSMO_STORM_WORKFLOW.md docs/FORUM_WORKFLOW.md
+exclude tests/test_fosmo.py tests/test_fosmo_storm.py tests/test_forum.py tests/test_zeroth_bilevel_workflows.py

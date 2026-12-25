@@ -1,143 +1,125 @@
-import torch
+"""Metrics for minimization. Inputs are finite matrices of shape (points, objectives).
+
+Distance metrics need at least two points. A singleton has zero spacing/sparsity;
+empty HV is zero. Undefined angles and empty summaries raise ValueError.
+"""
 import numpy as np
+import torch
 from pymoo.util.nds.non_dominated_sorting import NonDominatedSorting
 
+
+def _matrix(values, min_rows=1):
+    values = values.detach().cpu().numpy() if isinstance(values, torch.Tensor) else np.asarray(values)
+    if values.ndim != 2 or values.shape[0] < min_rows or values.shape[1] < 1:
+        raise ValueError(f"Expected a matrix with at least {min_rows} rows and one column")
+    if not np.isfinite(values).all():
+        raise ValueError("Metric inputs must be finite")
+    return values
+
+
+def _paired(sols, prefs):
+    sols, prefs = _matrix(sols), _matrix(prefs)
+    if sols.shape != prefs.shape:
+        raise ValueError("Each solution must have one preference vector of the same dimension")
+    if np.any(np.linalg.norm(prefs, axis=1) == 0):
+        raise ValueError("Preference vectors must be nonzero")
+    return sols, prefs
+
+
 def adj_matrix(solutions):
+    _matrix(solutions, min_rows=2)
     n = len(solutions)
-    if type(solutions) == torch.Tensor:
-        mat = torch.cdist(solutions, solutions, p=2)
-        off_diag = mat.flatten()[:-1].view(n - 1, n + 1)[:, 1:].flatten()
-    else:
-        from scipy.spatial.distance import cdist
-        mat = cdist(solutions, solutions, metric='euclidean')
-        off_diag = np.reshape(mat.flatten()[:-1], (n - 1, n + 1))[:, 1:].flatten()
-    return off_diag
+    if isinstance(solutions, torch.Tensor):
+        mat = torch.cdist(solutions, solutions)
+        return mat[~torch.eye(n, dtype=torch.bool, device=solutions.device)]
+    from scipy.spatial.distance import cdist
+    return cdist(solutions, solutions)[~np.eye(n, dtype=bool)]
+
 
 def compute_lmin(solutions):
-    mat = adj_matrix(solutions)
-    if type(mat) == torch.Tensor:
-        sp = torch.min( mat )
-    else:
-        sp = np.min(mat)
-    return sp
+    distances = adj_matrix(solutions)
+    return distances.min()
+
 
 def compute_soft_lmin(solutions):
-    off_diag = adj_matrix(solutions)
-    # Here gamma = 1
-    K = 20
-    if type(off_diag) == torch.Tensor:
-        sp = - torch.log( torch.sum( torch.exp( - K * off_diag ) ) ) / K
-    else:
-        sp = - np.log( np.sum( np.exp( -K * off_diag ) ) ) / K
-    return sp
+    distances = adj_matrix(solutions)
+    if isinstance(distances, torch.Tensor):
+        return -torch.logsumexp(-20 * distances, dim=0) / 20
+    return -np.logaddexp.reduce(-20 * distances) / 20
 
-def compute_sparsity( objs ):
-    '''
-        objs: objective arrays
-    '''
-    non_dom = NonDominatedSorting().do(objs, only_non_dominated_front=True)
-    objs = objs[non_dom]
-    sparsity_sum = 0
-    for objective in range(objs.shape[-1]):
-        objs_sort = np.sort(objs[:, objective])
-        sp = 0
-        for i in range(len(objs_sort) - 1):
-            sp += np.power(objs_sort[i] - objs_sort[i + 1], 2)
-        sparsity_sum += sp
-    if len(objs) > 1:
-        sparsity = sparsity_sum / (len(objs) - 1)
-    else:
-        sparsity = 0
-    return sparsity
+
+def compute_sparsity(objs):
+    objs = _matrix(objs)
+    objs = objs[NonDominatedSorting().do(objs, only_non_dominated_front=True)]
+    return np.square(np.diff(np.sort(objs, axis=0), axis=0)).sum() / (len(objs) - 1) if len(objs) > 1 else 0.0
+
 
 def compute_spacing(sols):
-    n = len( sols )
+    """Population std of nearest Euclidean distances (historical LibMOON definition)."""
+    sols = _matrix(sols)
+    if len(sols) == 1:
+        return 0.0
     from scipy.spatial.distance import cdist
-    mat = cdist(sols, sols, metric='euclidean')
-    np.fill_diagonal(mat, np.inf)
-    sp_arr = - np.min(mat, axis=1)
-    return np.std(sp_arr)
+    distances = cdist(sols, sols)
+    np.fill_diagonal(distances, np.inf)
+    return distances.min(axis=1).std()
 
-def compute_hv( sols, problem_name):
-    n_var, n_obj = sols.shape
+
+def compute_hv(sols, problem_name=None, ref_point=None):
+    """Dominated hypervolume for minimization; points outside ref contribute nothing.
+
+    Supply ref_point for reproducible experiments. Named defaults use the same
+    reference as gradient solvers. The reference must stay fixed across runs.
+    """
     from pymoo.indicators.hv import HV
-    ref_point = np.ones(n_obj)
-    if problem_name == 'regression':
-        ref_point = np.array([8.0, 8.0])
-    else:
-        ref_point = np.ones(n_obj)
-    ind = HV(ref_point=ref_point)
-    hv_val = ind(sols)
-    return hv_val
+    from libmoon.util.constant import get_hv_ref
+    sols = _matrix(sols, min_rows=0)
+    if ref_point is None:
+        if problem_name is None:
+            raise ValueError("Supply ref_point or problem_name")
+        ref_point = get_hv_ref(problem_name, n_obj=sols.shape[1])
+    ref = np.asarray(ref_point, dtype=float)
+    if ref.shape != (sols.shape[1],) or not np.isfinite(ref).all():
+        raise ValueError("ref_point must be finite and match the objective dimension")
+    return float(HV(ref_point=ref)(sols)) if len(sols) else 0.0
 
-# Preference specific indiators
+
 def compute_pbi(sols, prefs, coeff=5.0):
-    if type(prefs) == torch.Tensor:
-        prefs = prefs.cpu().numpy()
-    pref_l2 = prefs / np.linalg.norm(prefs, axis=1, keepdims=True)
-    pbi_arr = []
-    for sol, pref in zip(sols, pref_l2):
-        d1 = np.dot(sol, pref)
-        d2 = np.linalg.norm(sol -  pref / np.linalg.norm(pref) * d1)
-        pbi_val = d1 + coeff * d2
-        pbi_arr.append(pbi_val)
-    return np.mean(pbi_arr)
+    sols, prefs = _paired(sols, prefs)
+    directions = prefs / np.linalg.norm(prefs, axis=1, keepdims=True)
+    d1 = (sols * directions).sum(axis=1)
+    d2 = np.linalg.norm(sols - directions * d1[:, None], axis=1)
+    return np.mean(d1 + coeff * d2)
+
 
 def compute_inner_product(sols, prefs):
-    if type(prefs) == torch.Tensor:
-        prefs_np = prefs.cpu().numpy()
-    else:
-        prefs_np = prefs
-    sum_value = sols * prefs_np
-    ip_values_vec = np.sum(sum_value, axis=1)
-    return np.mean(ip_values_vec)
+    sols, prefs = _paired(sols, prefs)
+    return (sols * prefs).sum(axis=1).mean()
+
 
 def compute_span(sols):
-    return np.min(np.max(sols, axis=0) - np.min(sols, axis=0))
+    return np.ptp(_matrix(sols), axis=0).min()
+
 
 def compute_cross_angle(sols, prefs):
-    arccos_value_arr = []
-    for sol, pref in zip(sols, prefs):
-        arccos_value = np.dot(sol, pref) / ( np.linalg.norm(sol) * np.linalg.norm(pref) )
-        arccos_value = np.clip(arccos_value, -1, 1)
-        angle = np.arccos(arccos_value) * 180 / np.pi
-        arccos_value_arr.append( angle )
-    return np.mean(arccos_value_arr)
+    sols, prefs = _paired(sols, prefs)
+    norms = np.linalg.norm(sols, axis=1) * np.linalg.norm(prefs, axis=1)
+    if np.any(norms == 0):
+        raise ValueError("Angle is undefined for a zero solution vector")
+    cosine = (sols * prefs).sum(axis=1) / norms
+    return np.rad2deg(np.arccos(np.clip(cosine, -1, 1))).mean()
 
 
-def compute_indicators(objs, prefs, problem_name='ZDT1'):
-    '''
-        Input:
-            objs: objective arrays
-            prefs: preference arrays
-    '''
-    lmin = compute_lmin(objs)
-    soft_lmin = compute_soft_lmin(objs)
-    spacing = compute_spacing(objs) * 100
-    sparsity = compute_sparsity(objs) * 100
-    hv = compute_hv(objs, problem_name)
-    inner_product = compute_inner_product(objs, prefs)
-    cross_angle = compute_cross_angle(objs, prefs)
-    pbi = compute_pbi(objs, prefs)
-    span = compute_span(objs)
+def compute_indicators(objs, prefs, problem_name='ZDT1', ref_point=None):
+    """Summary for >=2 points. Spacing/sparsity retain the legacy factor 100."""
     return {
-        'lmin': lmin,
-        'soft_lmin': soft_lmin,
-        'spacing': spacing,
-        'sparsity': sparsity,
-        'hv': hv,
-        'inner_product': inner_product,
-        'cross_angle': cross_angle,
-        'pbi': pbi,
-        'span': span
+        'lmin': compute_lmin(objs),
+        'soft_lmin': compute_soft_lmin(objs),
+        'spacing': compute_spacing(objs) * 100,
+        'sparsity': compute_sparsity(objs) * 100,
+        'hv': compute_hv(objs, problem_name, ref_point=ref_point),
+        'inner_product': compute_inner_product(objs, prefs),
+        'cross_angle': compute_cross_angle(objs, prefs),
+        'pbi': compute_pbi(objs, prefs),
+        'span': compute_span(objs),
     }
-
-
-if __name__ == '__main__':
-    objs = np.random.rand(100, 2)
-    prefs = np.random.rand(100, 2)
-    indicators = compute_indicators(objs, prefs)
-    # print( indicators )
-
-    for (k,v) in indicators.items() :
-        print( f'{k}: {v}' )

@@ -1,0 +1,114 @@
+{
+  "RE35-psldirhvei-seed40": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "00b7fe744a95dd23c680d57ad87ab67477a282b41a191fb17224d165805aa3f8"
+  },
+  "RE35-psldirhvei-seed41": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "c52eea11ca89ec4972401a5854c2813dec3b98f2627cc262f9cebece1c20e25f"
+  },
+  "RE35-psldirhvei-seed42": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "f7a0b380b4b7272d760afafc472e36dba71defdb5b74ed69f80067821c312724"
+  },
+  "RE35-psldirhvei-seed43": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "e1cce2483ac0087250fcbc89d1d60cfdd01020cc97f7afcc3702425dc97e4f3d"
+  },
+  "RE35-psldirhvei-seed44": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "a53980be504543c0e7c5a433d3c57723acd96adbc26666b48b9e55fcf7c06ba4"
+  },
+  "RE35-pslmobo-seed40": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "fe16756dd3f0ab5e900eba2cdaf9c65f08972072093108873ea6d6725b57870c"
+  },
+  "RE35-pslmobo-seed41": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "b077e5f3dcaf0c8a88566546390c7e2ac24adb6d2ce263b23483bc4a9baa1a4a"
+  },
+  "RE35-pslmobo-seed42": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "cd9b6a408e270f93ea7df17374a5948da4a4a92b7d0ddde6cc3deb7f795b6955"
+  },
+  "RE35-pslmobo-seed43": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "b091ad01cb4ea01c49de71622e173ee2b331ff2a444a5133d3c30e2faef15fb1"
+  },
+  "RE35-pslmobo-seed44": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "4c077c370c4212140f3e7dfca4d478d74f302f28c2594e86c5a74c3f868d214f"
+  },
+  "RE37-psldirhvei-seed40": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "3bb158433450c13a68b3eada09e01e3f9b106c5b30d8e003d696ae81596efe48"
+  },
+  "RE37-psldirhvei-seed41": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "4b774510dde046ac5f39b615f4b697faedf01153e5f7a391a1a089127722a823"
+  },
+  "RE37-psldirhvei-seed42": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "a1fe1416d11fa3e7c1d43038771e2f55b34a31d50195fe88cb91cd1b5453059a"
+  },
+  "RE37-psldirhvei-seed43": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "f5b3deee05fb8bb05f9031a463b29fb3ae53a25731244a3d6637d71e303366b0"
+  },
+  "RE37-psldirhvei-seed44": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "5cbaf761030327c671eba1354ba1bf69269cb29a1376fa0b03b6dd5bcf82ab58"
+  },
+  "adult": {
+    "report": "SCIENTIFIC_ACCEPTANCE.json",
+    "sha256": "d75952a0bce45f21c1a7099acc9947a3da63a7c8e1fce69b0cf7dfab73716df9"
+  },
+  "all69": {
+    "report": "MORL_69_RESULTS.json",
+    "sha256": "0d2c4adcc277aea79b088e790cee238328cd2eacd7227f0acc66ce88908bb629"
+  },
+  "cifar2": {
+    "report": "SUMMARY.json",
+    "sha256": "ce6ce396c56d0f53743a8bfafab76c5611958d1c43b43955bf98761b5da80367"
+  },
+  "dirhv": {
+    "report": "FINAL_SUMMARY.json",
+    "sha256": "b690eea10750718adc42095fbf7950ef143eb27e8525d1a7d51b6d2fcee7d28c"
+  },
+  "mobo1": {
+    "report": "RE21_RE34_ACCEPTED_SUMMARY.json",
+    "sha256": "09c19c1ff7b15e955360322d5e9c936d2449e157f6c1a7e44b2548f3f2b37cca"
+  },
+  "multimnist": {
+    "report": "MULTIMNIST_SAVED_ANALYSIS.json",
+    "sha256": "a36f4729e53cfe2536cdf486aab1d423810f844420681db47b0bff856aa6bce7"
+  },
+  "native": {
+    "report": "RESULTS.json",
+    "sha256": "206063cfe8afd9e7d4cd8a10b846f22956c6bfc555edb101c7db72a76f4046c8"
+  },
+  "re37": {
+    "report": "CLOSEOUT.json",
+    "sha256": "c0e7c286ef38501382ee439ec94058b1fbb6ba2d821053c1fb1e848d3fae9069"
+  },
+  "rollup": {
+    "report": "SCIENCE_ROLLUP.json",
+    "sha256": "90cb64ad6bd7255b6ff1363373b42fd15693cfc46e4d9b39b3a76f85342278a8"
+  },
+  "swim": {
+    "report": "SWIMMER_COMMON_RESULTS.json",
+    "sha256": "1f8dbf76f8b6e5f0ab63d7f6e487b7e1551f918849143047f117b5678a644541"
+  },
+  "walker": {
+    "report": "WALKER_FOUR_METHOD_RESULTS.json",
+    "sha256": "4e2ec00200762b36419e9b0273f549b67f327213746bdf4d2c99fa87c5af153d"
+  },
+  "zo": {
+    "report": "ACCEPTANCE.json",
+    "sha256": "590b878a1a19fa85b4de9dab7c3a2a8a82001c437bbdcc9d9245b8618ee7ede0"
+  },
+  "zo35": {
+    "report": "SCIENTIFIC_ACCEPTANCE.json",
+    "sha256": "6da1161203154839313e4b38dc5b27c2397afeb0f793b69c61897f904cf282a3"
+  }
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="20" viewBox="0 0 132 20" role="img" aria-label="VLMOP2 results and metric formulas">
+  <title>VLMOP2 results and metric formulas</title>
+  <defs>
+    <linearGradient id="shine" x2="0" y2="100%">
+      <stop stop-color="#fff" stop-opacity=".1"/>
+      <stop offset="1" stop-opacity=".1"/>
+    </linearGradient>
+    <clipPath id="badge"><rect width="132" height="20" rx="3"/></clipPath>
+  </defs>
+  <g clip-path="url(#badge)">
+    <path fill="#555" d="M0 0h74v20H0z"/>
+    <path fill="#7256bf" d="M74 0h58v20H74z"/>
+    <rect width="132" height="20" fill="url(#shine)"/>
+  </g>
+  <g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">
+    <text x="37" y="14" textLength="62" lengthAdjust="spacingAndGlyphs">benchmark</text>
+    <text x="103" y="14" textLength="46" lengthAdjust="spacingAndGlyphs">VLMOP2</text>
+  </g>
+</svg>

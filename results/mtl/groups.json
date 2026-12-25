@@ -1,0 +1,1019 @@
+[
+  {
+    "family": "finite_MOO",
+    "task": "RE21",
+    "method": "aggcosmos",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8116842757559989,
+    "hv_sd": 0.0006084601738571871
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE37",
+    "method": "aggcosmos",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.6934316180742507,
+    "hv_sd": 0.00013904751228584807
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE21",
+    "method": "aggls",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8470695169553091,
+    "hv_sd": 0.0004209899398325749
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE37",
+    "method": "aggls",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.6792376753110111,
+    "hv_sd": 0.0102710640282644
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE21",
+    "method": "aggpbi",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.780948562542593,
+    "hv_sd": 0.0007252815232236332
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE37",
+    "method": "aggpbi",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.6526645988701162,
+    "hv_sd": 0.01297240811733143
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE21",
+    "method": "aggsmoothtche",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8606013619981026,
+    "hv_sd": 0.000564655793218982
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE37",
+    "method": "aggsmoothtche",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.7607275091923716,
+    "hv_sd": 0.0005932708324890246
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE21",
+    "method": "aggsmoothmtche",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8556173246828187,
+    "hv_sd": 0.00029307272781516004
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE37",
+    "method": "aggsmoothmtche",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.7263612951949038,
+    "hv_sd": 0.005856973006100045
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE21",
+    "method": "aggtche",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8477285360022395,
+    "hv_sd": 0.001465962903732788
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE37",
+    "method": "aggtche",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.7302914841711723,
+    "hv_sd": 0.004022510133571088
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE21",
+    "method": "aggmtche",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8487034156259141,
+    "hv_sd": 0.0002735216117309241
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE37",
+    "method": "aggmtche",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.7120711442967764,
+    "hv_sd": 0.005211613515652988
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE21",
+    "method": "epo",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8543347740570076,
+    "hv_sd": 6.58776118205991e-05
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE37",
+    "method": "epo",
+    "accepted": 2,
+    "planned": 3,
+    "hv_mean": 0.7100922275861883,
+    "hv_sd": 0.00044420683796580574
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE21",
+    "method": "hvgrad",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8635036242975531,
+    "hv_sd": 2.63005005445643e-06
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE37",
+    "method": "hvgrad",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.7936724617764406,
+    "hv_sd": 0.001169145389204517
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE21",
+    "method": "mgdaub",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.222907445564255,
+    "hv_sd": 5.666839813466136e-05
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE37",
+    "method": "mgdaub",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.27286068945368713,
+    "hv_sd": 0.0
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE21",
+    "method": "moosvgd",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.6579103350236942,
+    "hv_sd": 0.04550569070042917
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE37",
+    "method": "moosvgd",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.5402770162378532,
+    "hv_sd": 0.00866876279589383
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE21",
+    "method": "pmgda",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8393266582427863,
+    "hv_sd": 0.003706831520238442
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE37",
+    "method": "pmgda",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.6978250946962886,
+    "hv_sd": 0.0023483500644968934
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE21",
+    "method": "pmtl",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8451017716176892,
+    "hv_sd": 0.0055037811475176085
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE37",
+    "method": "pmtl",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.5693371072001042,
+    "hv_sd": 0.01513315790050244
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE21",
+    "method": "random",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.5696140845451282,
+    "hv_sd": 0.006589427639872177
+  },
+  {
+    "family": "finite_MOO",
+    "task": "RE37",
+    "method": "random",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.5142642362092534,
+    "hv_sd": 0.029223949369806303
+  },
+  {
+    "family": "engineering_PSL",
+    "task": "RE21",
+    "method": "ls",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8805507826903827,
+    "hv_sd": 0.00018823709983558916
+  },
+  {
+    "family": "engineering_PSL",
+    "task": "RE37",
+    "method": "ls",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.48400214339571523,
+    "hv_sd": 0.12943147752726647
+  },
+  {
+    "family": "image",
+    "task": "MultiMNIST",
+    "method": "ls",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 7.338031115302836,
+    "hv_sd": 0.022780227997547885
+  },
+  {
+    "family": "engineering_PSL",
+    "task": "RE21",
+    "method": "tche",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8827218811543942,
+    "hv_sd": 0.00018084766056821283
+  },
+  {
+    "family": "engineering_PSL",
+    "task": "RE37",
+    "method": "tche",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.7950014936436578,
+    "hv_sd": 0.001423588862374789
+  },
+  {
+    "family": "image",
+    "task": "MultiMNIST",
+    "method": "tche",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 7.3027063293914525,
+    "hv_sd": 0.021575881000603456
+  },
+  {
+    "family": "engineering_PSL",
+    "task": "RE21",
+    "method": "epo",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8807808844415822,
+    "hv_sd": 0.00013022312193848145
+  },
+  {
+    "family": "engineering_PSL",
+    "task": "RE37",
+    "method": "epo",
+    "accepted": 1,
+    "planned": 3,
+    "hv_mean": 0.4092748447219696,
+    "hv_sd": null
+  },
+  {
+    "family": "image",
+    "task": "MultiMNIST",
+    "method": "epo",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 7.280400756837783,
+    "hv_sd": 0.03181523799021549
+  },
+  {
+    "family": "engineering_PSL",
+    "task": "RE21",
+    "method": "pmgda",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8807595224732454,
+    "hv_sd": 0.0004783002228640978
+  },
+  {
+    "family": "engineering_PSL",
+    "task": "RE37",
+    "method": "pmgda",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.6803824106501412,
+    "hv_sd": 0.07662097279866505
+  },
+  {
+    "family": "image",
+    "task": "MultiMNIST",
+    "method": "pmgda",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 7.163384637442641,
+    "hv_sd": 0.0960378365220435
+  },
+  {
+    "family": "engineering_PSL",
+    "task": "RE21",
+    "method": "hv1",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8832448789949271,
+    "hv_sd": 0.00014559933341393811
+  },
+  {
+    "family": "engineering_PSL",
+    "task": "RE37",
+    "method": "hv1",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.7732178026368415,
+    "hv_sd": 0.0621453463129997
+  },
+  {
+    "family": "image",
+    "task": "MultiMNIST",
+    "method": "hv1",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 7.332576899551442,
+    "hv_sd": 0.038413810159939096
+  },
+  {
+    "family": "engineering_PSL",
+    "task": "RE21",
+    "method": "hv2",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8822877581962094,
+    "hv_sd": 0.0001432237425546885
+  },
+  {
+    "family": "engineering_PSL",
+    "task": "RE37",
+    "method": "hv2",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.6067144686291146,
+    "hv_sd": 0.011514241260946606
+  },
+  {
+    "family": "image",
+    "task": "MultiMNIST",
+    "method": "hv2",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 5.929089163005351,
+    "hv_sd": 0.21544675420301387
+  },
+  {
+    "family": "image",
+    "task": "MultiMNIST",
+    "method": "cosmos",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 7.260443186186239,
+    "hv_sd": 0.0502806400441212
+  },
+  {
+    "family": "image",
+    "task": "MultiMNIST",
+    "method": "pbi",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 7.343879175711646,
+    "hv_sd": 0.021247957402570312
+  },
+  {
+    "family": "author",
+    "task": "RE21",
+    "method": "hv1",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8785169187384897,
+    "hv_sd": 0.000296786753707068
+  },
+  {
+    "family": "author",
+    "task": "RE37",
+    "method": "hv1",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.7821397878738112,
+    "hv_sd": 0.0013141518667692269
+  },
+  {
+    "family": "author",
+    "task": "RE21",
+    "method": "hv2",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8573465575613808,
+    "hv_sd": 0.0019174826344002449
+  },
+  {
+    "family": "author",
+    "task": "RE37",
+    "method": "hv2",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.7303786284721173,
+    "hv_sd": 0.01922947053181464
+  },
+  {
+    "family": "MOBO",
+    "task": "RE21",
+    "method": "sobol",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 46.76129526629026,
+    "hv_sd": 0.16157625484546506
+  },
+  {
+    "family": "MOBO",
+    "task": "RE34",
+    "method": "sobol",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 21.279710867339396,
+    "hv_sd": 1.2007577601143609
+  },
+  {
+    "family": "MOBO",
+    "task": "RE35",
+    "method": "sobol",
+    "accepted": 5,
+    "planned": 5,
+    "hv_mean": 1674436360.9676929,
+    "hv_sd": 19969314.0304451
+  },
+  {
+    "family": "MOBO",
+    "task": "RE37",
+    "method": "sobol",
+    "accepted": 5,
+    "planned": 5,
+    "hv_mean": 0.7768252283985959,
+    "hv_sd": 0.013116751059184317
+  },
+  {
+    "family": "MOBO",
+    "task": "RE21",
+    "method": "dirhvego",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 50.93043388383125,
+    "hv_sd": 0.599119928335904
+  },
+  {
+    "family": "MOBO",
+    "task": "RE34",
+    "method": "dirhvego",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 33.24384986347284,
+    "hv_sd": 0.4466269241058209
+  },
+  {
+    "family": "MOBO",
+    "task": "RE35",
+    "method": "dirhvego",
+    "accepted": 5,
+    "planned": 5,
+    "hv_mean": 1795217222.8806539,
+    "hv_sd": 25378253.99366346
+  },
+  {
+    "family": "MOBO",
+    "task": "RE37",
+    "method": "dirhvego",
+    "accepted": 5,
+    "planned": 5,
+    "hv_mean": 1.0545576162080346,
+    "hv_sd": 0.0044483889634466395
+  },
+  {
+    "family": "MOBO",
+    "task": "RE21",
+    "method": "psldirhvei",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 40.89906475575336,
+    "hv_sd": 1.3111713050591984
+  },
+  {
+    "family": "MOBO",
+    "task": "RE34",
+    "method": "psldirhvei",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 15.65538209066817,
+    "hv_sd": 1.8839917611867076
+  },
+  {
+    "family": "MOBO",
+    "task": "RE35",
+    "method": "psldirhvei",
+    "accepted": 5,
+    "planned": 5,
+    "hv_mean": 1790114333.9512513,
+    "hv_sd": 16321476.943001777
+  },
+  {
+    "family": "MOBO",
+    "task": "RE37",
+    "method": "psldirhvei",
+    "accepted": 5,
+    "planned": 5,
+    "hv_mean": 0.6494245343278944,
+    "hv_sd": 0.10260431665048225
+  },
+  {
+    "family": "MOBO",
+    "task": "RE21",
+    "method": "pslmobo",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 54.15148453142562,
+    "hv_sd": 0.004153072528049108
+  },
+  {
+    "family": "MOBO",
+    "task": "RE34",
+    "method": "pslmobo",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 34.250984993314376,
+    "hv_sd": 0.004932902052727807
+  },
+  {
+    "family": "MOBO",
+    "task": "RE35",
+    "method": "pslmobo",
+    "accepted": 5,
+    "planned": 5,
+    "hv_mean": 1836206998.5063446,
+    "hv_sd": 526300.1469291219
+  },
+  {
+    "family": "MOBO",
+    "task": "RE37",
+    "method": "pslmobo",
+    "accepted": 5,
+    "planned": 5,
+    "hv_mean": 1.081703413863132,
+    "hv_sd": 0.00029923034176055496
+  },
+  {
+    "family": "MOBO",
+    "task": "RE21",
+    "method": "qlogehvi",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 53.845999125837906,
+    "hv_sd": 0.048479553292889624
+  },
+  {
+    "family": "MOBO",
+    "task": "RE34",
+    "method": "qlogehvi",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 35.84236578605146,
+    "hv_sd": 0.01800472889251319
+  },
+  {
+    "family": "MOBO",
+    "task": "RE35",
+    "method": "qlogehvi",
+    "accepted": 5,
+    "planned": 5,
+    "hv_mean": 1824230765.0368845,
+    "hv_sd": 2064380.8534346346
+  },
+  {
+    "family": "MOBO",
+    "task": "RE37",
+    "method": "qlogehvi",
+    "accepted": 5,
+    "planned": 5,
+    "hv_mean": 1.0844595398335963,
+    "hv_sd": 0.0007932612079291851
+  },
+  {
+    "family": "MOBO",
+    "task": "RE21",
+    "method": "qlognparego",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 53.70558054443157,
+    "hv_sd": 0.25912491864587067
+  },
+  {
+    "family": "MOBO",
+    "task": "RE34",
+    "method": "qlognparego",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 33.98482015089692,
+    "hv_sd": 0.3198526650492551
+  },
+  {
+    "family": "MOBO",
+    "task": "RE35",
+    "method": "qlognparego",
+    "accepted": 5,
+    "planned": 5,
+    "hv_mean": 1798588355.4187908,
+    "hv_sd": 14937758.722309222
+  },
+  {
+    "family": "MOBO",
+    "task": "RE37",
+    "method": "qlognparego",
+    "accepted": 5,
+    "planned": 5,
+    "hv_mean": 1.0569273880253967,
+    "hv_sd": 0.01557289073148038
+  },
+  {
+    "family": "MORL",
+    "task": "MO-HalfCheetah-v2",
+    "method": "pgmorl",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 4993117.7011524765,
+    "hv_sd": 172192.89983273664
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Hopper-v3",
+    "method": "pgmorl",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 14068068088.70065,
+    "hv_sd": 171688955.88638857
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Ant-v2",
+    "method": "pgmorl",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 532744.9039688201,
+    "hv_sd": 62160.17936946398
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Walker2d-v2",
+    "method": "pgmorl",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 2530649.2921791067,
+    "hv_sd": 33201.7241379064
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Hopper-v2",
+    "method": "pgmorl",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 9302591.652687402,
+    "hv_sd": 610595.9227642536
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Swimmer-v2",
+    "method": "pgmorl",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 8054.897832295664,
+    "hv_sd": 700.3922113530657
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Humanoid-v2",
+    "method": "pgmorl",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.0,
+    "hv_sd": 0.0
+  },
+  {
+    "family": "MORL",
+    "task": "MO-HalfCheetah-v2",
+    "method": "morld",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 5135549.826684773,
+    "hv_sd": 103385.75598771377
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Hopper-v3",
+    "method": "morld",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 28022027786.19718,
+    "hv_sd": 1174235461.2303462
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Ant-v2",
+    "method": "morld",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 4492526.086921124,
+    "hv_sd": 1222784.2518529964
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Walker2d-v2",
+    "method": "morld",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 3521035.3896010797,
+    "hv_sd": 358727.0185036847
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Hopper-v2",
+    "method": "morld",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 17951997.4875914,
+    "hv_sd": 1531118.6134003154
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Swimmer-v2",
+    "method": "morld",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 10389.341830590023,
+    "hv_sd": 5189.502067072805
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Humanoid-v2",
+    "method": "morld",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 7893478.570357382,
+    "hv_sd": 1006280.2850829812
+  },
+  {
+    "family": "MORL",
+    "task": "MO-HalfCheetah-v2",
+    "method": "capql",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 1670027.0791933427,
+    "hv_sd": 1745381.3090750943
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Hopper-v3",
+    "method": "capql",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 5747907372.01466,
+    "hv_sd": 8200018429.933037
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Ant-v2",
+    "method": "capql",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 1368592.4973513514,
+    "hv_sd": 1049485.4198164586
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Walker2d-v2",
+    "method": "capql",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 1595841.1935100427,
+    "hv_sd": 124144.16204540941
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Hopper-v2",
+    "method": "capql",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 9518856.346108444,
+    "hv_sd": 7759091.628713186
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Swimmer-v2",
+    "method": "capql",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 2940.9361528592167,
+    "hv_sd": 281.0121393133388
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Humanoid-v2",
+    "method": "capql",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 525882.4734879778,
+    "hv_sd": 411766.22103917727
+  },
+  {
+    "family": "MORL",
+    "task": "MO-HalfCheetah-v2",
+    "method": "gpils",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 5212662.920411421,
+    "hv_sd": 164482.84604152554
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Hopper-v3",
+    "method": "gpils",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 18994915140.986595,
+    "hv_sd": 2649051662.896007
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Walker2d-v2",
+    "method": "gpils",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 3182452.1301161367,
+    "hv_sd": 240310.96639520285
+  },
+  {
+    "family": "MORL",
+    "task": "MO-Swimmer-v2",
+    "method": "gpils",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 8774.70383956642,
+    "hv_sd": 2501.6180868316555
+  },
+  {
+    "family": "validation",
+    "task": "Adult",
+    "method": "sobol",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8409997112011338,
+    "hv_sd": 0.002697985831869633
+  },
+  {
+    "family": "validation",
+    "task": "Adult",
+    "method": "dirhvego",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8557535935037209,
+    "hv_sd": 0.001315907019458098
+  },
+  {
+    "family": "validation",
+    "task": "Adult",
+    "method": "qlogehvi",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8568002392772979,
+    "hv_sd": 0.0002525157847338868
+  },
+  {
+    "family": "validation",
+    "task": "Adult",
+    "method": "qlognparego",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8565449728132869,
+    "hv_sd": 0.00016785816378369055
+  },
+  {
+    "family": "validation",
+    "task": "Adult",
+    "method": "psldirhvei",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8564215090557008,
+    "hv_sd": 0.0005553090224234007
+  },
+  {
+    "family": "validation",
+    "task": "Adult",
+    "method": "pslmobo",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8551601158376044,
+    "hv_sd": 0.00025396685239493355
+  },
+  {
+    "family": "heldout",
+    "task": "Adult",
+    "method": "sobol",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8493799049279223,
+    "hv_sd": 0.0029835705784107707
+  },
+  {
+    "family": "heldout",
+    "task": "Adult",
+    "method": "dirhvego",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8615976592875844,
+    "hv_sd": 0.0008327428010248392
+  },
+  {
+    "family": "heldout",
+    "task": "Adult",
+    "method": "qlogehvi",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8629547112033134,
+    "hv_sd": 0.001531757508511346
+  },
+  {
+    "family": "heldout",
+    "task": "Adult",
+    "method": "qlognparego",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8622056966028505,
+    "hv_sd": 0.00034477971015383746
+  },
+  {
+    "family": "heldout",
+    "task": "Adult",
+    "method": "psldirhvei",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8626636051884778,
+    "hv_sd": 0.0011127672673437307
+  },
+  {
+    "family": "heldout",
+    "task": "Adult",
+    "method": "pslmobo",
+    "accepted": 3,
+    "planned": 3,
+    "hv_mean": 0.8606848373642221,
+    "hv_sd": 0.0005583317161929321
+  }
+]
