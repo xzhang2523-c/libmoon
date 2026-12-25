@@ -80,7 +80,9 @@ setup(
     ],
     extras_require={
         'dev': ['pytest>=7,<9', 'pytest-cov>=6,<7', 'pytest-timeout>=2,<3',
-                'build>=1,<2', 'ruff', 'PyYAML>=6,<7'],
+                'build>=1,<2', 'ruff', 'PyYAML>=6,<7',
+                # Figure and table export tests in tests/test_vlmop2_psl.py.
+                'reportlab==4.4.9', 'pypdfium2==5.14.0', 'Pillow==12.3.0'],
         'mobo': ['botorch>=0.10,<0.12'],
         'mobo-modern': ['botorch>=0.11.3,<0.12'],
         'value-only-ea': ['pymoo>=0.6.2,<0.7', 'packaging>=23'],
