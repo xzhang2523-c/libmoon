@@ -3,7 +3,7 @@ Read the benchmark results
 
 The recorded studies use different budgets, objectives and evaluation
 units. Start with the quantity the experiment measures. The
-`results directory <https://github.com/xzhang2523-c/libmoon/tree/main/results>`__
+:doc:`results directory <../catalog/results/README>`
 contains the underlying reports and reproduction instructions.
 
 Search history or final decisions?
@@ -20,7 +20,7 @@ On VLMOP2, the mean archive hypervolumes for ES-LS and ES-MGDA were
 0.26216 and 0.26018. Scoring only their final iterates gave 0.05006
 and 0.17896. The methods used 5,448 evaluations per seed, five seeds
 and reference (1, 1). The choice of returned set changes the ranking.
-See the `zeroth-order report <https://github.com/xzhang2523-c/libmoon/tree/main/results/zero-order>`__.
+See the :doc:`zeroth-order report <../catalog/results/zero-order/README>`.
 
 The :doc:`mobo` comparison uses 200 evaluations and a different initial
 design. Compare its acquisition methods at the same evaluation count.
@@ -35,18 +35,18 @@ Learning a preference map
    Each point averages the same preference across six trained models.
    The scaled input vectors serve as visual guides.
 
-The `learning report <https://github.com/xzhang2523-c/libmoon/tree/main/results/PSL>`__
+The :doc:`learning report <../catalog/results/PSL/README>`
 compares HyperNet and LORPMAN. For a separate comparison on a synthetic
 front, see :doc:`../gallery/pareto`.
 
 Task losses and policy returns
 ------------------------------
 
-* The `multi-task report <https://github.com/xzhang2523-c/libmoon/tree/main/results/mtl>`__
+* The :doc:`multi-task report <../catalog/results/mtl/README>`
   compares ten methods on Adult, Credit, COMPAS, MultiMNIST and
   Multi-Fashion-MNIST. Both plotted losses are minimized. For tabular
   tasks the second loss is a relaxed fairness objective.
-* The `control report <https://github.com/xzhang2523-c/libmoon/tree/main/results/morl>`__
+* The :doc:`control report <../catalog/results/morl/README>`
   maximizes both undiscounted returns, with the origin as hypervolume
   reference. On MO-HalfCheetah, PMGDA had the largest mean hypervolume
   and mTche had the smallest mean angle error. The two scores measure

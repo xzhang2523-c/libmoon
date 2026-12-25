@@ -43,6 +43,6 @@ one acquisition, ``solver.predict(preferences)`` generates new designs
 without spending additional objective evaluations. A budget equal to
 the initial design size leaves the model unfitted.
 
-See the `SVH-PSL example <https://github.com/xzhang2523-c/libmoon/blob/main/examples/svh_psl.py>`__
+See the :doc:`SVH-PSL example <../catalog/examples/svh_psl>`
 and :doc:`../gallery/pareto`. For a learner trained exclusively on
 previous measurements, see :doc:`offline`.

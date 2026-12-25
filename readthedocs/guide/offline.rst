@@ -45,5 +45,5 @@ observed outcomes separately and quantify prediction error.
 
 Both examples create synthetic historical data and evaluate the selected
 designs afterwards. The final check is separate from training. See the
-`DOMOO guide <https://github.com/xzhang2523-c/libmoon/blob/main/docs/DOMOO.md>`__
+:doc:`DOMOO guide <../catalog/docs/DOMOO>`
 for the screening procedure and surrogate assumptions.

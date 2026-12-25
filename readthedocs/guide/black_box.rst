@@ -36,7 +36,7 @@ for NSGA-II, MOEA/D and Sobol runs. The callback consumes physical
 coordinates and returns one objective row per design. Preserve
 ``queries.jsonl`` beside the checkpoint to resume a partial batch.
 
-The `engineering example <https://github.com/xzhang2523-c/libmoon/blob/main/docs/VALUE_ONLY_EA.md>`__
+The :doc:`engineering example <../catalog/docs/VALUE_ONLY_EA>`
 requires a separate problem implementation and declared objective scales.
 See :doc:`../results/overview` for the difference between a query archive
 and the last set of iterates.

@@ -42,5 +42,5 @@ deviations. They differ in the number of returned points and the training
 budget. Compare methods within each table. The learning table scales
 spacing and sparsity by 100, while the finite-set table uses raw values.
 
-`Experimental settings and formulas <https://github.com/xzhang2523-c/libmoon#metric-formulas>`__ ·
-`Pareto set learning report <https://github.com/xzhang2523-c/libmoon/tree/main/results/PSL>`__
+:doc:`Experimental settings and formulas <../catalog/project/metrics>` ·
+:doc:`Pareto set learning report <../catalog/results/PSL/README>`

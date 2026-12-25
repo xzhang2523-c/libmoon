@@ -41,5 +41,5 @@ The reference point for hypervolume has shape ``(m,)``.
 
 For three or more objectives, see :doc:`many`. For a custom gradient
 rule, see :doc:`../develop/add_method`. The
-`workflow inventory <https://github.com/xzhang2523-c/libmoon/blob/main/docs/SUPPORTED_USER_WORKFLOWS.md>`__
+:doc:`workflow inventory <../catalog/docs/SUPPORTED_USER_WORKFLOWS>`
 lists optional packages and the state saved by each workflow.

@@ -19,11 +19,11 @@ Check ``model_updates_this_process`` in ``result.json``. It should be zero.
 See :doc:`../develop/new_dataset` and :doc:`../develop/custom_architecture`
 to replace the data or network.
 
-For image tasks, the `MultiMNIST guide <https://github.com/xzhang2523-c/libmoon/blob/main/docs/MULTIMNIST_WORKFLOW.md>`__
-and `grouped CIFAR-100 guide <https://github.com/xzhang2523-c/libmoon/blob/main/docs/CIFAR100_GROUPED_MOO.md>`__
+For image tasks, the :doc:`MultiMNIST guide <../catalog/docs/MULTIMNIST_WORKFLOW>`
+and :doc:`grouped CIFAR-100 guide <../catalog/docs/CIFAR100_GROUPED_MOO>`
 describe different task definitions. For tabular prediction, save the
 training preprocessing with the
-`model bundle <https://github.com/xzhang2523-c/libmoon/blob/main/docs/TABULAR_MODEL_BUNDLE.md>`__.
+:doc:`model bundle <../catalog/docs/TABULAR_MODEL_BUNDLE>`.
 
 Continuous control
 ------------------
@@ -32,12 +32,12 @@ In multi-objective reinforcement learning, the reported quantities are
 vector returns to **maximize**. Keep training interactions, interactions
 used for policy selection and final evaluation episodes separate.
 
-* Start with the `environment guide <https://github.com/xzhang2523-c/libmoon/blob/main/docs/MORL_ENVIRONMENT_AND_WORKFLOW.md>`__
+* Start with the :doc:`environment guide <../catalog/docs/MORL_ENVIRONMENT_AND_WORKFLOW>`
   for observation and reward conventions.
 * Use ``morl-baselines`` for
-  `PG-MORL, MORL/D and CAPQL <https://github.com/xzhang2523-c/libmoon/blob/main/docs/MORL_BASELINES.md>`__.
+  :doc:`PG-MORL, MORL/D and CAPQL <../catalog/docs/MORL_BASELINES>`.
 * For ``GPILSTraining`` and ``GPILSPredictor``, install ``morl-gpils``
-  and follow the `GPI-LS workflow <https://github.com/xzhang2523-c/libmoon/blob/main/docs/GPI_LS_WORKFLOW.md>`__.
+  and follow the :doc:`GPI-LS workflow <../catalog/docs/GPI_LS_WORKFLOW>`.
 
 The :doc:`recorded control comparison <../results/overview>` evaluates
 three scalarization or gradient rules on two environments. Its numbers

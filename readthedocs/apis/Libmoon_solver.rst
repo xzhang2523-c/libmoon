@@ -48,7 +48,7 @@ the three histories are empty and the stopping rule remains active.
 For EPO and PMGDA, ``lp_scaling=True`` is the default. An EPO
 ``lp_time_limit_ms`` applies to one native linear program. It excludes
 Python setup and other iterations. See the
-`numerical policy <https://github.com/xzhang2523-c/libmoon/blob/main/docs/LP_DEFAULT_POLICY.md>`__.
+:doc:`numerical policy <../catalog/docs/LP_DEFAULT_POLICY>`.
 
 Other entry points
 ------------------
@@ -77,4 +77,4 @@ Other entry points
      - ``GPILSTraining`` and ``GPILSPredictor`` support training and policy evaluation.
 
 `Solver implementations <https://github.com/xzhang2523-c/libmoon/tree/main/libmoon/solver>`__ ·
-`Runnable examples <https://github.com/xzhang2523-c/libmoon/tree/main/examples>`__
+:doc:`Runnable examples <../catalog/examples/index>`
