@@ -1,0 +1,42 @@
+Value-only and zeroth-order search
+==================================
+
+When a simulator returns losses without derivatives, you can estimate
+a gradient from paired probes or use a population search. For either
+method, compare the number of evaluated vectors, including probes.
+
+Count the cost of an update
+---------------------------
+
+This example uses linear scalarization and eight random directions. Each
+update needs sixteen paired probes and one evaluation of the new iterate.
+Ten updates plus the initial point cost **171 vector queries**.
+
+.. code-block:: bash
+
+   python -I examples/zeroth_order_workflow.py --method ls \
+       --directions 8 --updates 10 --query-budget 171 --output build/es.json
+   python -I examples/zeroth_order_workflow.py --verify build/es.json
+
+Check ``vector_queries``, ``search_vector_queries`` and
+``reporting_vector_queries``. The verifier recomputes the eleven stored
+iterates separately. Use ``--method mgda`` for a new run that combines
+the estimated gradients by multi-gradient descent.
+
+The probes can fall outside a box even when each iterate is projected
+back into it. This example uses a globally defined quadratic. Use a
+bounded search when a simulator cannot evaluate exterior points.
+
+Search within a box
+-------------------
+
+Install ``value-only-ea``. The ``libmoon.solver.value_only_ea`` module
+provides ``run_value_only``, ``resume_value_only`` and ``observed_front``
+for NSGA-II, MOEA/D and Sobol runs. The callback consumes physical
+coordinates and returns one objective row per design. Preserve
+``queries.jsonl`` beside the checkpoint to resume a partial batch.
+
+The `engineering example <https://github.com/xzhang2523-c/libmoon/blob/main/docs/VALUE_ONLY_EA.md>`__
+requires a separate problem implementation and declared objective scales.
+See :doc:`../results/overview` for the difference between a query archive
+and the last set of iterates.

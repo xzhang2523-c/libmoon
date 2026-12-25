@@ -1,0 +1,54 @@
+Bayesian optimization and SMOG
+==============================
+
+Use multi-objective Bayesian optimization (MOBO) when you can evaluate
+a limited number of new designs. Each target call returns a vector of
+minimization losses. Count the initial design, duplicates and failed
+attempts against the budget.
+
+Start and resume a small search
+-------------------------------
+
+Install the ``mobo-modern`` extra for the examples on this page. On VLMOP2, spend six evaluations on the
+initial design, take one batch of two and save the state. Continue to
+twelve total evaluations in a new directory.
+
+.. code-block:: bash
+
+   python -I examples/mobo_bounded_workflow.py --method dirhvego \
+       --initial 6 --budget 12 --batch 2 --stop-after 8 --output build/bo-a
+   python -I examples/mobo_bounded_workflow.py \
+       --resume build/bo-a/checkpoint.json --output build/bo-b
+
+Preserve the checkpoint and its query journal together. Resume keeps the
+original budget. It does not charge a second initial design.
+
+Compare acquisitions on one design
+----------------------------------
+
+Use ``run_mobo`` from ``libmoon.solver.mobo.unified_workflow``. Supply
+a common unit-cube ``initial_design`` and physical bounds. Your callback
+receives physical coordinates. Keep the objective order and reference
+point fixed. Read ``charged``, ``failed`` and ``primary_hv`` together.
+
+* ``sobol`` provides a value-only baseline.
+* ``dirhvego``, ``psldirhvei`` and ``pslmobo`` expose the inherited methods.
+* ``qlogehvi``, ``qlognparego`` and ``smog`` require ``mobo-modern``.
+
+Transfer from earlier tasks
+---------------------------
+
+The `SMOG example <https://github.com/xzhang2523-c/libmoon/blob/main/examples/smog.py>`__
+uses three related source tasks and six target evaluations.
+
+.. code-block:: bash
+
+   python -I examples/smog.py
+
+Pass each source as a dictionary with ``unit_x`` and ``y`` inside
+``solver_options["meta_tasks"]``. Source tasks must share input coordinates,
+objective order and compatible loss units. They consume no target queries,
+but their observations are saved in the run files.
+
+See :doc:`../results/mobo` for the four-problem comparison, including the
+effect of changing the hypervolume reference point.
