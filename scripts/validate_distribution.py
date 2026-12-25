@@ -104,6 +104,10 @@ def main():
             json.dumps(scope, indent=2) + '\n', encoding='utf-8')
         shutil.copytree(root / 'examples', temp / 'examples')
         shutil.copytree(root / 'scripts', temp / 'scripts', ignore=shutil.ignore_patterns('__pycache__'))
+        # Benchmark tests read the published reports, figures and run arrays
+        # relative to the test tree. These fixtures stay outside the wheel.
+        if not args.morl_only:
+            shutil.copytree(root / 'results', temp / 'results')
         shutil.copy2(root / 'pytest.ini', temp / 'pytest.ini')
         # Runner tests read both protocols during collection. Keep these
         # fixtures in the external test harness, not in the installed wheel.
