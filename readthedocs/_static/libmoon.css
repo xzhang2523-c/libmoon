@@ -1,0 +1,34 @@
+/* Keep the Read the Docs sidebar and search. Give plots and tables room. */
+.wy-nav-content { max-width: 1040px; }
+.rst-content .section, .rst-content section { min-width: 0; }
+.rst-content .wy-table-responsive table.docutils td,
+.rst-content .wy-table-responsive table.docutils th { white-space: normal; vertical-align: top; }
+.rst-content .wy-table-responsive table.docutils { width: 100%; }
+.rst-content .wy-table-responsive table.docutils th { color: #183951; background: #edf5fa; }
+.rst-content .wy-table-responsive table.docutils td p { line-height: 1.55; }
+.rst-content .figure .caption, .rst-content figcaption { color: #495e6c; font-size: .94rem; }
+.rst-content .moon-links { display: flex; gap: .65rem; flex-wrap: wrap; margin: 1.25rem 0 1.65rem; }
+.rst-content .moon-links a {
+  padding: .55rem .95rem; border-radius: 4px; font-weight: 700;
+  border: 1px solid #99bed5; color: #165d89; background: #f6fbfe;
+}
+.rst-content .moon-links a:first-child, .rst-content .moon-links a:hover {
+  background: #216e9d; color: white; border-color: #216e9d;
+}
+.rst-content .moon-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 2.2rem; }
+.rst-content .moon-nav .toctree-wrapper { border-top: 2px solid #c3dce9; padding-top: .8rem; }
+.rst-content .moon-nav .toctree-wrapper p.caption {
+  color: #193e56; font-size: 1.22rem; margin: 0 0 .55rem; font-weight: 700;
+}
+.rst-content .moon-nav .toctree-wrapper ul { margin: 0; padding: 0; }
+.rst-content .moon-nav .toctree-wrapper ul li { list-style: none; margin: 0; line-height: 1.85; }
+.rst-content .moon-nav .toctree-wrapper a { color: #186c9e; }
+.rst-content .moon-nav .toctree-wrapper a:hover { text-decoration: underline; }
+.rst-content .moon-nav { margin-bottom: 2rem; }
+@media (max-width: 960px) {
+  .rst-content .moon-nav { grid-template-columns: 1fr; gap: 1rem; }
+}
+@media (min-width: 961px) {
+  .rst-content .moon-nav .toctree-wrapper:nth-child(3) { grid-row: span 2; }
+}
+.rst-content td code.literal, .rst-content dt code.literal { white-space: normal; overflow-wrap: anywhere; }
