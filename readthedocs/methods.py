@@ -67,12 +67,10 @@ FAMILIES = {
             ("qlognparego", "!qlognparego_workflow", "QLOGNPAREGO", "qlognparego", "Use randomized scalarization and a logarithmic acquisition for noisy observations."),
         ]
     ]),
-    "Zeroth-order and value-only search": ("black-box", "solver", [
+    "Zero-order MOO and value-only search": ("black-box", "solver", [
         ("es-ls", "zeroth_order", "ZerothOrderMOO", "@zeroth_order_workflow --method ls --directions 8 --updates 10 --query-budget 171 --output build/es-ls.json", "ZEROTH_ORDER_WORKFLOW", "", "Estimate the objective Jacobian with paired probes and apply fixed weights."),
         ("es-mgda", "zeroth_order", "ZerothOrderMOO", "@zeroth_order_workflow --method mgda --directions 8 --updates 10 --query-budget 171 --output build/es-mgda.json", "ZEROTH_ORDER_WORKFLOW", "", "Solve the minimum-norm combination on a Jacobian estimated from paired probes."),
         ("sobol", "value_only_ea", "run_value_only", "!value_only_ea", "VALUE_ONLY_EA", "sobol", "Generate low-discrepancy designs inside a box. Use the same query budget as the adaptive policies."),
-    ]),
-    "Multi-objective evolutionary algorithms": ("black-box", "solver", [
         ("nsga-ii", "moea.solver", "solve_moea", "!value_only_ea", "VALUE_ONLY_EA", "", "Rank parents and offspring by dominance and retain diversity with crowding distance."),
         ("moea-d", "moea.solver", "solve_moea", "!value_only_ea", "VALUE_ONLY_EA", "", "Optimize a set of scalar subproblems and update nearby weights under a shared query budget."),
         ("moea-d-pfl", "moea.moead_pfl", "MOEAD_PFL", "!legacy_solver_entries -k moead_pfl", "VALUE_ONLY_EA", "", "Learn the shape of the front to adjust decomposition directions. This separate implementation has its own population loop."),

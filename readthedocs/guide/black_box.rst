@@ -36,7 +36,7 @@ on two- and three-objective problems.
 
 .. code-block:: python
 
-   from libmoon.solver.moea import solve_moea
+   from libmoon.solver.zeroth_order import solve_moea
    from libmoon.util import get_problem
 
    problem = get_problem("VLMOP2", n_var=10)

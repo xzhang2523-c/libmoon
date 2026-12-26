@@ -132,8 +132,8 @@ def group_for(p):
     groups = [
         ("Image and tabular learning", "cifar|mnist|multifashion|tabular|adult|image|predict|classifier"),
         ("Control and policy evaluation", "morl|gpi_ls"),
-        ("Multi-objective evolutionary algorithms", "moea"),
-        ("Bayesian and value-only optimization", "mobo|qlog|value_only|zero|re_value"),
+        ("Zero-order MOO and value-only search", "moea|value_only|zero|re_value"),
+        ("Bayesian optimization", "mobo|qlog"),
         ("Gradient methods and neural training", "mgda|epo|pcgrad|fairgrad|nash|famo|neural|lp_|dominance|most|spread|synthetic"),
         ("Preference models and offline design", "psl|preference|domoo|hv2"),
     ]

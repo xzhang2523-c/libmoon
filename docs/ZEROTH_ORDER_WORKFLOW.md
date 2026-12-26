@@ -1,9 +1,11 @@
 # Value-only zeroth-order MOO
 
-For budgeted NSGA-II, MOEA/D and Sobol on bound-only engineering callbacks,
-including separately supplied RE21/RE37 implementations, see
-[the value-only evolutionary workflow](VALUE_ONLY_EA.md). It shares the
-vector-query contract while retaining each algorithm's own selection rule.
+The [zero-order benchmarks](../results/zero-order/README.md) cover two ways to search using objective values alone.
+
+- **Evolutionary algorithms** use population selection. Import `solve_moea` from `libmoon.solver.zeroth_order` for [MOEA/D, NSGA-II and SMS-EMOA](VALUE_ONLY_EA.md#moea-on-a-libmoon-problem). The [callback workflow](VALUE_ONLY_EA.md) also supports Sobol sampling and separately supplied RE21/RE37 implementations.
+- **Evolution strategies** estimate gradients from pairs of evaluations. Use `ZerothOrderMOO` for [ES-LS and ES-MGDA](../academic/black-box.md#es-ls-和-es-mgda).
+
+## ES-LS and ES-MGDA
 
 `ZerothOrderMOO` combines the existing antithetic Gaussian ES estimator with
 the existing MGDA core, or fixed simplex LS weights. The optimizer receives

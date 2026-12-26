@@ -14,14 +14,14 @@ For collaboration or questions, contact [xzhang2523-c@my.cityu.edu.hk](mailto:xz
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/overview/solvers-dark.svg">
-  <img src="docs/figures/overview/solvers.svg" alt="LibMOON+ solver and problem families. MOEA includes MOEA/D, NSGA-II and SMS-EMOA. SVH-PSL is a Pareto set learner. SPREAD supports finite-set and offline optimization. ManyObjective includes DTLZ1–4 and MaF1.">
+  <img src="docs/figures/overview/solvers.svg" alt="LibMOON+ solver and problem families. Zero-order MOO includes ES-LS, ES-MGDA, MOEA/D, NSGA-II and SMS-EMOA. SVH-PSL is a Pareto set learner. SPREAD supports finite-set and offline optimization. ManyObjective includes DTLZ1–4 and MaF1.">
 </picture>
 
 [4K PNG](docs/figures/overview/solvers-4k.png) · [Light SVG](docs/figures/overview/solvers.svg) · [Dark SVG](docs/figures/overview/solvers-dark.svg)
 
-**[Results by module](results/README.md)** · [Finite-set MOO](#pareto-solutions-on-vlmop2) · [Zero-order MOO](results/zero-order/README.md) · [PSL](results/PSL/README.md) · [MOBO](results/mobo/README.md) · [MORL](results/morl/README.md) · [MTL](results/mtl/README.md) · [MOEA](results/moea/README.md)
+**[Results by module](results/README.md)** · [Finite-set MOO](#pareto-solutions-on-vlmop2) · [Zero-order MOO](results/zero-order/README.md) · [PSL](results/PSL/README.md) · [MOBO](results/mobo/README.md) · [MORL](results/morl/README.md) · [MTL](results/mtl/README.md)
 
-A dot marks a family with a [recorded run](docs/EVALUATION_RESULTS.md) or a worked example. A dash means no example is shown. **Many** covers [ManyObjective](docs/MANY_OBJECTIVE_WORKFLOW.md) problems with three or more objectives. The [zero-order benchmark](results/zero-order/README.md#objective-pairs) includes the RE21 truss. MOBO under MTL covers [hyperparameter search on Adult](docs/ADULT_MOBO.md).
+A dot marks a family with a [recorded run](docs/EVALUATION_RESULTS.md) or a worked example. A dash means no example is shown. **Many** covers [ManyObjective](docs/MANY_OBJECTIVE_WORKFLOW.md) problems with three or more objectives. Zero-order MOO covers the RE21 truss in the [ES benchmark](results/zero-order/README.md#objective-pairs) and three-objective DTLZ2 in the [MOEA benchmark](results/moea/README.md#hypervolume). MOBO under MTL covers [hyperparameter search on Adult](docs/ADULT_MOBO.md).
 
 | Method family | Supported methods | Examples and results |
 | --- | --- | --- |
@@ -31,8 +31,7 @@ A dot marks a family with a [recorded run](docs/EVALUATION_RESULTS.md) or a work
 | [Offline MOO](academic/offline.md) | [DOMOO][paper-domoo], [Offline SPREAD][paper-spread] | [DOMOO example](examples/domoo.py) · [SPREAD from fixed data](examples/offline_spread.py) |
 | [Multi-task gradient rules](academic/multitask.md) | [MGDA][paper-mgda], [PCGrad][paper-pcgrad], [CAGrad][paper-cagrad], [FairGrad][paper-fairgrad], [FAMO][paper-famo], [Nash-MTL][paper-nash-mtl], [SDMGrad][paper-sdmgrad] | [Custom training loop](docs/CUSTOM_NEURAL_WORKFLOW.md) · [MTL results](results/mtl/README.md) |
 | [Bayesian optimization (MOBO)](academic/black-box.md#dirhv-ego) | [SMOG][paper-smog], [DirHV-EGO][paper-dirhv-ego], [PSL-DirHV-EI][paper-psl-dirhv-ei], [PSL-MOBO][paper-psl-mobo], [qLogEHVI][paper-qlogehvi], [qLogNParEGO][paper-qlognparego]† | [SMOG example](examples/smog.py) · [Five-seed HV curves](results/mobo/README.md#hypervolume-curves) |
-| [Zero-order MOO (ZO-MOO)](academic/black-box.md#es-ls-和-es-mgda) | [ES-LS][paper-es-ls]†, [ES-MGDA][paper-es-mgda]† | [Value-only workflow](docs/ZEROTH_ORDER_WORKFLOW.md) · [HV curves](results/zero-order/README.md#hypervolume-curves) · [Final iterates](results/zero-order/README.md#final-iterates) |
-| [Evolutionary algorithms (MOEA)](docs/VALUE_ONLY_EA.md#moea-on-a-libmoon-problem) | [MOEA/D][paper-moea-d], [NSGA-II][paper-nsga-ii], [SMS-EMOA][paper-sms-emoa] | [MOEA example](examples/moea.py) · [Five-seed HV curves](results/moea/README.md#hypervolume) |
+| [Zero-order MOO (ZO-MOO)](docs/ZEROTH_ORDER_WORKFLOW.md) | [ES-LS][paper-es-ls]†, [ES-MGDA][paper-es-mgda]†, [MOEA/D][paper-moea-d], [NSGA-II][paper-nsga-ii], [SMS-EMOA][paper-sms-emoa] | [ES curves](results/zero-order/README.md#hypervolume-curves) · [Final iterates](results/zero-order/README.md#final-iterates) · [MOEA example](examples/moea.py) · [MOEA curves](results/moea/README.md#hypervolume) |
 | [Other value-only search](academic/black-box.md) | [MOEA/D-PFL][paper-moea-d-pfl]†, [Sobol][paper-sobol] | [Query budgets](docs/VALUE_ONLY_EA.md) · [Sobol baseline](results/zero-order/README.md#hypervolume-curves) |
 | [Reinforcement learning (MORL)](academic/morl.md) | [PPO][paper-ppo] ([LS][paper-ls], [mTche][paper-mtche], [PMGDA][paper-pmgda]), [PG-MORL][paper-pg-morl], [MORL/D][paper-morl-d], [CAPQL][paper-capql], [GPI-LS][paper-gpi-ls] | [MO-Ant](results/morl/README.md#mo-ant) · [MO-HalfCheetah](results/morl/README.md#mo-halfcheetah) |
 
@@ -188,7 +187,7 @@ python -I scripts/verify_results.py
 |---|---|---|
 | Differentiable objectives | [Built-in and custom solvers](docs/EXTENDING_LIBMOON.md) | Decisions, objective vectors and optional histories |
 | Conditional model | [PSL](docs/INHERITED_PSL_MOBO_WORKFLOWS.md) and [image workflows](docs/MULTIMNIST_CONDITIONAL_PSL.md) | Trained predictor and optimizer state |
-| Objective values and box bounds | [MOEA](docs/VALUE_ONLY_EA.md#moea-on-a-libmoon-problem) | Evaluated decisions, nondominated solutions and hypervolume |
+| Objective values and box bounds | [Zero-order MOO](docs/ZEROTH_ORDER_WORKFLOW.md) · [MOEA](docs/VALUE_ONLY_EA.md#moea-on-a-libmoon-problem) | Evaluated decisions, nondominated solutions and hypervolume |
 | Expensive evaluations | [MOBO](docs/MOBO_BOUNDED_WORKFLOW.md) and [value-only search](docs/VALUE_ONLY_EA.md) | Counted queries and resumable state |
 | Continuous control | [MORL](docs/MORL_BASELINES.md) and [GPI-LS](docs/GPI_LS_WORKFLOW.md) | Policies, replay state and interaction counts |
 | Your own model and losses | [Neural example](docs/CUSTOM_NEURAL_WORKFLOW.md) | Model, optimizer and sampler state |

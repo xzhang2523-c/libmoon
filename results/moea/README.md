@@ -1,6 +1,6 @@
 # Multi-objective evolutionary algorithms
 
-[All results](../README.md) · [Solver interface](../../docs/VALUE_ONLY_EA.md) · [Example](../../examples/moea.py) · [Per-seed HV](hypervolume.csv)
+[All results](../README.md) · [Zero-order MOO](../zero-order/README.md) · [Solver interface](../../docs/VALUE_ONLY_EA.md) · [Example](../../examples/moea.py) · [Per-seed HV](hypervolume.csv)
 
 We compared [MOEA/D](https://ieeexplore.ieee.org/abstract/document/4358754), [NSGA-II](https://ieeexplore.ieee.org/abstract/document/996017) and [SMS-EMOA](https://www.sciencedirect.com/science/article/pii/S0377221706005443) at the same evaluation budget. Each algorithm used only objective values.
 
