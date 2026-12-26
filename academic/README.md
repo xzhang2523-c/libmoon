@@ -12,7 +12,8 @@
 | 为什么按方向学习能近似整条前沿？ | [PSL 理论](psl-theory.md) · 极坐标积分、HV1 与 HV2、泛化误差、VLMOP2 解析对照 |
 | 如何复查首页第二组实验？ | [复现表 7 和图 4](vlmop2-psl.md) · 训练、读回、计分、作图、自动测试 |
 | 如何处理共享参数上的梯度冲突？ | [多任务优化](multitask.md) · MGDA、PCGrad、CAGrad、FairGrad、FAMO、Nash-MTL、SDMGrad |
-| 如何在没有解析梯度时选下一次查询？ | [黑盒优化](black-box.md) · ES、NSGA-II、MOEA/D、MOEA/D-PFL、Sobol、DirHV-EGO、PSL-MOBO、PSL-DirHV-EI、qLogEHVI、qLogNParEGO、[SMOG](black-box.md#smog) |
+| 如何用种群搜索非支配解？ | [MOEA/D](black-box.md#moead)、[NSGA-II](black-box.md#nsga-ii)、[SMS-EMOA](black-box.md#sms-emoa) · [实验对比](../results/moea/README.md) |
+| 如何在没有解析梯度时选下一次查询？ | [黑盒优化](black-box.md) · ES、MOEA/D-PFL、Sobol、DirHV-EGO、PSL-MOBO、PSL-DirHV-EI、qLogEHVI、qLogNParEGO、[SMOG](black-box.md#smog) |
 | 如何用多个奖励学习策略？ | [多目标强化学习](morl.md) · PPO、PG-MORL、CAPQL、MORL/D、GPI-LS |
 | 如何解释九列指标？ | [首页指标公式](../README.md#metric-formulas) · 最近距离、平滑距离、Spacing、Sparsity、HV、IP、Cross Angle、PBI、Span |
 

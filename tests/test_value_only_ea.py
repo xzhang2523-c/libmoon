@@ -17,7 +17,7 @@ def values(x,m=2):
     return np.column_stack(result)
 
 
-@pytest.mark.parametrize('method',['nsga2','moead','sobol'])
+@pytest.mark.parametrize('method',['nsga2','moead','smsemoa','sobol'])
 @pytest.mark.parametrize('m',[2,3])
 def test_mid_batch_fresh_recovery_preserves_future_queries_and_budget(tmp_path,method,m):
     args=dict(identity='fixture',bounds=[[0.]*4,[1.]*4],n_obj=m,reference=[5.]*m,
@@ -59,7 +59,7 @@ def test_failed_oracle_attempts_spend_budget_and_block_unsafe_recovery(tmp_path)
     assert calls==30
 
 
-@pytest.mark.parametrize('method',['nsga2','moead','sobol'])
+@pytest.mark.parametrize('method',['nsga2','moead','smsemoa','sobol'])
 def test_zero_query_load_and_caller_randomness(tmp_path,method):
     a=np.random.get_state();b=random.getstate()
     def forbidden(_):raise AssertionError('No callback on zero-query boundary')
@@ -71,9 +71,10 @@ def test_zero_query_load_and_caller_randomness(tmp_path,method):
     assert a[0]==aa[0] and np.array_equal(a[1],aa[1]) and a[2:]==aa[2:] and b==random.getstate()
 
 
-@pytest.mark.parametrize('method',['nsga2','moead'])
+@pytest.mark.parametrize('method',['nsga2','moead','smsemoa'])
 def test_queries_match_direct_pymoo_algorithm(tmp_path,method):
     from pymoo.algorithms.moo.nsga2 import NSGA2
+    from pymoo.algorithms.moo.sms import SMSEMOA
     from pymoo.algorithms.moo.moead import MOEAD
     from pymoo.core.problem import Problem
     from pymoo.core.termination import NoTermination
@@ -83,6 +84,8 @@ def test_queries_match_direct_pymoo_algorithm(tmp_path,method):
         def __init__(self):super().__init__(n_var=4,n_obj=2,xl=np.zeros(4),xu=np.ones(4))
         def _evaluate(self,x,out,*args,**kwargs):actual.extend(x.tolist());out['F']=values(x)
     if method=='nsga2':native=NSGA2(pop_size=15,sampling=initial.copy())
+    elif method=='smsemoa':
+        native=SMSEMOA(pop_size=15,sampling=initial.copy(),n_offsprings=1,normalize=True)
     else:
         from pymoo.util.ref_dirs import get_reference_directions
         native=MOEAD(ref_dirs=get_reference_directions('das-dennis',2,n_partitions=14),

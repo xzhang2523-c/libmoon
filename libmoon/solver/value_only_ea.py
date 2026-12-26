@@ -1,4 +1,4 @@
-"""Budgeted NumPy value-only NSGA-II, MOEA/D and Sobol user workflows.
+"""Budgeted NumPy value-only NSGA-II, MOEA/D, SMS-EMOA and Sobol user workflows.
 
 The evolutionary algorithms are pymoo implementations, not new algorithms.
 JSON recovery reconstructs their ask/tell state using saved objective vectors;
@@ -14,6 +14,7 @@ import time
 import numpy as np
 from scipy.stats import qmc
 
+from libmoon.solver.moea.backend import MOEA_METHODS, canonical_method, make_algorithm
 from libmoon.solver.mobo.bounded_workflow import (
     BudgetedOracle, _atomic_json, _digest, _validate_success_journal,
 )
@@ -45,12 +46,8 @@ def paired_initial_design(n_var, population_size=15, seed=0):
 
 class _AskTell:
     def __init__(self, config):
-        from pymoo.algorithms.moo.nsga2 import NSGA2
-        from pymoo.algorithms.moo.moead import MOEAD
         from pymoo.core.problem import Problem
         from pymoo.core.termination import NoTermination
-        from pymoo.decomposition.tchebicheff import Tchebicheff
-        from pymoo.util.ref_dirs import get_reference_directions
         self.config = config
         self.asked = None
         self.algorithm = None
@@ -63,15 +60,7 @@ class _AskTell:
         self.problem = Problem(n_var=config['n_var'], n_obj=config['n_obj'],
                                xl=np.zeros(config['n_var']), xu=np.ones(config['n_var']))
         initial = np.asarray(config['initial_unit_design'], dtype=np.float64)
-        if config['method'] == 'nsga2':
-            algorithm = NSGA2(pop_size=config['population_size'], sampling=initial)
-        else:
-            directions = get_reference_directions('das-dennis', config['n_obj'],
-                                                 n_partitions=config['reference_partitions'])
-            if len(directions) != config['population_size']:
-                raise ValueError('MOEA/D population must equal the reference lattice size')
-            algorithm = MOEAD(ref_dirs=directions, n_neighbors=min(10, len(directions)),
-                prob_neighbor_mating=.9, decomposition=Tchebicheff(), sampling=initial)
+        algorithm = make_algorithm(config, initial)
         algorithm.setup(self.problem, termination=NoTermination(), seed=config['seed'], verbose=False)
         self.algorithm = algorithm
 
@@ -116,7 +105,9 @@ def _configuration(identity, bounds, n_obj, reference, method, seed, budget,
     if (bounds.ndim != 2 or bounds.shape[0] != 2 or bounds.shape[1] < 1 or
             not np.isfinite(bounds).all() or (bounds[0] >= bounds[1]).any()):
         raise ValueError('Finite ordered 2 x D bounds required')
-    if method not in ('nsga2', 'moead', 'sobol'): raise ValueError('Choose nsga2, moead or sobol')
+    method = canonical_method(method)
+    if method not in (*MOEA_METHODS, 'sobol'):
+        raise ValueError('Choose nsga2, moead, smsemoa or sobol')
     if (not isinstance(identity, str) or not identity or type(n_obj) is not int or n_obj < 2 or
             type(seed) is not int or not 0 <= seed < 2**32 or type(budget) is not int or
             type(population_size) is not int or population_size < 2 or budget < population_size):
@@ -136,15 +127,21 @@ def _configuration(identity, bounds, n_obj, reference, method, seed, budget,
                 if math.comb(n_obj+p-1,p)==population_size),None)
         if type(reference_partitions) is not int or reference_partitions < 1:
             raise ValueError('Population must match a MOEA/D reference lattice')
+        if math.comb(n_obj + reference_partitions - 1, reference_partitions) != population_size:
+            raise ValueError('MOEA/D population must equal the reference lattice size')
+    options = {
+        'nsga2': dict(selection='rank_and_crowding', SBX_probability=.9, SBX_eta=15, PM_eta=20),
+        'moead': dict(decomposition='tchebycheff', n_neighbors=min(10, population_size),
+                      neighbor_mating_probability=.9, SBX_probability=1., SBX_eta=20, PM_eta=20),
+        'smsemoa': dict(selection='least_hypervolume_contribution', n_offsprings=1, normalize=True),
+        'sobol': dict(sampling='scrambled_sobol'),
+    }
     return dict(identity=identity, bounds=bounds.tolist(), n_var=bounds.shape[1], n_obj=n_obj,
         reference=reference.tolist(), objective_offset=offset.tolist(), objective_scale=scale.tolist(),
         method=method, seed=seed, budget=budget, population_size=population_size,
         reference_partitions=reference_partitions, initial_unit_design=initial.tolist(),
         implementation='pymoo_ask_tell.v1',
-        method_options=({'selection':'rank_and_crowding','SBX_probability':.9,'SBX_eta':15,'PM_eta':20}
-            if method=='nsga2' else {'decomposition':'tchebycheff','n_neighbors':min(10,population_size),
-            'neighbor_mating_probability':.9,'SBX_probability':1.,'SBX_eta':20,'PM_eta':20}
-            if method=='moead' else {'sampling':'scrambled_sobol'}))
+        method_options=options[method])
 
 
 def _execute(callback, config, output, stop_after=None, state=None, journal=None, parent=None):
@@ -259,22 +256,27 @@ def resume_value_only(callback, checkpoint, *, identity, output, stop_after=None
 
 def observed_front(checkpoint):
     """Nondominated queried vectors only; no objective or model evaluation."""
-    from pymoo.util.nds.non_dominated_sorting import NonDominatedSorting
-    from pymoo.indicators.hv import HV
     envelope = json.loads(Path(checkpoint).read_text(encoding='utf-8'))
     state = envelope['state']
     if envelope.get('schema') != 'libmoon.value_only_ea.v1' or envelope.get('sha256') != _digest(state):
         raise ValueError('Unsupported or corrupt value-only checkpoint')
-    config = state['config']; raw = np.asarray(state['y'],dtype=np.float64)
+    return _front_from_observations(state['config'], state['x'], state['y'])
+
+
+def _front_from_observations(config, x, y):
+    """Use the same nondominated archive and HV definition for both workflows."""
+    from pymoo.util.nds.non_dominated_sorting import NonDominatedSorting
+    from pymoo.indicators.hv import HV
+    raw = np.asarray(y, dtype=np.float64)
     if not len(raw): raise ValueError('No successful observations')
     values = (raw-np.asarray(config['objective_offset']))/np.asarray(config['objective_scale'])
     unique,indices = np.unique(values,axis=0,return_index=True)
     front_indices = NonDominatedSorting().do(unique,only_non_dominated_front=True)
     front = unique[front_indices]
     reference = (np.asarray(config['reference'])-np.asarray(config['objective_offset']))/np.asarray(config['objective_scale'])
-    return dict(queries=state['completed'],reference=reference.tolist(),direction='minimize',
+    return dict(queries=len(raw),reference=reference.tolist(),direction='minimize',
         hypervolume=float(HV(ref_point=reference)(front)),nondominated_count=len(front),
         unique_objective_vectors=len(unique),objective_vectors=raw[indices[front_indices]].tolist(),
-        physical_x=np.asarray(state['x'])[indices[front_indices]].tolist(),
+        physical_x=np.asarray(x)[indices[front_indices]].tolist(),
         normalized_vectors=front.tolist(),reference_region_points=int(np.all(front<reference,axis=1).sum()),
         archive='all successful queried nondominated vectors; no additional reporting calls')

@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from libmoon.problem.engineering import REValueProblem
+from libmoon.solver.moea.backend import MOEA_METHODS, canonical_method
 from libmoon.solver.value_only_ea import run_value_only, resume_value_only, observed_front
 
 
@@ -13,7 +14,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--re-source',type=Path,required=True)
     p.add_argument('--problem',choices=['RE21','RE37'],required=True)
-    p.add_argument('--method',choices=['nsga2','moead','sobol'])
+    p.add_argument('--method', type=canonical_method, choices=(*MOEA_METHODS, 'sobol'))
     p.add_argument('--seed',type=int)
     p.add_argument('--query-budget',type=int)
     p.add_argument('--ideal-file',type=Path)

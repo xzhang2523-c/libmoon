@@ -70,10 +70,13 @@ FAMILIES = {
     "Zeroth-order and value-only search": ("black-box", "solver", [
         ("es-ls", "zeroth_order", "ZerothOrderMOO", "@zeroth_order_workflow --method ls --directions 8 --updates 10 --query-budget 171 --output build/es-ls.json", "ZEROTH_ORDER_WORKFLOW", "", "Estimate the objective Jacobian with paired probes and apply fixed weights."),
         ("es-mgda", "zeroth_order", "ZerothOrderMOO", "@zeroth_order_workflow --method mgda --directions 8 --updates 10 --query-budget 171 --output build/es-mgda.json", "ZEROTH_ORDER_WORKFLOW", "", "Solve the minimum-norm combination on a Jacobian estimated from paired probes."),
-        ("nsga-ii", "value_only_ea", "run_value_only", "!value_only_ea", "VALUE_ONLY_EA", "", "Rank parents and offspring by dominance and retain diversity with crowding distance."),
-        ("moea-d", "value_only_ea", "run_value_only", "!value_only_ea", "VALUE_ONLY_EA", "", "Optimize a set of scalar subproblems and update nearby weights under a shared query budget."),
-        ("moea-d-pfl", "moea.moead_pfl", "MOEAD_PFL", "!legacy_solver_entries -k moead_pfl", "VALUE_ONLY_EA", "", "Learn the shape of the front to adjust decomposition directions. This separate implementation has its own population loop."),
         ("sobol", "value_only_ea", "run_value_only", "!value_only_ea", "VALUE_ONLY_EA", "sobol", "Generate low-discrepancy designs inside a box. Use the same query budget as the adaptive policies."),
+    ]),
+    "Multi-objective evolutionary algorithms": ("black-box", "solver", [
+        ("nsga-ii", "moea.solver", "solve_moea", "!value_only_ea", "VALUE_ONLY_EA", "", "Rank parents and offspring by dominance and retain diversity with crowding distance."),
+        ("moea-d", "moea.solver", "solve_moea", "!value_only_ea", "VALUE_ONLY_EA", "", "Optimize a set of scalar subproblems and update nearby weights under a shared query budget."),
+        ("moea-d-pfl", "moea.moead_pfl", "MOEAD_PFL", "!legacy_solver_entries -k moead_pfl", "VALUE_ONLY_EA", "", "Learn the shape of the front to adjust decomposition directions. This separate implementation has its own population loop."),
+        ("sms-emoa", "moea.solver", "solve_moea", "@moea --output build/moea", "VALUE_ONLY_EA", "", "Generate one offspring at a time and remove the smallest hypervolume contributor in the last front."),
     ]),
     "Reinforcement learning": ("morl", "solver.morl", [
         ("ppo", "ppo", "PreferencePPO", "!morl_ppo", "MORL_ENVIRONMENT_AND_WORKFLOW", "", "Scalarize vector advantages at a fixed preference for each policy. Evaluation reports undiscounted returns."),
@@ -179,6 +182,8 @@ def evidence(key, record, data):
         text += "\n\n[VLMOP2 conditional predictions and scores](../results/PSL/README.md#vlmop2)"
     if key in {"mgda", "pcgrad", "ls"}:
         text += "\n\n[CPU multi-task experiments](../results/mtl/CPU_BASELINES.md)"
+    if key in {"nsga-ii", "moea-d", "sms-emoa"}:
+        text += "\n\n[Five-seed evolutionary search comparison](../results/moea/README.md)"
     if key in {"nsga-ii", "moea-d", "sobol"}:
         text += "\n\n{download}`Value-only runs <../../../results/mtl/value_only.json>`"
     if key in {"hypernet", "lorpman"}:
@@ -241,8 +246,8 @@ from {module} import {symbol}
                 out += f"\n[Module signatures](../api/{module}.md)\n"
             else:
                 out += "\nUse the repository checkout for this experiment-specific model.\n"
-            option = {"run_mobo": record, "run_value_only": {"nsga-ii": "nsga2", "moea-d": "moead",
-                      "sobol": "sobol"}.get(key), "ZerothOrderMOO": key[3:]}.get(symbol)
+            option = {"run_mobo": record, "run_value_only": "sobol",
+                      "solve_moea": {"nsga-ii": "nsga2", "moea-d": "moead", "sms-emoa": "smsemoa"}.get(key), "ZerothOrderMOO": key[3:]}.get(symbol)
             if symbol == "run_mobo" and key == "smog":
                 option = "smog"
             if option:

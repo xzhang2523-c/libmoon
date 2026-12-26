@@ -14,7 +14,6 @@ import numpy as np
 import torch
 
 from libmoon.metrics import compute_hv
-from libmoon.solver.mobo.methods.dirhvego_solver import DirHVEGOSolver
 
 
 class BudgetedOracle:
@@ -96,11 +95,13 @@ class BudgetedOracle:
         return torch.from_numpy(y) if isinstance(x, torch.Tensor) else y
 
 
-class TimedDirHVEGO(DirHVEGOSolver):
-    def _step(self, batch_size):
-        start = time.perf_counter()
-        try: return super()._step(batch_size)
-        finally: self.acquisition_seconds += time.perf_counter()-start
+def __getattr__(name):
+    # Keep the historical imports while letting value-only solvers use the
+    # query journal without installing the optional Bayesian backend.
+    if name in {"DirHVEGOSolver", "TimedDirHVEGO"}:
+        from .methods import dirhvego_solver
+        return getattr(dirhvego_solver, name)
+    raise AttributeError(name)
 
 
 def _initial_unit_design(initial_design, initial, n_var):
@@ -308,6 +309,7 @@ def _execute(callback, config, output, *, stop_after=None, state=None, journal=N
     solver = None
     if config['method'] == 'dirhvego':
         from pymoo.util.ref_dirs import get_reference_directions
+        from .methods.dirhvego_solver import TimedDirHVEGO
         solver = TimedDirHVEGO(oracle, design, config['budget'], config['batch'],
                               ref_point=config['reference'], **config['solver_options'])
         solver.ref_vecs = torch.from_numpy(get_reference_directions('uniform', oracle.n_obj, n_partitions=8))

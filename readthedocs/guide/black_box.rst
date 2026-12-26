@@ -27,12 +27,28 @@ The probes can fall outside a box even when each iterate is projected
 back into it. This example uses a globally defined quadratic. Use a
 bounded search when a simulator cannot evaluate exterior points.
 
+Multi-objective evolutionary algorithms
+---------------------------------------
+
+Use the same budget and initial population for MOEA/D, NSGA-II and SMS-EMOA.
+The :doc:`MOEA comparison <../catalog/results/moea/README>` reports five seeds
+on two- and three-objective problems.
+
+.. code-block:: python
+
+   from libmoon.solver.moea import solve_moea
+   from libmoon.util import get_problem
+
+   problem = get_problem("VLMOP2", n_var=10)
+   result = solve_moea(problem, "smsemoa", population_size=45,
+                       budget=1800, seed=0, reference=[1., 1.])
+
 Search within a box
 -------------------
 
 Install ``value-only-ea``. The ``libmoon.solver.value_only_ea`` module
 provides ``run_value_only``, ``resume_value_only`` and ``observed_front``
-for NSGA-II, MOEA/D and Sobol runs. The callback consumes physical
+for NSGA-II, MOEA/D, SMS-EMOA and Sobol runs. The callback consumes physical
 coordinates and returns one objective row per design. Preserve
 ``queries.jsonl`` beside the checkpoint to resume a partial batch.
 
