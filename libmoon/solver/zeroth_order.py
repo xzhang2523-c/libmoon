@@ -1,6 +1,8 @@
-"""Value-only ES-MGDA/ES-LS with explicit vector-query accounting.
+"""Zero-order MOO with evolution strategies and population search.
 
-Reuses the existing antithetic Gaussian ES estimator unchanged. Probes are
+Use solve_moea for MOEA/D, NSGA-II and SMS-EMOA on bounded problems.
+ZerothOrderMOO implements ES-MGDA and ES-LS with explicit query accounting.
+It uses the existing antithetic Gaussian ES estimator. Probes are
 unclipped: the supplied value function must be defined on all of R^n. An
 optional box projects iterates, not probes. This is a basic ES composition,
 not an implementation of a named recent zeroth-order MOO paper.
@@ -11,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+from libmoon.solver.moea import MOEA_METHODS as MOEA_METHODS, solve_moea as solve_moea
 from libmoon.util.zero_order import ES_gradient_estimation
 
 

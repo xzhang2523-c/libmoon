@@ -51,6 +51,13 @@ def test_box_and_checkpointed_paths_agree_including_last_partial_batch(tmp_path,
     assert out["hypervolume"] == pytest.approx(front["hypervolume"])
 
 
+def test_zero_order_exports_the_same_evolutionary_solvers():
+    from libmoon.solver import zeroth_order
+
+    assert zeroth_order.solve_moea is solve_moea
+    assert zeroth_order.MOEA_METHODS == ("moead", "nsga2", "smsemoa")
+
+
 def test_sms_removes_the_least_contributor_on_a_split_front():
     from pymoo.core.population import Population
     from pymoo.core.problem import Problem
@@ -100,7 +107,7 @@ def test_value_only_installation_does_not_require_botorch():
 import sys
 sys.modules['botorch'] = None
 sys.modules['gpytorch'] = None
-from libmoon.solver.moea import MOEA_METHODS, solve_moea
+from libmoon.solver.zeroth_order import MOEA_METHODS, solve_moea
 from libmoon.util import get_problem
 problem = get_problem('VLMOP2', n_var=2)
 for method in MOEA_METHODS:

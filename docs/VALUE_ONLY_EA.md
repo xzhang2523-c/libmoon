@@ -28,12 +28,14 @@ algorithm. The validated profile uses pymoo0.6.2, NumPy1.26.4 and SciPy1.14.1.
 
 ## MOEA on a LibMOON problem
 
+The [zero-order module](ZEROTH_ORDER_WORKFLOW.md) exports the same `solve_moea` function and `MOEA_METHODS` tuple as `libmoon.solver.moea`. Both imports use the same implementation.
+
 The in-memory interface accepts a deterministic, box-bounded minimization problem.
 Use `moead`, `nsga2` or `smsemoa`. Paper names such as `MOEA/D`, `NSGA-II` and
 `SMS-EMOA` also work.
 
 ```python
-from libmoon.solver.moea import MOEA_METHODS, solve_moea
+from libmoon.solver.zeroth_order import MOEA_METHODS, solve_moea
 from libmoon.util import get_problem
 
 problem = get_problem("VLMOP2", n_var=10)

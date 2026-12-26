@@ -1,10 +1,22 @@
 # Zero-order multi-objective optimization
 
-[All results](../) · [Hypervolume](#hypervolume-curves) · [Objective pairs](#objective-pairs) · [Final iterates](#final-iterates) · [Reproduction](reproduction.md)
+[All results](../) · [ES curves](#hypervolume-curves) · [MOEA curves](#evolutionary-algorithms) · [Objective pairs](#objective-pairs) · [Final iterates](#final-iterates) · [Reproduction](reproduction.md)
 
-We compared **ES-LS**, **ES-MGDA** and scrambled **Sobol** sampling on four two-objective minimization problems. Each method used the same first eight points and **5,448 function evaluations per seed**. We ran seeds 0–4. The two ES methods estimate gradients from paired function values. Sobol continues sampling without using the observed values.
+Both solver families use objective values alone. ES-LS and ES-MGDA estimate gradients from paired evaluations. MOEA/D, NSGA-II and SMS-EMOA select candidates from a population. Compare hypervolume within each study because the budgets and reference points differ.
 
-## Hypervolume curves
+## Evolutionary algorithms
+
+[MOEA/D, NSGA-II and SMS-EMOA](../moea/README.md) started from the same 45 designs for each seed on ZDT1, VLMOP2 and three-objective DTLZ2. Each run used **1,800 evaluations**, including the initial population. The curves show the mean and one sample standard deviation over five seeds.
+
+![Archive hypervolume for MOEA/D, NSGA-II and SMS-EMOA on ZDT1, VLMOP2 and DTLZ2](../moea/hypervolume.png)
+
+[Five-seed table](../moea/README.md#hypervolume) · [Per-seed measurements](../moea/hypervolume.csv) · [Reproduction](../moea/README.md#reproduction)
+
+## Evolution strategies
+
+We compared **ES-LS**, **ES-MGDA** and scrambled **Sobol** sampling on four two-objective minimization problems. Each method used the same first eight points and **5,448 function evaluations per seed**. We ran seeds 0–4. Sobol continues sampling without using the observed values.
+
+### Hypervolume curves
 
 ![Mean archive hypervolume and one sample standard deviation across five seeds on ZDT1, RE21, VLMOP1 and VLMOP2.](figures/hv.png)
 
@@ -21,7 +33,7 @@ We compared **ES-LS**, **ES-MGDA** and scrambled **Sobol** sampling on four two-
 
 ES-LS had the highest mean archive HV on all four problems. On VLMOP2 the difference between the ES methods was only 0.00198, smaller than either method’s seed-to-seed SD. The ranking changes when we evaluate just the points returned at the last step.
 
-## Objective pairs
+### Objective pairs
 
 ![Seed 0. The top row shows nondominated queries for all three methods. The bottom row shows the eight final points from each ES solver on the same axes.](figures/fronts.png)
 
@@ -29,7 +41,7 @@ ES-LS had the highest mean archive HV on all four problems. On VLMOP2 the differ
 
 Each column uses the same axes in both rows. The top row shows the distinct nondominated pairs for each method on seed 0. The bottom row shows **all eight final iterates** from each ES method, including dominated points and overlaps. Sobol has no terminal iterates. The gray line shows the analytical Pareto front where available. We include points outside the HV reference box in the plots.
 
-## Final iterates
+### Final iterates
 
 We score one final point from each of the eight starts with the same HV reference. Each row summarizes the five seed-level scores.
 
@@ -43,7 +55,7 @@ We score one final point from each of the eight starts with the same HV referenc
 - **VLMOP2** highlights the difference between finding solutions and retaining them. Of the 40 ES-LS final points, 32 had one objective below 0.01. They clustered near the two ends of the front. ES-MGDA retained more coverage in the middle and achieved higher final-iterate HV on all five seeds.
 - **ZDT1** exposed a failure of ES-MGDA under these settings. Four of five runs never achieved positive archive HV. Across all 40 final points, the first objective stayed below 0.0013 while the second remained above 1.22. This explains the zero final-iterate HV.
 
-## Reproduction
+### Reproduction
 
 [Settings and commands](reproduction.md) · [Raw queries](data/runs.npz) · [Runner](../../scripts/zero_order_comparison/run.py) · [Analysis](../../scripts/zero_order_comparison/report.py) · [Tests](../../tests/test_zero_order_comparison.py)
 
