@@ -45,6 +45,18 @@ $$
 
 若新个体在某个邻居的子问题上标量值更低，可替换该邻居。仓库还保留[独立的分解函数](../libmoon/solver/moea/utils/decomposition.py)，包含加权和、Tche、mTche 与 PBI。基准预算接口由 pymoo 驱动。
 
+## SMS-EMOA
+
+[论文](https://www.sciencedirect.com/science/article/pii/S0377221706005443) · [实现](../libmoon/solver/moea/backend.py) · [五种子结果](../results/moea/README.md)
+
+每次从大小为 $\mu$ 的种群生成一个子代，把合并后的 $\mu+1$ 个解按非支配等级分层。设 $F$ 是最末层，$r$ 是选择使用的参考点。对层内个体 $y$，其独占的超体积贡献为
+
+$$
+\Delta(y;F,r)=\mathrm{HV}(F;r)-\mathrm{HV}(F\setminus\{y\};r).
+$$
+
+删除贡献最小的个体，种群恢复到 $\mu$。若末层只有一个个体，则直接删除该个体。pymoo 在选择时按当前种群的目标范围进行归一化。比较曲线对历次评估的解使用固定参考点，避免不同轮次的评价尺度发生变化。
+
 ## MOEA/D-PFL
 
 [带前沿学习的实现](../libmoon/solver/moea/moead_pfl.py) 用当前种群拟合角度到目标空间的映射，再调节分解方向。

@@ -20,7 +20,7 @@ from records import render_records
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = HERE / "catalog"
-GITHUB = "https://github.com/xzhang2523-c/libmoon"
+GITHUB = "https://github.com/" + os.getenv("GITHUB_REPOSITORY", "xzhang2523-c/libmoon")
 GENERATED = set()
 README = (ROOT / "README.md").read_text(encoding="utf8")
 NOTES = sorted(p for group in ("academic", "docs", "results")
@@ -132,6 +132,7 @@ def group_for(p):
     groups = [
         ("Image and tabular learning", "cifar|mnist|multifashion|tabular|adult|image|predict|classifier"),
         ("Control and policy evaluation", "morl|gpi_ls"),
+        ("Multi-objective evolutionary algorithms", "moea"),
         ("Bayesian and value-only optimization", "mobo|qlog|value_only|zero|re_value"),
         ("Gradient methods and neural training", "mgda|epo|pcgrad|fairgrad|nash|famo|neural|lp_|dominance|most|spread|synthetic"),
         ("Preference models and offline design", "psl|preference|domoo|hv2"),

@@ -1,6 +1,6 @@
 # Results
 
-[MTL](mtl/) · [MORL](morl/) · [PSL](PSL/) · [MOBO](mobo/) · [Zero-order MOO](zero-order/)
+[MTL](mtl/) · [MORL](morl/) · [PSL](PSL/) · [MOBO](mobo/) · [Zero-order MOO](zero-order/) · [MOEA](moea/)
 
 ## [Multi-task learning](mtl/)
 
@@ -35,3 +35,9 @@ We compared DirHV-EGO, PSL-DirHV-EI and PSL-MOBO on ZDT1, RE21, VLMOP1 and VLMOP
 ES-LS, ES-MGDA and scrambled Sobol sampling use 5,448 evaluations per seed on the same four problems. ES-LS had the highest mean archive HV across five seeds on each problem. On VLMOP2, ES-MGDA retained more coverage in its final eight points.
 
 [HV curves](zero-order/#hypervolume-curves) · [Objective pairs](zero-order/#objective-pairs) · [Final iterates](zero-order/#final-iterates) · [Reproduction](zero-order/reproduction.md)
+
+## [Multi-objective evolutionary algorithms (MOEA)](moea/)
+
+Compare MOEA/D, NSGA-II and SMS-EMOA on ZDT1, VLMOP2 and three-objective DTLZ2. Each run uses 1,800 evaluations, including 45 initial designs shared by the methods for each seed.
+
+[Five-seed HV curves and table](moea/#hypervolume) · [Per-seed measurements](moea/hypervolume.csv) · [Reproduction](moea/#reproduction)

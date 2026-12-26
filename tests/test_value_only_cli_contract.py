@@ -37,7 +37,7 @@ def invoke(monkeypatch,capsys,arguments):
     return json.loads(capsys.readouterr().out)
 
 
-@pytest.mark.parametrize('method',['sobol','nsga2','moead'])
+@pytest.mark.parametrize('method',['sobol','nsga2','moead','smsemoa'])
 def test_real_cli_resumes_only_remaining_queries_and_exports_front(tmp_path,supplied_problem,monkeypatch,capsys,method):
     source,ideal,nadir,ledger=supplied_problem
     common=['--re-source',source,'--problem','RE21']

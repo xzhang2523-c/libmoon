@@ -1,6 +1,6 @@
 # Budgeted value-only evolutionary optimization
 
-`libmoon.solver.value_only_ea` provides NSGA-II, MOEA/D and Sobol through one
+`libmoon.solver.value_only_ea` provides NSGA-II, MOEA/D, SMS-EMOA and Sobol through one
 physical-coordinate `evaluate(x) -> objective vector` interface. It uses the
 published algorithms implemented by pymoo. LibMOON already contains an older
 MOEA/D implementation under `solver.moea`; that entry remains available.
@@ -25,6 +25,34 @@ This workflow requires pymoo 0.6.2 or later in the 0.6 series. Existing library
 workflows retain their previous dependency range. New methods reject an older
 backend with an installation message rather than silently selecting another
 algorithm. The validated profile uses pymoo0.6.2, NumPy1.26.4 and SciPy1.14.1.
+
+## MOEA on a LibMOON problem
+
+The in-memory interface accepts a deterministic, box-bounded minimization problem.
+Use `moead`, `nsga2` or `smsemoa`. Paper names such as `MOEA/D`, `NSGA-II` and
+`SMS-EMOA` also work.
+
+```python
+from libmoon.solver.moea import MOEA_METHODS, solve_moea
+from libmoon.util import get_problem
+
+problem = get_problem("VLMOP2", n_var=10)
+for method in MOEA_METHODS:
+    result = solve_moea(problem, method, seed=0, population_size=45,
+                        budget=1800, reference=[1., 1.])
+    print(method, result["point_evaluations"], result["hypervolume"])
+```
+
+`x` and `y` contain the unique nondominated observations in physical units.
+`evaluated_x` and `evaluated_y` keep every evaluation in order, including
+a partial last batch. The optional `initial_design` is in the unit cube.
+The reporting reference defaults to LibMOON's per-problem HV reference.
+Set it explicitly to compare with a specific benchmark.
+
+For a three-objective DTLZ2 example, use `get_problem("DTLZ2", n_obj=3)`
+with `population_size=45` and `reference=[1.2, 1.2, 1.2]`.
+See the [five-seed comparison](../results/moea/README.md) for all three tasks.
+Use the callback interface below for a query journal and recovery.
 
 ## A callback that supplies values only
 
@@ -68,7 +96,12 @@ rank/crowding selection, SBX probability .9/eta15 and PM eta20. MOEA/D uses a
 Das-Dennis reference lattice, Tchebycheff decomposition, up to ten neighbors,
 neighbor mating probability .9, SBX probability1/eta20 and PM eta20. Its population
 must match the lattice size; fifteen points use fourteen partitions for two
-objectives or four partitions for three objectives. Operators otherwise retain
+objectives or four partitions for three objectives.
+
+SMS-EMOA uses one offspring per update. The last nondominated rank loses its
+least hypervolume contributor. The backend normalizes objectives against the
+parent population for survival. The fixed reporting reference does not steer
+the selection step. Operators otherwise retain
 the backend defaults. These are explicit workflow configurations, not claims
 of an exact original-paper experiment reproduction.
 
@@ -151,5 +184,6 @@ automatic retry.
 
 References: [pymoo NSGA-II](https://pymoo.org/algorithms/moo/nsga2.html),
 [pymoo MOEA/D](https://pymoo.org/algorithms/moo/moead.html),
+[pymoo SMS-EMOA](https://pymoo.org/algorithms/moo/sms.html),
 [pymoo ask/tell interface](https://pymoo.org/algorithms/usage.html), and the
 [RE-suite author repository](https://github.com/ryojitanabe/reproblems).

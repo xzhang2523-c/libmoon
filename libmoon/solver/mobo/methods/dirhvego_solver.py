@@ -5,6 +5,8 @@ from .numerics import expected_improvement, directional_ei_gradient, greedy_ei_b
 Expensive Multiobjective Optimization. IEEE Transactions on Evolutionary 
 Computation, 28(2): 432-444, 2024.
 """
+import time
+
 import torch
 from libmoon.solver.mobo.methods.base_solver_mobod import MOBOD
 from botorch.utils.probability.utils import (
@@ -70,8 +72,14 @@ class DirHVEGOSolver(MOBOD):
         xis = self.z + torch.mul(Lmin, dir_vecs)
 
         return xis, dir_vecs
-   
 
 
+class TimedDirHVEGO(DirHVEGOSolver):
+    """Track acquisition time for the budgeted Bayesian workflow."""
 
- 
+    def _step(self, batch_size):
+        start = time.perf_counter()
+        try:
+            return super()._step(batch_size)
+        finally:
+            self.acquisition_seconds += time.perf_counter() - start
