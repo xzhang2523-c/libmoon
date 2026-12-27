@@ -54,6 +54,7 @@ setup(
     cmdclass={'build_py': ScopedBuildPy},
     package_data={'libmoon': ['config/*.json',
                              'third_party/*.txt', 'third_party/*.json', 'third_party/*.md',
+                             'third_party/reproblems/*.txt',
                              'problem/morl/assets/pgmorl/*.xml', 'problem/morl/assets/pgmorl/*.json']},
     # Users supply tabular datasets separately; do not redistribute person-level
     # records through the wheel even if a local source tree contains them.

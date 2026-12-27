@@ -73,8 +73,11 @@ def original_node(relative, name, namespace):
 
 
 def task():
-    from libmoon.problem.synthetic.re_problem import RE21
-    return RE21()
+    if __package__:
+        from scripts.mobo_comparison.problems import comparison_problem
+    else:
+        from mobo_comparison.problems import comparison_problem
+    return comparison_problem("RE21", n_var=4)
 
 
 def direction_stream(random_state, batch=32):

@@ -17,6 +17,13 @@ def make_algorithm(config, initial):
     """Construct an independent backend with a paired unit-cube initial design."""
     method = config["method"]
     size = config["population_size"]
+    operators = {}
+    if config.get("binary"):
+        from pymoo.operators.crossover.pntx import TwoPointCrossover
+        from pymoo.operators.mutation.bitflip import BitflipMutation
+
+        initial = initial.astype(bool)
+        operators = dict(crossover=TwoPointCrossover(), mutation=BitflipMutation())
     if method == "moead":
         from pymoo.algorithms.moo.moead import MOEAD
         from pymoo.decomposition.tchebicheff import Tchebicheff
@@ -27,15 +34,15 @@ def make_algorithm(config, initial):
             raise ValueError("MOEA/D population must equal the reference lattice size")
         directions = get_reference_directions("das-dennis", m, n_partitions=p)
         return MOEAD(ref_dirs=directions, n_neighbors=min(10, size), prob_neighbor_mating=0.9,
-                     decomposition=Tchebicheff(), sampling=initial)
+                     decomposition=Tchebicheff(), sampling=initial, **operators)
     if method == "nsga2":
         from pymoo.algorithms.moo.nsga2 import NSGA2
 
-        return NSGA2(pop_size=size, sampling=initial)
+        return NSGA2(pop_size=size, sampling=initial, **operators)
     if method == "smsemoa":
         from pymoo.algorithms.moo.sms import SMSEMOA
 
         # Steady state: exactly one child competes with the parent population.
         # The selection reference is internal to pymoo, separate from reported HV.
-        return SMSEMOA(pop_size=size, sampling=initial, n_offsprings=1, normalize=True)
+        return SMSEMOA(pop_size=size, sampling=initial, n_offsprings=1, normalize=True, **operators)
     raise ValueError(f"Unknown evolutionary method: {method}")

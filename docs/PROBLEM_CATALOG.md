@@ -1,58 +1,171 @@
-# Problem catalog and validation scope
+# Problem catalog
 
-This catalog describes the current checkout's public `get_problem` factory.
-It separates callable definitions, numerical checks and completed optimization
-experiments. A family name does not imply every member is implemented.
+[49 synthetic benchmarks](#synthetic-benchmarks) · [16 engineering benchmarks](#engineering-benchmarks) · [Normalization](#objective-normalization) · [Validation](#validation)
 
-## Public synthetic problem names
-
-Names are case-sensitive. The factory signature is
-`get_problem(problem_name, n_var=10)`; it does not accept `n_obj`.
-
-| Exact names | Decision variables through the factory | Objectives through the factory | Current evidence |
-| --- | --- | --- | --- |
-| `ZDT1`, `ZDT2`, `ZDT3`, `ZDT4`, `ZDT6` | `n_var` argument | 2 | NumPy/Torch agreement and independent pymoo definition checks; formal final comparisons cover ZDT1/2 |
-| `DTLZ1`, `DTLZ2`, `DTLZ3`, `DTLZ4` | `n_var` argument | 3 by default | NumPy/Torch agreement and independent pymoo definition checks; the formal DTLZ2 comparison explicitly uses 2 objectives instead |
-| `VLMOP1`, `VLMOP2` | `n_var` argument | 2 | Numerical checks; separate VLMOP1 studies; formal final comparison includes VLMOP2 with 2 variables |
-| `MAF1` | `n_var` argument | 3 by default | NumPy/Torch agreement and finite gradient checks; not in the formal 240-run comparison |
-| `RE21`, `RE22`, `RE23`, `RE24`, `RE25` | Fixed: 4, 3, 4, 2, 3 respectively | 2 | Selected-point finite evaluation and NumPy/Torch agreement; selected members also have finite-difference gradient checks |
-| `RE31`, `RE37` | Fixed: 3, 4 respectively | 3 | Selected-point numerical checks; no formal final comparison here |
-| `RE41`, `RE42` | Fixed: 7, 6 respectively | 4 | Selected-point numerical/gradient checks; no formal final comparison here |
-| `MOKL`, `regression`, `moogaussian` | Factory-specific defaults | Inspect the returned object | Additional factory entries; not included in this catalog's numerical certification or the formal final comparison |
-
-The fixed-dimension RE constructors ignore the factory's `n_var` argument.
-The table's dimensions were checked by constructing the 21 listed ZDT/DTLZ/
-VLMOP/MAF/RE entries on CPU. Constructor success is not evidence of objective
-correctness; the numerical evidence is in [problem tests](../tests/test_problems.py)
-and [formal problem checks](../tests/test_formal_problems.py).
-
-`WFG1`, `UF1`, `ZDT5`, `DTLZ5`–`DTLZ7`, and `MAF2` are not registered names
-in this factory. Historical modules and old family-level documentation do not
-establish a supported public entry point. See the [factory source](../libmoon/util/problems.py)
-for the complete current list and its explicit unknown-name error.
-
-## Construct the problem you intend to compare
+Pass a name to [`get_problem`](../libmoon/util/problems.py). Synthetic and RE
+names are case-insensitive. Each row of `x` holds one design in physical
+coordinates. Both NumPy and PyTorch return one row per design and one column
+per objective. All 65 benchmarks minimize their objectives.
 
 ```python
+import numpy as np
 from libmoon.util import get_problem
-from libmoon.problem.synthetic.dtlz import DTLZ2
 
-zdt = get_problem("ZDT1", n_var=30)
-print(zdt.n_var, zdt.n_obj)  # 30, 2
-
-default_dtlz = get_problem("DTLZ2", n_var=10)
-print(default_dtlz.n_var, default_dtlz.n_obj)  # 10, 3
-
-two_objective_dtlz = DTLZ2(n_var=10, n_obj=2)
-print(two_objective_dtlz.n_var, two_objective_dtlz.n_obj)  # 10, 2
+p = get_problem("RE35")
+x = (p.lbound + p.ubound) / 2
+print(p.evaluate(x))                         # normalized objectives
+print(get_problem("RE35", normalize=False)(x))  # raw objectives
+pf = p.get_pf()                             # full normalized reference front
+assert pf.shape == (1500, 3)
+assert np.all((0 <= pf) & (pf <= 1))
 ```
 
-Direct construction allows the explicit DTLZ2 objective count shown here.
-For an executable three-/five-objective solve, saved result and independent
-CPU verification, see the [many-objective workflow](MANY_OBJECTIVE_WORKFLOW.md).
-This does not establish that every solver supports every objective count.
-Match the solver's preference shape, objective-domain requirements and reference
-point to the chosen problem; see the [support matrix](SUPPORTED_USER_WORKFLOWS.md).
+## Synthetic benchmarks
+
+Synthetic problems return the **standard objectives by default**.
+The table gives the dimensions used by `get_problem(name)` with no overrides.
+Use `n_var` for the decision dimension and `n_obj` for scalable problems.
+For three or more objectives, an explicit `n_obj` selects the
+[ManyObjective interface](MANY_OBJECTIVE_WORKFLOW.md).
+
+| Names | Default variables | Default objectives | Details |
+| --- | ---: | ---: | --- |
+| ZDT1–4, ZDT6 | 10 | 2 | ZDT3 has five disconnected intervals. ZDT4 uses mixed variable bounds. |
+| ZDT5 | 80 bits | 2 | 30 leading bits and ten five-bit blocks. Use `n_var=30+5*b` for $b\geq1$ blocks. |
+| VLMOP1–2 | 10 | 2 | Quadratic and exponential objective pairs. |
+| DTLZ1–4 | 10 | 3 | With $m\geq3$ explicitly requested, DTLZ1 uses $m+4$ variables and DTLZ2–4 use $m+9$. |
+| DTLZ5–6 | 12 | 3 | $m+9$ variables and degenerate fronts. |
+| DTLZ7 | 22 | 3 | $m+19$ variables and disconnected regions. |
+| MaF1 | 10 | 3 | Inverted simplex with $m+9$ variables for explicit $m\geq3$. |
+| MaF2–6 | 12 | 3 | $m+9$ variables. MaF4 and MaF5 use objective-specific powers of two. |
+| MaF7 | 22 | 3 | $m+19$ variables. |
+| MaF8–9 | 2 | 10 | Polygon distances, with $m\geq3$. |
+| MaF10–12 | 12 | 3 | WFG1, WFG2 and WFG9 transformations with $k=m-1$ and ten distance variables. |
+| MaF13 | 5 | 3 | At least five variables and three objectives. |
+| MaF14–15 | 60 | 3 | $20m$ variables, with two subcomponents per group. |
+| WFG1–9 | 24 | 3 | $k$ position variables and 20 distance variables by default. |
+| UF1–7 | 30 | 2 | CEC 2009 unconstrained problems. UF5 has 21 distinct front points. |
+| UF8–10 | 30 | 3 | At least five variables. UF9 has a disconnected front. |
+
+```python
+from libmoon.solver.moea import solve_moea
+from libmoon.util import get_problem
+
+wfg = get_problem("WFG2", n_obj=5, k=8, n_var=28)
+front = wfg.get_pf(256, seed=0)
+assert front.shape == (256, 5)
+
+binary = get_problem("ZDT5")
+result = solve_moea(binary, "NSGA-II", budget=200, population_size=20)
+```
+
+- WFG inputs satisfy $0\leq x_i\leq 2i$ with one-based indices.
+  Choose a positive multiple of $m-1$ for `k`. The default is four for
+  two objectives and $2(m-1)$ otherwise. WFG2, WFG3 and MaF11 require an
+  even number of distance variables.
+- ZDT5 accepts only binary values. The in-memory MOEA/D, NSGA-II and
+  SMS-EMOA interface uses two-point crossover and bit flips. ZDT5 has
+  31 distinct front points and no continuous gradient.
+- MaF9 separates the objective calculation from polygon repair. For a NumPy
+  population use `p.invalid_mask(x)` and `p.repair(x, seed=0)` before evaluation
+  to resample designs in excluded polygons. MaF14–15 follow the
+  [PlatEMO group sizes](https://github.com/BIMK/PlatEMO/tree/master/PlatEMO/Problems/Multi-objective%20optimization/MaF)
+  with floor rounding. MaF10–12 follow the continuous WFG transformations.
+- Use `get_pf(n_points)` for a reference sample. Request at least the number
+  of objectives for scalable problems. Discrete fronts return at most the
+  number of distinct reference rows.
+
+## Engineering benchmarks
+
+The [RE suite](https://arxiv.org/abs/2009.12867) by Tanabe and Ishibuchi
+includes 16 problems. The Python implementation and the reference fronts
+follow the [authors' repository](https://github.com/ryojitanabe/reproblems/tree/7876b4e465eac381a256e461d1310b8bb2b92846).
+The bundled [MIT license](../libmoon/third_party/reproblems/LICENSE.txt)
+covers the adapted formulas and reference data.
+
+| Name | Design | Variables | Objectives | Reference rows |
+| --- | --- | ---: | ---: | ---: |
+| RE21 | Four-bar truss | 4 | 2 | 1,000 |
+| RE22 | Reinforced concrete beam | 3 | 2 | 1,000 |
+| RE23 | Pressure vessel | 4 | 2 | 1,000 |
+| RE24 | Hatch cover | 2 | 2 | 1,000 |
+| RE25 | Coil spring | 3 | 2 | 1,000 |
+| RE31 | Two-bar truss | 3 | 3 | 1,500 |
+| RE32 | Welded beam | 4 | 3 | 1,500 |
+| RE33 | Disc brake | 4 | 3 | 1,500 |
+| RE34 | Vehicle crashworthiness | 5 | 3 | 1,500 |
+| RE35 | Speed reducer | 7 | 3 | 1,500 |
+| RE36 | Gear train | 4 | 3 | 28 |
+| RE37 | Rocket injector | 4 | 3 | 1,500 |
+| RE41 | Car side impact | 7 | 4 | 2,000 |
+| RE42 | Marine vessel | 6 | 4 | 1,999 |
+| RE61 | Water resources | 3 | 6 | 2,999 |
+| RE91 | Stochastic car side impact | 7 | 9 | 4,500 |
+
+RE dimensions are fixed. The factory ignores `n_var` for these problems.
+Where applicable the last objective aggregates constraint violations.
+RE22, RE23, RE25, RE35 and RE36 use discrete choices or rounding. Gradient
+methods cannot optimize a rounded coordinate through its zero derivative.
+RE22 raises an error at zero beam width and RE33 at equal radii, where the
+formulas divide by zero.
+
+RE91 draws four independent normal variates per row. By default `seed=0`
+replays the same noise sequence on every batch. Row order therefore matters.
+Pass `seed=None` for fresh noise or a different integer for a reproducible
+replicate. This does not change the global NumPy RNG or the reference front.
+
+## Objective normalization
+
+**Only RE problems normalize by default.** Pass `normalize=False` for raw
+values. For each objective $j$, the complete bundled approximation $P$
+defines fixed raw bounds, exposed as `p.ideal` and `p.nadir`.
+
+$$
+a_j=\min_{y\in P} y_j,\qquad b_j=\max_{y\in P} y_j,\qquad
+\widehat f_j(x)=\frac{f_j(x)-a_j}{b_j-a_j}.
+$$
+
+Each reference column spans $[0,1]$. The scale stays fixed across batches,
+seeds and front subsamples. A new design can lie outside that range because
+the reference front is approximate. The evaluator preserves those differences
+without clipping. Keep the hypervolume reference point in the same units
+as the evaluated objectives.
+
+```python
+import numpy as np
+from libmoon.util import get_problem
+
+raw = get_problem("RE61", normalize=False)
+p = get_problem("RE61")
+sample = raw.get_pf(64, seed=3)
+np.testing.assert_allclose(p.normalize_objectives(sample), p.get_pf(64, seed=3))
+np.testing.assert_allclose(p.denormalize_objectives(p.get_pf()), raw.get_pf())
+```
+
+The RE data files are the authors' `reference_points_RE*.dat` files bundled
+as text. Their column extrema can differ from separately published ideal
+and nadir estimates. The [MOBO](../results/mobo/README.md) and
+[zero-order](../results/zero-order/README.md) scripts retain the original
+[RE21 scale](../scripts/mobo_comparison/problems.py) for reproducibility.
+In those runs the first normalized objective had an extra factor of 0.5.
+New RE21 evaluations use the same convention as the other 15 problems.
+
+For synthetic problems, `normalize=True` explicitly requests front-based
+scaling using the family's geometry. Leave this option unset for comparisons
+with standard benchmark implementations.
+
+## Validation
+
+The [synthetic tests](../tests/test_extended_synthetic.py) check PyTorch and
+NumPy agreement, compare with pymoo and [MOEA Framework](https://moeaframework.org/javadoc/org/moeaframework/problem/MaF/package-summary.html)
+and exercise MaF14–15 on known designs. The
+[engineering tests](../tests/test_re_benchmarks.py) check the 25,526
+reference rows, raw values from the authors' Python code and inverse scaling.
+The factory also retains `MOKL`, `regression` and `moogaussian` as separate
+entries outside these two suites.
+
+Check solver-specific requirements in the [support matrix](SUPPORTED_USER_WORKFLOWS.md).
+The following comparison used only four tasks.
 
 ## Completed formal comparison
 
@@ -69,22 +182,3 @@ quality and scope. All four tasks are bi-objective. These results therefore do
 not establish many-objective scaling, broad engineering-problem performance,
 or support for general constraints. The earlier ZDT3 and VLMOP1 studies have
 their own source snapshots and protocols; do not pool them into this table.
-
-## Where additional evaluation would add coverage
-
-These are coverage gaps identified from the current code and experiments,
-not a new approved experiment grid:
-
-- More than two objectives: selected DTLZ classes provide an implementation
-  starting point, but solver contracts, reference sets and metrics must be
-  checked for the chosen objective count before running a comparison.
-- More ZDT cases: ZDT3/4/6 definitions are available, but are outside the
-  completed formal final grid. They require their own declared budget and
-  method-domain eligibility rather than being appended after inspecting scores.
-- Engineering problems: selected RE definitions exist, but finite values and
-  local gradient checks are not complete domain/constraint validation.
-- Additional families: WFG/UF would require an explicit implementation or
-  adapter, correctness checks and public documentation before being advertised.
-
-The current Adult/Credit evaluation continues under its frozen protocol.
-Extending this catalog does not add new jobs to that running experiment.

@@ -1,4 +1,4 @@
-"""DTLZ1--4, with arbitrary objective counts and differentiable Torch evaluation."""
+"""DTLZ1–7, with arbitrary objective counts and differentiable Torch evaluation."""
 import numpy as np
 import torch
 from .mop import BaseMOP
@@ -51,6 +51,17 @@ class _DTLZ(BaseMOP):
         return self._evaluate(x, np)
 
 
+    def get_pf(self, n_points=100, *, seed=0):
+        from ._shapes import directions
+        m = self.n_obj
+        if self.kind == 1:
+            if type(n_points) is not int or n_points < m:
+                raise ValueError("Request at least n_obj reference points")
+            rest = np.random.default_rng(seed).dirichlet(np.ones(m), n_points - m)
+            return 0.5 * np.vstack((np.eye(m), rest))
+        return directions(n_points, m, seed)
+
+
 class DTLZ1(_DTLZ):
     kind = 1
 
@@ -71,3 +82,37 @@ class DTLZ4(_DTLZ):
         if not np.isfinite(alpha) or alpha <= 0:
             raise ValueError("alpha must be positive and finite")
         self.alpha = alpha
+
+
+class DTLZ5(_DTLZ):
+    """DTLZ5 and DTLZ6 collapse the optimal angular coordinates onto a curve."""
+
+    kind = 5
+
+    def __init__(self, n_var=None, n_obj=3):
+        super().__init__(n_obj + (19 if self.kind == 7 else 9) if n_var is None else n_var, n_obj)
+        if self.kind == 6:
+            self.gradient_lbound = self.lbound.copy()
+            self.gradient_lbound[n_obj-1:] = 1e-8
+
+    def _evaluate(self, x, xp):
+        from ._shapes import degenerate_angles, disconnected, spherical
+        if x.ndim != 2 or x.shape[1] != self.n_var:
+            raise ValueError("Expected a matrix with n_var columns")
+        u, tail = x[:, :self.n_obj-1], x[:, self.n_obj-1:]
+        if self.kind == 7:
+            return disconnected(u, 1 + 9 * tail.mean(axis=1), xp)
+        g = ((tail - 0.5)**2 if self.kind == 5 else tail**0.1).sum(axis=1)[:, None]
+        return (1 + g) * spherical(degenerate_angles(u, g, xp), xp)
+
+    def get_pf(self, n_points=100, *, seed=0):
+        from ._shapes import dtlz_front
+        return dtlz_front(self.kind, n_points, self.n_obj, seed)
+
+
+class DTLZ6(DTLZ5):
+    kind = 6
+
+
+class DTLZ7(DTLZ5):
+    kind = 7

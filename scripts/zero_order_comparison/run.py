@@ -12,7 +12,7 @@ import torch
 from scipy.stats import qmc
 
 from libmoon.solver.zeroth_order import VectorValueOracle, ZerothOrderMOO
-from libmoon.util.problems import get_problem
+from scripts.mobo_comparison.problems import comparison_problem
 from scripts.mobo_comparison.protocol import PROBLEMS, SEEDS
 
 METHODS = ("ES-LS", "ES-MGDA", "Sobol")
@@ -51,7 +51,7 @@ def run_one(name, method, seed, rounds=ROUNDS):
     if method not in METHODS or not 1 <= rounds <= ROUNDS:
         raise ValueError("Unknown method or invalid round count")
     dim = PROBLEMS[name]
-    problem = get_problem(name, n_var=dim)
+    problem = comparison_problem(name, n_var=dim)
     budget = int(FE[rounds])
     if method == "Sobol":
         x = physical(problem, design(dim, seed, budget))

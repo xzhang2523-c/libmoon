@@ -10,15 +10,17 @@ preferences, `n` the number of decision variables, and `m` the number of objecti
 
 ## Problems
 
-`libmoon.util.get_problem(problem_name, n_var=10)` returns a registered problem.
-Names are case-sensitive. Inspect `n_var`, `n_obj`, `lbound` and `ubound` on the
-returned object. `problem.evaluate(x)` accepts a NumPy array or Torch tensor
-of shape `(K, n)` and returns objective values `(K, m)`.
+`libmoon.util.get_problem(problem_name, n_var=None, *, n_obj=None, normalize=None, k=None, seed=0)`
+returns a registered problem. Inspect `n_var`, `n_obj`, `lbound` and `ubound` on
+the returned object. `problem.evaluate(x)` maps a NumPy array or Torch tensor
+of shape `(K, n)` to objective values of shape `(K, m)`.
 
-The factory does not accept `n_obj`. Use a documented direct constructor when
-an explicit objective count is needed. Fixed-dimension engineering problems
-retain their own dimensions. See [exact names and dimensions](PROBLEM_CATALOG.md)
-and [factory source](../libmoon/util/problems.py).
+The 16 RE problems use fixed reference-front scaling by default. Set
+`normalize=False` for raw values. The 49 synthetic problems keep their
+standard objectives by default. DTLZ, MaF and WFG accept an objective count.
+WFG accepts a position dimension `k`. RE91 uses `seed` to control stochastic
+responses. See the [catalog and examples](PROBLEM_CATALOG.md) and
+[factory source](../libmoon/util/problems.py).
 
 ## Built-in scalarization solver
 

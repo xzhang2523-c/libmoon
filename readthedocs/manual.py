@@ -109,24 +109,6 @@ def sync_links(s, original, dest):
     return "".join(pieces)
 
 
-def update_factory(s, name):
-    # These two historical notes are also in the checksummed source distribution.
-    # Keep their experiment records intact while documenting the active signature.
-    if name in {"API_REFERENCE", "PROBLEM_CATALOG"}:
-        s = s.replace("get_problem(problem_name, n_var=10)",
-                      "get_problem(problem_name, n_var=None, *, n_obj=None)")
-        s = re.sub(r"The factory does not accept `n_obj`\..*?retain their own dimensions\.",
-                   "Set `n_obj` for DTLZ1–4 or MaF1. Without it the standard variable-size "
-                   "problems default to ten variables. Engineering problems keep fixed dimensions.",
-                   s, flags=re.S)
-        s = s.replace("; it does not accept `n_obj`.", ". DTLZ1–4 and MaF1 accept an explicit "
-                      "objective count. `ManyObjective` defaults to DTLZ2 with five objectives.")
-        s = s.replace("Names are case-sensitive.", "Names are case-sensitive on the default path.")
-        s = s.replace("Direct construction allows the explicit DTLZ2 objective count shown here.",
-                      "The factory also accepts `get_problem(\"DTLZ2\", n_var=10, n_obj=2)`.")
-    return s
-
-
 def group_for(p):
     key = p.stem.lower()
     groups = [
@@ -152,7 +134,7 @@ def grouped_index(folder, title, pages, intro):
 
 def write_notes():
     for p in NOTES:
-        content = update_factory(p.read_text(encoding="utf8"), p.stem)
+        content = p.read_text(encoding="utf8")
         content = content.replace("### Reading the curves", "## Reading the curves")
         content = content.replace("```\nminimize_d", "```text\nminimize_d")
         s = sync_links(content, p, page_for(p))

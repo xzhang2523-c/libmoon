@@ -10,7 +10,7 @@ import numpy as np
 import torch
 
 from libmoon.solver.mobo.utils.lhs import lhs
-from libmoon.util.problems import get_problem
+from scripts.mobo_comparison.problems import comparison_problem
 
 from .protocol import (
     ALL_METHODS,
@@ -76,7 +76,7 @@ def validate(name, method, seed, run):
     if any(meta[k] != v for k, v in expected.items()):
         raise ValueError(f"Mismatched run metadata for {name}, {method}, seed {seed}")
     x, y = run["x"], run["y"]
-    problem = get_problem(name, n_var=PROBLEMS[name])
+    problem = comparison_problem(name, n_var=PROBLEMS[name])
     if x.shape != (BUDGET, problem.n_var) or y.shape != (BUDGET, 2):
         raise ValueError("Incomplete evaluation history")
     if not np.isfinite(x).all() or not np.isfinite(y).all():

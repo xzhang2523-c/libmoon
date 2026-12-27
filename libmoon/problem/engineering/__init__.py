@@ -1,4 +1,45 @@
-"""Adapters for separately supplied engineering benchmark implementations."""
-from .re_suite import REValueProblem
+"""Real-world engineering benchmarks."""
 
-__all__ = ['REValueProblem']
+from .re_suite import REValueProblem
+from .benchmarks import (
+    RE21,
+    RE22,
+    RE23,
+    RE24,
+    RE25,
+    RE31,
+    RE32,
+    RE33,
+    RE34,
+    RE35,
+    RE36,
+    RE37,
+    RE41,
+    RE42,
+    RE61,
+    RE91,
+    RE_PROBLEMS,
+    REProblem,
+)
+
+__all__ = [
+    "REValueProblem",
+    "RE21",
+    "RE22",
+    "RE23",
+    "RE24",
+    "RE25",
+    "RE31",
+    "RE32",
+    "RE33",
+    "RE34",
+    "RE35",
+    "RE36",
+    "RE37",
+    "RE41",
+    "RE42",
+    "RE61",
+    "RE91",
+    "RE_PROBLEMS",
+    "REProblem",
+]

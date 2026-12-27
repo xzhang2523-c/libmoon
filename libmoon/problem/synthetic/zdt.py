@@ -12,7 +12,14 @@ from matplotlib import pyplot as plt
 from libmoon.problem.synthetic.mop import BaseMOP
 
 
-class ZDT1(BaseMOP):
+class _ContinuousZDT(BaseMOP):
+    def get_pf(self, n_points=100):
+        from ._shapes import check_count
+        check_count(n_points)
+        return self._get_pf(n_points)
+
+
+class ZDT1(_ContinuousZDT):
     def __init__(self, n_var=30, n_obj=2):
         lbound = np.zeros(n_var)
         ubound = np.ones(n_var)
@@ -48,7 +55,7 @@ class ZDT1(BaseMOP):
         return np.stack((f1, f2), axis=1)
 
 
-class ZDT2( BaseMOP ):
+class ZDT2(_ContinuousZDT):
     def __init__(self, n_var=30, n_obj=2):
         lbound = np.zeros(n_var)
         ubound = np.ones(n_var)
@@ -76,7 +83,7 @@ class ZDT2( BaseMOP ):
         return np.stack((f1, f2), axis=1)
 
 
-class ZDT3( BaseMOP ):
+class ZDT3(_ContinuousZDT):
     def __init__(self, n_var=30, n_obj=2, lbound=None, ubound=None):
         lbound = np.zeros(n_var) if lbound is None else np.array(lbound, copy=True)
         ubound = np.ones(n_var) if ubound is None else np.array(ubound, copy=True)
@@ -98,9 +105,29 @@ class ZDT3( BaseMOP ):
         f2 = g * (1 - np.sqrt(f1 / g) - f1 / g * np.sin(10 * np.pi * f1))
         return np.stack((f1, f2), axis=1)
 
+    def get_pf(self, n_points=100):
+        """Sample the five strictly decreasing records of the second objective."""
+        from ._shapes import check_count
+        check_count(n_points)
+        # Each right endpoint solves f2'(t) = 0. The next interval opens
+        # just after f2(t) equals the preceding minimum (an excluded tie).
+        starts = [0., .1822287280294, .4093136748087, .6183967944393, .8233317983267]
+        ends = [.0830015349269116, .2577623633878302, .4538821040888302,
+                .6525117038046626, .8518328654364137]
+        # Stay inside the open endpoints, even after floating-point rounding.
+        start = np.array(starts)
+        start[1:] += 1e-12
+        if n_points < 5:
+            f1 = np.r_[0., ends][np.rint(np.linspace(0, 5, n_points)).astype(int)]
+        else:
+            q, r = divmod(n_points, 5)
+            f1 = np.concatenate([np.linspace(a, b, q + (i < r)) if q + (i < r) > 1
+                                 else np.array([a if i == 0 else b])
+                                 for i, (a, b) in enumerate(zip(start, ends))])
+        return np.column_stack((f1, 1 - np.sqrt(f1) - f1 * np.sin(10 * np.pi * f1)))
+
     def _get_pf(self, n_points: int = 100):
-        # High-precision segment boundaries from pymoo's ZDT3 reference front.
-        # Coarse rounding can include dominated points in the reference set.
+        # Preserve pymoo's rounded boundaries for historical benchmark replay.
         f1 = np.hstack([np.linspace(0, 0.0830015349, int(n_points / 5)),
                         np.linspace(0.1822287800, 0.2577623634, int(n_points / 5)),
                         np.linspace(0.4093136748, 0.4538821041, int(n_points / 5)),
@@ -110,7 +137,7 @@ class ZDT3( BaseMOP ):
         return np.stack((f1, f2), axis=1)
 
 
-class ZDT4( BaseMOP ):
+class ZDT4(_ContinuousZDT):
 
     def __init__(self, n_var=10, n_obj=2, lbound=None, ubound=None):
         lbound = -5 * np.ones(n_var) if lbound is None else np.array(lbound, copy=True)
@@ -143,7 +170,42 @@ class ZDT4( BaseMOP ):
         return np.stack((f1, f2), axis=1)
 
 
-class ZDT6( BaseMOP ):
+class ZDT5(BaseMOP):
+    """Binary deceptive benchmark, with 30 lead bits and five bits per tail block."""
+
+    problem_name = "ZDT5"
+    encoding = "binary"
+
+    def __init__(self, n_var=80):
+        if type(n_var) is not int or n_var < 35 or (n_var - 30) % 5:
+            raise ValueError("ZDT5 requires 30 + 5*k bits, with k >= 1")
+        super().__init__(n_var, 2, np.zeros(n_var), np.ones(n_var))
+        self.blocks = (n_var - 30) // 5
+
+    def _evaluate(self, x, xp):
+        if x.ndim != 2 or x.shape[1] != self.n_var or not ((x == 0) | (x == 1)).all():
+            raise ValueError(f"ZDT5 expects {self.n_var} binary entries per row")
+        f1 = 1 + x[:, :30].sum(axis=1)
+        counts = x[:, 30:].reshape(len(x), self.blocks, 5).sum(axis=2)
+        g = xp.where(counts == 5, 1, counts + 2).sum(axis=1)
+        return xp.stack((f1, g / f1), axis=1)
+
+    def _evaluate_numpy(self, x):
+        return self._evaluate(x, np)
+
+    def _evaluate_torch(self, x):
+        if x.requires_grad:
+            raise ValueError("ZDT5 is binary and has no continuous gradient")
+        return self._evaluate(x, torch)
+
+    def get_pf(self, n_points=31):
+        from ._shapes import check_count
+        check_count(n_points)
+        f = np.rint(np.linspace(1, 31, min(n_points, 31)))
+        return np.column_stack((f, self.blocks / f))
+
+
+class ZDT6(_ContinuousZDT):
 
     def __init__(self, n_var=30, n_obj=2, lbound=None, ubound=None) -> None:
         lbound = np.zeros(n_var) if lbound is None else np.array(lbound, copy=True)
@@ -168,10 +230,12 @@ class ZDT6( BaseMOP ):
         return np.stack((f1, f2), axis=1)
 
     def _get_pf(self, n_points: int = 100):
-        f1 = np.linspace(0, 1, n_points)
+        # The damped sinusoid first attains its maximum at this stationary point.
+        theta = np.arctan(9 * np.pi)
+        lo = 1 - np.exp(-2 * theta / (3 * np.pi)) * np.sin(theta)**6
+        f1 = np.linspace(lo, 1, n_points)
         f2 = 1 - f1 ** 2
         return np.stack((f1, f2), axis=1)
-
 
 
 if __name__ == '__main__':

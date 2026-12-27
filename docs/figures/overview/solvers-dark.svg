@@ -55,13 +55,13 @@
 <text x="1230" y="57" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">Synthetic functions</text>
 <text x="1050" y="94" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
 <text x="1050" y="126" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
-<text x="1068" y="94" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">ZDT1–4, ZDT6</text>
-<text x="1068" y="126" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">VLMOP1, VLMOP2</text>
+<text x="1068" y="94" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">ZDT1–6, VLMOP1–2</text>
+<text x="1068" y="126" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">UF1–10</text>
 <rect x="1030" y="178" width="400" height="154" rx="16" fill="#3e2d24" stroke="#bb8f69" stroke-width="1.8"/>
 <text x="1230" y="225" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">ManyObjective</text>
 <text x="1050" y="262" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
 <text x="1050" y="294" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
-<text x="1068" y="262" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">DTLZ1–4, MaF1</text>
+<text x="1068" y="262" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">DTLZ1–7, MaF1–15, WFG1–9</text>
 <text x="1068" y="294" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">3, 5, 10, 15 objectives and more</text>
 <rect x="1030" y="346" width="400" height="154" rx="16" fill="#38301c" stroke="#d2a647" stroke-width="1.8"/>
 <text x="1230" y="393" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">Multi-task learning</text>
@@ -73,8 +73,8 @@
 <text x="1230" y="561" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">Engineering design</text>
 <text x="1050" y="598" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
 <text x="1050" y="630" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>
-<text x="1068" y="598" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">Four-bar truss, pressure vessel</text>
-<text x="1068" y="630" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">Rocket injector, car side impact</text>
+<text x="1068" y="598" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">RE21–25, RE31–37</text>
+<text x="1068" y="630" font-size="21" font-weight="400" fill="#f1f4f8" text-anchor="start">RE41–42, RE61, RE91</text>
 <rect x="1030" y="682" width="400" height="154" rx="16" fill="#352822" stroke="#b88d76" stroke-width="1.8"/>
 <text x="1230" y="729" font-size="26" font-weight="700" fill="#f1f4f8" text-anchor="middle">Continuous control</text>
 <text x="1050" y="766" font-size="22" font-weight="400" fill="#f1f4f8" text-anchor="middle">•</text>

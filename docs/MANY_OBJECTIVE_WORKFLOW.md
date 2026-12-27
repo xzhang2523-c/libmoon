@@ -1,6 +1,6 @@
 # Many-objective problems
 
-Use `ManyObjective` for DTLZ1–4 and MaF1 with three or more objectives.
+Use `ManyObjective` for DTLZ1–7, MaF1–15 and WFG1–9 with three or more objectives.
 Each row of the input is a decision vector. The output has one column per
 objective. NumPy arrays and differentiable PyTorch tensors are supported.
 
@@ -21,14 +21,13 @@ other = get_problem("MaF1", n_obj=15)
 ```
 
 The default is DTLZ2 with five objectives. For $m$ objectives, DTLZ1 uses
-$m+4$ variables and the other families use $m+9$. Pass `n_var` to change
-the decision dimension. Calls such as `get_problem("DTLZ2")` retain their
-original defaults.
+$m+4$ variables, DTLZ2–6 use $m+9$, and DTLZ7 uses $m+19$.
+See the [catalog](PROBLEM_CATALOG.md) for WFG and MaF dimensions.
 
-`get_pf` samples the analytical front and includes all $m$ extreme points,
-so request at least $m$ rows. DTLZ1 uses the simplex scaled by 0.5,
-DTLZ2–4 use the positive orthant of the unit sphere and MaF1 uses the
-complement of the simplex. The generator uses its own random seed.
+Request at least $m$ rows from `get_pf`. Each family uses its own geometry.
+For example, DTLZ1 uses a simplex scaled by 0.5, DTLZ2–4 use the positive
+orthant of the unit sphere, DTLZ5–6 collapse to a curve and DTLZ7 has
+disconnected regions. The generator uses its own random seed.
 
 ## Run the three- or five-objective tutorial
 

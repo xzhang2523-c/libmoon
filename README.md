@@ -14,10 +14,14 @@ For collaboration or questions, contact [xzhang2523-c@my.cityu.edu.hk](mailto:xz
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/overview/solvers-dark.svg">
-  <img src="docs/figures/overview/solvers.svg" alt="LibMOON+ solver and problem families. Zero-order MOO includes ES-LS, ES-MGDA, MOEA/D, NSGA-II and SMS-EMOA. SVH-PSL is a Pareto set learner. SPREAD supports finite-set and offline optimization. ManyObjective includes DTLZ1–4 and MaF1.">
+  <img src="docs/figures/overview/solvers.svg" alt="LibMOON+ solver and problem families. Zero-order MOO includes ES-LS, ES-MGDA, MOEA/D, NSGA-II and SMS-EMOA. SVH-PSL is a Pareto set learner. SPREAD supports finite-set and offline optimization. 49 synthetic benchmarks include DTLZ1–7, MaF1–15 and WFG1–9. The RE suite has 16 engineering problems.">
 </picture>
 
 [4K PNG](docs/figures/overview/solvers-4k.png) · [Light SVG](docs/figures/overview/solvers.svg) · [Dark SVG](docs/figures/overview/solvers-dark.svg)
+
+**[Problem catalog](docs/PROBLEM_CATALOG.md)** · [49 synthetic benchmarks](docs/PROBLEM_CATALOG.md#synthetic-benchmarks) · [16 engineering problems](docs/PROBLEM_CATALOG.md#engineering-benchmarks)
+
+RE objectives use fixed reference-front normalization by default. Pass `normalize=False` for raw values. Synthetic problems keep their standard objective scales.
 
 **[Results by module](results/README.md)** · [Finite-set MOO](#pareto-solutions-on-vlmop2) · [Zero-order MOO](results/zero-order/README.md) · [PSL](results/PSL/README.md) · [MOBO](results/mobo/README.md) · [MORL](results/morl/README.md) · [MTL](results/mtl/README.md)
 

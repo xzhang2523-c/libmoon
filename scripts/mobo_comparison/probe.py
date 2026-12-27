@@ -13,7 +13,7 @@ from libmoon.solver.mobo.methods.numerics import directional_ei_gradient, normal
 from libmoon.solver.mobo.methods.psldirhvei_solver import PSLDirHVEISolver
 from libmoon.solver.mobo.surrogate_models import GaussianProcess
 from libmoon.solver.mobo.utils.lhs import lhs
-from libmoon.util.problems import get_problem
+from scripts.mobo_comparison.problems import comparison_problem
 
 from .historical import upstream_gradient
 from .protocol import BATCH, BUDGET, PAPER_REF, PROBLEMS, SEEDS, checkpoints
@@ -22,7 +22,7 @@ from .protocol import BATCH, BUDGET, PAPER_REF, PROBLEMS, SEEDS, checkpoints
 def first_step(problem_name, seed):
     np.random.seed(seed)
     torch.manual_seed(seed)
-    problem = get_problem(problem_name, n_var=PROBLEMS[problem_name])
+    problem = comparison_problem(problem_name, n_var=PROBLEMS[problem_name])
     design = lhs(problem.n_var, samples=checkpoints(problem_name)[0])
     solver = PSLDirHVEISolver(problem, design, BUDGET, BATCH, ref_point=PAPER_REF)
     low, high = solver.bounds

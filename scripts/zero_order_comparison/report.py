@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from libmoon.util.problems import get_problem
+from scripts.mobo_comparison.problems import comparison_problem
 from scripts.mobo_comparison.protocol import PROBLEMS, SEEDS, SOURCE_REF
 from scripts.mobo_comparison.report import area
 
@@ -42,7 +42,7 @@ def reports(array):
 
 def validate(name, method, seed, x, y):
     dim = PROBLEMS[name]
-    problem = get_problem(name, n_var=dim)
+    problem = comparison_problem(name, n_var=dim)
     if x.shape != (BUDGET, dim) or y.shape != (BUDGET, 2):
         raise ValueError("Incomplete query history")
     if not (np.isfinite(x).all() and np.isfinite(y).all()):

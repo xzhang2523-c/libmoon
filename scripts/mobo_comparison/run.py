@@ -23,7 +23,7 @@ from sklearn.exceptions import ConvergenceWarning
 from libmoon.solver.mobo.methods.dirhvego_solver import DirHVEGOSolver
 from libmoon.solver.mobo.methods.psldirhvei_solver import PSLDirHVEISolver
 from libmoon.solver.mobo.utils.lhs import lhs
-from libmoon.util.problems import get_problem
+from scripts.mobo_comparison.problems import comparison_problem
 
 from .protocol import (
     ALL_METHODS,
@@ -61,7 +61,7 @@ def run_one(job):
     random.seed(seed)
     torch.manual_seed(seed)
     np.random.seed(seed)
-    problem = get_problem(name, n_var=PROBLEMS[name])
+    problem = comparison_problem(name, n_var=PROBLEMS[name])
     design = lhs(problem.n_var, samples=checkpoints(name)[0])
     solver = solver_class(method)(problem, design, BUDGET, BATCH, ref_point=PAPER_REF)
     tag = stem(name, method, seed)

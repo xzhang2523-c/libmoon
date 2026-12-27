@@ -2,11 +2,13 @@ import matplotlib.pyplot as plt
 import torch
 import numpy as np
 from libmoon.problem.synthetic.mop import BaseMOP
+from ._shapes import check_count
 
 
-
-
-
+def _quadratic_front(n):
+    check_count(n)
+    t = np.linspace(0., 1., n)
+    return np.column_stack(((1 - t)**2, t**2))
 
 
 class VLMOP1(BaseMOP):
@@ -29,11 +31,9 @@ class VLMOP1(BaseMOP):
         f2 = np.linalg.norm(x + 1 / np.sqrt(self.n_var), axis=1)**2 / 4
         return np.stack((f1, f2), axis=1)
 
-    def get_pf(self, n_pareto_points=2000):
-        x = torch.linspace(-1 / np.sqrt(self.n_var), 1 / np.sqrt(self.n_var), n_pareto_points)
-        x = torch.tile(x.unsqueeze(1), (1, self.n_var))
-        with torch.no_grad():
-            return self._evaluate_torch(x).numpy()
+    def get_pf(self, n_pareto_points=2000, *, n_points=None):
+        return _quadratic_front(n_pareto_points if n_points is None else n_points)
+
 
 class VLMOP2(BaseMOP):
     def __init__(self, n_var=10, n_obj=2, lbound=None, ubound=None):
@@ -56,11 +56,9 @@ class VLMOP2(BaseMOP):
         return np.stack((f1, f2), axis=1)
 
 
-    def get_pf(self, n_pareto_points):
-        x = torch.linspace(-1 / np.sqrt(self.n_var), 1 / np.sqrt(self.n_var), n_pareto_points)
-        x = torch.tile(x.unsqueeze(1), (1, self.n_var))
-        with torch.no_grad():
-            return self._evaluate_torch(x).numpy()
+    def get_pf(self, n_pareto_points=2000, *, n_points=None):
+        squared = _quadratic_front(n_pareto_points if n_points is None else n_points)
+        return -np.expm1(-4 * squared)
 
 
 if __name__ == '__main__':
