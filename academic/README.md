@@ -5,10 +5,11 @@
 | 想解决的问题 | 方法和入口 |
 | --- | --- |
 | 如何把多个目标合成一个损失？ | [标量化](scalarization.md) · LS、Tche、mTche、SmoothTche、Soft-mTche、AASF、PNorm、PBI、COSMOS、InvAgg |
-| 如何直接优化一个或多个决策？ | [有限解与梯度法](finite.md) · Random、MGDA-UB、Box-MGDA、DominanceRefiner、EPO、PMGDA、PMTL、HVGrad、MOO-SVGD、UMOD、[MosT](finite.md#most)、[SPREAD](finite.md#spread) |
-| 如何让一张网络覆盖前沿？ | [Pareto 集学习](psl.md) · 首页六种训练规则、HV1、HV2、条件分类器、[DOMOO](psl.md#domoo)、[SVH-PSL](psl.md#svh-psl) |
-| 已有固定样本，无法继续查询目标时如何选解？ | [Offline MOO](offline.md) · DOMOO、Offline SPREAD |
-| 如何定义 3、5、10 或 15 个目标的测试问题？ | [ManyObjective](../docs/MANY_OBJECTIVE_WORKFLOW.md) · DTLZ1–4、MaF1 |
+| 如何直接优化一个或多个决策？ | [有限解与梯度法](finite.md) · Random、MGDA-UB、Box-MGDA、DominanceRefiner、EPO、PMGDA、PMTL、HVGrad、MOO-SVGD、UMOD、[MosT](finite.md#most)、[SPREAD](finite.md#spread)、FERERO、PMM、ParetoM³、SURF、POM、STCH-Set |
+| 如何让一张网络覆盖前沿？ | [Pareto 集学习](psl.md) · 首页六种训练规则、HV1、HV2、条件分类器、[DOMOO](psl.md#domoo)、[SVH-PSL](psl.md#svh-psl)、PaLoRA、PHN-HVVS、Neural-ES、MOSEL |
+| 如何在下层优化的约束下寻找上层 Pareto 解？ | [Bilevel MOO](bilevel.md) · MOML、FORUM、WC-MHGD、WC-penalty |
+| 已有固定样本，无法继续查询目标时如何选解？ | [Offline MOO](offline.md) · DOMOO、Offline SPREAD、PCD、ParetoFlow |
+| 如何定义 3、5、10 或 15 个目标的测试问题？ | [ManyObjective](../docs/MANY_OBJECTIVE_WORKFLOW.md) · DTLZ1–7、MaF1–15、WFG1–9、[STCH-Set](../docs/MANY_OBJECTIVE_WORKFLOW.md#stch-set) |
 | 为什么按方向学习能近似整条前沿？ | [PSL 理论](psl-theory.md) · 极坐标积分、HV1 与 HV2、泛化误差、VLMOP2 解析对照 |
 | 如何复查首页第二组实验？ | [复现表 7 和图 4](vlmop2-psl.md) · 训练、读回、计分、作图、自动测试 |
 | 如何处理共享参数上的梯度冲突？ | [多任务优化](multitask.md) · MGDA、PCGrad、CAGrad、FairGrad、FAMO、Nash-MTL、SDMGrad |

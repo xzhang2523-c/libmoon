@@ -80,9 +80,23 @@ def check(folder):
     for p in pages:
         if p.name != "search.html" and p not in reachable:
             errors.add(f"Orphan page {p}")
-    for name in ("catalog/project/metrics.html", "catalog/academic/finite.html", "catalog/methods/pcgrad.html"):
+    for name in ("catalog/project/metrics.html", "catalog/academic/finite.html", "catalog/methods/pmgda.html"):
         if not pages[folder / name].math:
             errors.add(f"Missing math in {name}")
+    overview = pages[folder / "catalog/project/overview.html"]
+    for doc in (ROOT / "docs/problems").glob("*.md"):
+        target = folder / "catalog/docs/problems" / doc.with_suffix(".html").name
+        if target not in pages or not pages[target].math:
+            errors.add(f"Missing problem formulas in {doc.name}")
+        for section in doc.read_text(encoding="utf8").split("\n## ")[1:]:
+            name, _, body = section.partition("\n")
+            if "\n**PS**" not in body and "\n**PF**" not in body:
+                continue
+            if not all(token in body for token in ("\n**PS**", "\n**PF**", "\n$$")):
+                errors.add(f"Incomplete problem definition for {name}")
+            slug = name.lower().replace(" ", "-")
+            if f"../docs/problems/{doc.stem}.html#{slug}" not in overview.links:
+                errors.add(f"Missing problem link for {name}")
     if errors:
         raise SystemExit("\n".join(sorted(errors)))
     print(f"PASS {len(pages)} HTML files, {len(assets)} linked assets, "

@@ -10,9 +10,10 @@ preferences, `n` the number of decision variables, and `m` the number of objecti
 
 ## Problems
 
-`libmoon.util.get_problem(problem_name, n_var=None, *, n_obj=None, normalize=None, k=None, seed=0)`
-returns a registered problem. Inspect `n_var`, `n_obj`, `lbound` and `ubound` on
-the returned object. `problem.evaluate(x)` maps a NumPy array or Torch tensor
+`libmoon.util.get_problem(problem_name, n_var=None, *, n_obj=None, normalize=None, k=None, seed=0, **options)`
+returns a registered problem. Inspect `n_var` and `n_obj`, and for bounded problems
+inspect `lbound` and `ubound`. The three [STCH-Set problems](MANY_OBJECTIVE_WORKFLOW.md#stch-set)
+accept a seed and instance options such as `n_dim` and `protocol`. `problem.evaluate(x)` maps a NumPy array or Torch tensor
 of shape `(K, n)` to objective values of shape `(K, m)`.
 
 The 16 RE problems use fixed reference-front scaling by default. Set
@@ -215,3 +216,19 @@ Each source uses unit-cube inputs and raw minimization losses. All tasks must sh
 [SMOG](https://arxiv.org/abs/2601.22131v2) supplies the surrogate. The [adapter](../libmoon/solver/mobo/smog.py) fits a separate multi-output GP to each source, then learns signed weights per source and objective and a residual GP. It accounts for cross-objective uncertainty when transferring the posterior. This implementation uses dense RBF kernels, equicorrelated objective blocks, pooled source standardization and Adam for marginal-likelihood fitting. It supports continuous boxes and uses joint qLogEHVI for acquisition. Large source tasks incur the cost of dense matrix factorizations.
 
 Source fits are cached within a run. `resume_mobo` rebuilds them deterministically from the checkpoint and resumes at a batch boundary. The existing runtime and source checks still apply. Use the original code revision to resume an older qLogEHVI run if its implementation hash differs.
+
+## Finite sets and Pareto set learning
+
+| Entry point | Input and output |
+| --- | --- |
+| [SURFSolver](../examples/surf.py) | Start with at least two designs. Inspect `weights_history` and `y_history` after each round. |
+| [FEREROSolver](../examples/ferero.py) | Supply relative rays or `A` and optional absolute inequalities and equalities in objective space. |
+| [PMMSolver and ParetoM3Solver](../examples/preference.py) | Pass a scalar function of one decision. `solve(x_init)` returns final designs, objective values and weights per start. |
+| [stch_set_loss](../examples/stch_set.py) | Reduce a finite set of objective rows to one differentiable scalar. |
+| [select_pom](../examples/pom.py) | Select distinct indices from joint posterior samples of shape `(draws, candidates, objectives)`. |
+| [PaLoRA](../examples/palora.py) | Wrap a shared model and interpolate task-specific low-rank updates. |
+| [PHN-HVVS, Neural-ES and MOSEL](../examples/psl_methods.py) | Use `phn_hvvs_loss` on objective rows, `NeuralES.evolution_loss` with a black-box callback or `MOSEL.training_loss` on a task batch. |
+| [PCD and ParetoFlow](../examples/offline_generators.py) | `fit(x, y).sample(count)` returns continuous designs using only a paired table of minimized losses. |
+
+The examples illustrate the APIs with small workloads. They do not report a
+replication of the papers' benchmark scores.

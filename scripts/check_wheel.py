@@ -15,6 +15,9 @@ def main():
     with ZipFile(wheel) as archive:
         names = set(archive.namelist())
     required = {
+        "libmoon/solver/bilevel/__init__.py",
+        "libmoon/solver/bilevel/solvers.py",
+        "libmoon/solver/bilevel/_core.py",
         "libmoon/solver/gradient/methods/epo_solver.py",
         "libmoon/solver/gradient/methods/pmgda_solver.py",
         "libmoon/solver/gradient/methods/core/lp_validation.py",
@@ -66,13 +69,13 @@ import importlib.util
 from pathlib import Path
 import torch
 import libmoon
+from libmoon.solver.bilevel import MOMLSolver, FORUMSolver, WCMHGDSolver, WCPenaltySolver
 from libmoon.solver.gradient.methods import EPOSolver
 from libmoon.solver.psl.core_psl import BasePSLSolver
 from libmoon.solver.mobo.utils.lhs import lhs
 from libmoon.util import get_problem, get_prefs
 root = Path(libmoon.__file__).parent
-for name in ('libmoon.solver.bilevel', 'libmoon.solver.fosmo',
-             'libmoon.solver.fosmo_storm', 'libmoon.solver.forum',
+for name in ('libmoon.solver.fosmo', 'libmoon.solver.fosmo_storm', 'libmoon.solver.forum',
              'libmoon.model.forum_training', 'libmoon.problem.synthetic.bilevel_quadratic',
              'libmoon.problem.synthetic.fosmo_linear', 'libmoon.problem.synthetic.fosmo_stochastic'):
     assert importlib.util.find_spec(name) is None, name

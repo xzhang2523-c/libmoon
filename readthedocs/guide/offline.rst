@@ -47,3 +47,11 @@ Both examples create synthetic historical data and evaluate the selected
 designs afterwards. The final check is separate from training. See the
 :doc:`DOMOO guide <../catalog/docs/DOMOO>`
 for the screening procedure and surrogate assumptions.
+
+Continuous generation
+---------------------
+
+The :doc:`offline generators example <../catalog/examples/offline_generators>`
+fits PCD and ParetoFlow on the same fixed table. PCD conditions a denoiser
+on target losses. ParetoFlow guides a flow with an objective predictor.
+Both return designs for later evaluation.

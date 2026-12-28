@@ -220,3 +220,54 @@ with torch.no_grad():
 python examples/conditional_psl_workflow.py --rule svh_psl --updates 100 --output run-100
 python examples/conditional_psl_workflow.py --rule svh_psl --updates 200 --checkpoint run-100/checkpoint.pt --output run-300
 ```
+
+## PaLoRA
+
+[Dimitriadis 等，ICLR 2025](https://proceedings.iclr.cc/paper_files/paper/2025/hash/384c7fe3f5c377efb5f9d1282ae98b81-Abstract-Conference.html) · [示例](../examples/palora.py)
+
+在共享层 $W$ 上为每个任务训练秩为 $r$ 的适配器。给定偏好 $\lambda$，前向使用
+
+$$
+W(\lambda)=W+\frac{\alpha}{r}\sum_j\lambda_j A_j B_j .
+$$
+
+`PaLoRA` 包装线性层和二维卷积层，保留共享参数原有的可训练状态。`palora_preferences` 将网格权重的各分量提升到 $t/Q$ 次方后重新归一化，训练进度 $t$ 从 0 增至 1。`training_loss` 对不同偏好的加权损失求和。
+
+## PHN-HVVS
+
+[Chen 等，ICML 2025](https://proceedings.mlr.press/v267/chen25br.html) · [共享网络与独立解示例](../examples/psl_methods.py)
+
+`voronoi_preferences` 在双目标线段上分层采样。更多目标时用蒙特卡洛估计 Voronoi 单元大小，通过选择、交叉、变异减小各单元样本数的方差，再从各单元抽取偏好。设 $d_i=F(x_i)-r_i$，论文式 13–14 给出
+
+$$
+L=-\mathrm{HV}(F(X);z)+\lambda\sum_i
+\left\|d_i-\frac{\mathbf 1^\top d_i}{m}\mathbf 1\right\|_2 .
+$$
+
+`phn_hvvs_loss` 计算最小化目标的精确超体积，适合少量目标和小批次。令 $x_i=h_\theta(r_i)$ 就能训练超网络。直接优化各行 $x_i$ 是有限解集扩展，此时没有可供新偏好查询的网络。
+
+## Neural-ES
+
+[Lu 等，NeurIPS 2025](https://papers.nips.cc/paper_files/paper/2025/hash/fa7b618cb7f8b35ba06e9418c2cd1c1c-Abstract-Conference.html) · [示例](../examples/psl_methods.py)
+
+`NeuralES` 使用 GRU 读取偏好和已采样的决策块，预测每一块的均值、尺度和秩一校正向量。
+
+$$
+x_i=m_i+\sigma_i(z_i+u_i v_i),\quad z_i\sim\mathcal N(0,I),\quad u_i\sim\mathcal N(0,1).
+$$
+
+每个偏好独立排序，按 $w_j=\log(\lfloor\lambda/2\rfloor+1/2)-\log j$ 加权论文式 11 的自然梯度。`evolution_loss` 返回用于反向传播的代理标量。每次训练使用 $N\lambda$ 次黑盒评估，无需对目标求导。推理使用条件均值，提供上下界时用 sigmoid 映射到箱内。
+
+## MOSEL
+
+[Celik 等，NeurIPS 2026](https://arxiv.org/abs/2610.06397) · [示例](../examples/psl_methods.py)
+
+`MOSEL` 对一个批次采样一个 Dirichlet 偏好 $r$，将特征和偏好送入对齐网络。对同一标量损失执行一次反向传播。
+
+$$
+L=s(F(g_\phi(f_\theta(x),r)),r),\quad
+\phi^+=\phi-\eta_\phi\nabla_\phi L,\quad
+\theta^+=\theta-\eta_\theta\nabla_\theta L,\quad 0<\eta_\phi<\eta_\theta.
+$$
+
+`parameter_groups` 为对齐网络设置较低的学习率。`training_loss` 默认使用加权和，也可通过 `scalarize` 指定其他规则。

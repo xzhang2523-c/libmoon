@@ -110,6 +110,8 @@ def sync_links(s, original, dest):
 
 
 def group_for(p):
+    if p.parent == ROOT / "docs" / "problems":
+        return "Problem definitions and Pareto fronts"
     key = p.stem.lower()
     groups = [
         ("Image and tabular learning", "cifar|mnist|multifashion|tabular|adult|image|predict|classifier"),
@@ -140,7 +142,7 @@ def write_notes():
         s = sync_links(content, p, page_for(p))
         emit(p.relative_to(ROOT).with_suffix("").as_posix(),
              s + f"\n\n[Repository note at `{REV[:7]}`]({github(p)})")
-    grouped_index("docs", "Technical guides", [p for p in NOTES if p.parts[-2] == "docs"],
+    grouped_index("docs", "Technical guides", [p for p in NOTES if p.is_relative_to(ROOT / "docs")],
                   "Start with [supported workflows](SUPPORTED_USER_WORKFLOWS.md) and "
                   "[software evidence](CURRENT_SOFTWARE_EVIDENCE.md). Dates and test budgets "
                   "in each guide identify the original study.")

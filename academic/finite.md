@@ -207,3 +207,90 @@ $$
 $$
 
 默认使用两层、宽度 32 的条件网络，256 个拉丁超立方样本，256 次去噪训练更新和每步 4 次方向更新。实现限制随机扰动的幅度，按非支配等级合并历史解和新解，最后一层用拥挤距离截断。固定大小的返回集可能包含受支配解，取 `result["y"][result["nondominated_indices"]]` 可得到其中的非支配目标向量。`point_evaluations` 同时计入训练、回溯、排斥项和存档评估。
+
+## FERERO
+
+[Chen 等，NeurIPS 2024](https://arxiv.org/abs/2412.01773) · [示例](../examples/ferero.py)
+
+记 $J$ 为 $F$ 的雅可比，$s=AF$ 为非负的相对偏好得分。`FEREROSolver` 对每个起点求解论文算法 1 的确定性子问题。
+
+$$
+\min_{d,c}\ c+\tfrac12\|d\|_2^2
+\quad\mathrm{s.t.}\quad
+AJd\le c\,s/\|s\|_1,\quad
+B_gJd\le -c_g(B_gF-b_g),\quad B_hJd=-c_h(B_hF-b_h).
+$$
+
+`inequalities=(B_g,b_g)` 和 `equalities=(B_h,b_h)` 表示绝对目标约束。传入 `prefs` 时增加垂直于偏好射线的等式。步长为 $\eta$ 时，再限制 $x+\eta d$ 位于问题的决策域内。约束在当前点线性化，最终应复查真实残差。子问题不可行时抛出异常。
+
+## PMM
+
+[Roy 等，NeurIPS 2025](https://openreview.net/forum?id=4qE0rnS93Z) · [示例](../examples/preference.py)
+
+给定额外的决策偏好损失 $f_0(x)$，令 $H=\nabla^2(w^\top F)$。`PMMSolver` 通过隐式求导更新权重，再对新的加权和执行若干步梯度下降。
+
+$$
+H^\top v=\nabla f_0(x),\qquad
+w^+=\Pi_\Delta(w+\eta_w J v),\qquad
+x^+=\Pi_X(x-\eta_x J^\top w^+).
+$$
+
+此处使用无约束内层最优点的导数。若箱约束在最优点处活跃，裁剪后的更新只是近似。默认要求加权 Hessian 可逆，`damping` 可显式加入对角正则项。
+
+## ParetoM³
+
+[Tang 和 Lu，NeurIPS 2026](https://arxiv.org/abs/2611.18252) · [示例](../examples/preference.py)
+
+`ParetoM3Solver` 使用辅助决策 $z$、单纯形权重 $w$ 和三个移动中心。两个决策共享当前权重，权重更新使用两个新决策的目标值。
+
+$$
+\begin{aligned}
+x^+&=\Pi_X(x-\alpha[\nabla f_0(x)+p_x(x-\bar x)+\rho J(x)^\top w]),\\
+z^+&=\Pi_X(z-\beta[J(z)^\top w+p_y(z-\bar z)]),\\
+w^+&=\Pi_\Delta(\bar w+[F(z^+)-F(x^+)]/p_\lambda).
+\end{aligned}
+$$
+
+三个中心分别按 $\bar u^+=(1-\omega)\bar u+\omega u^+$ 更新。实现采用相同的平滑速率，初始 $z=x$。与 PMM 一样，每个起点独立寻找指定偏好下的解。
+
+## SURF
+
+[Jiang 等，NeurIPS 2026](https://arxiv.org/abs/2605.20619) · [示例](../examples/surf.py)
+
+`SURFSolver` 按双目标标量化权重 $w_i$ 的顺序连接相邻解，以折线弧长估计累计分布。
+
+$$
+C(w_i)=\frac{\sum_{j<i}\|F(x_{j+1})-F(x_j)\|_2}
+{\sum_{j<K}\|F(x_{j+1})-F(x_j)\|_2},
+\qquad C_{t+1}=(1-\alpha)C_t+\alpha C.
+$$
+
+用保形分段三次插值补齐网格，下一轮取等间隔分位数的逆像，并用上一轮的解初始化。所有解重合时保留原分布。默认使用线性加权，`agg_name="Tche"` 使用零理想点的切比雪夫标量化。
+
+## POM
+
+[Li 等，ICML 2026](https://proceedings.mlr.press/v306/li26iu.html) · [示例](../examples/pom.py)
+
+`select_pom` 使用有限候选池上的蒙特卡洛估计。给定 $S$ 组联合后验样本，$\hat p_i$ 为候选 $i$ 在池与已有观测的并集中不被支配的频率。对大小为 $q$ 的批次 $B$，用论文式 8 的独立性近似组合质量与覆盖。
+
+$$
+\widehat{\mathrm{POM}}(B)=
+\left(\prod_{i\in B}\hat p_i\right)\frac1S\sum_{s=1}^S C_s(B).
+$$
+
+默认的 $C_s$ 是被批次弱支配的候选占比。传入 `reference` 后改用相对已有观测的超体积增量。函数只返回候选下标。小池枚举批次，较大池可设 `greedy=True`。
+
+对独立高斯预测，`pom_gaussian_samples` 按已有非支配目标的坐标切分区间。每个区间按高斯概率质量采样，用截断正态均值代表落点，保留受支配区域的概率。若各预测相关，直接传入联合后验样本。代理模型由调用者提供。
+
+## STCH-Set
+
+[Lin 等，ICLR 2025](https://arxiv.org/abs/2405.19650) · [多目标测试题](../docs/MANY_OBJECTIVE_WORKFLOW.md#stch-set) · [示例](../examples/stch_set.py)
+
+用 $K$ 个决策共同覆盖 $m$ 个目标。`stch_set_loss` 采用作者二次问题实验中的等权、同温度形式，$Y_{ij}=f_j(x_i)$。
+
+$$
+b_j=-\mu\log\sum_{i=1}^K e^{-Y_{ij}/\mu},
+\qquad L=\mu\log\sum_{j=1}^m e^{b_j/\mu}.
+$$
+
+温度趋近于零时，该损失趋于 $\max_j\min_i Y_{ij}$。所有决策通过同一个标量损失更新。

@@ -1,6 +1,6 @@
 # Many-objective problems
 
-Use `ManyObjective` for DTLZ1–7, MaF1–15 and WFG1–9 with three or more objectives.
+Use `ManyObjective` for DTLZ1–7, MaF1–15, WFG1–9 and [STCH-Set](#stch-set) with three or more objectives.
 Each row of the input is a decision vector. The output has one column per
 objective. NumPy arrays and differentiable PyTorch tensors are supported.
 
@@ -24,7 +24,7 @@ The default is DTLZ2 with five objectives. For $m$ objectives, DTLZ1 uses
 $m+4$ variables, DTLZ2–6 use $m+9$, and DTLZ7 uses $m+19$.
 See the [catalog](PROBLEM_CATALOG.md) for WFG and MaF dimensions.
 
-Request at least $m$ rows from `get_pf`. Each family uses its own geometry.
+For DTLZ, MaF and WFG, request at least $m$ rows from `get_pf`. Each family uses its own geometry.
 For example, DTLZ1 uses a simplex scaled by 0.5, DTLZ2–4 use the positive
 orthant of the unit sphere, DTLZ5–6 collapse to a curve and DTLZ7 has
 disconnected regions. The generator uses its own random seed.
@@ -86,3 +86,42 @@ The four CPU combinations (3/5 objectives × LS/Tche) have also completed
 separate solve/replay processes against the installed package. They are now
 configured in the Linux/current CI job; remote execution remains pending.
 See the CI workflow evidence（历史材料未随本快照提供）.
+
+## STCH-Set
+
+[Lin et al., ICLR 2025](https://arxiv.org/abs/2405.19650) · [Reference code](https://github.com/Xi-L/STCH-Set/blob/945dafadde98c38c0fd6f6ab977bc212ae799f19/problem.py) · [Runnable example](../examples/stch_set.py)
+
+These three unbounded problems assign one loss to each observation. A seed
+fixes the instance across evaluations. The same names work with `ManyObjective`
+and `get_problem`.
+
+| Problem | Factory name | Default objectives | Decision width |
+| --- | --- | ---: | ---: |
+| Convex quadratic | `quadratic_func` | 128 (also tested with 1,024) | `n_dim` |
+| Mixed linear regression | `mixed_linear_regression` | 1,000 | `n_dim` |
+| Mixed nonlinear regression | `mixed_nonlinear_regression` | 1,000 | `n_hidden * (n_dim + 2) + 1` |
+
+```python
+import torch
+from libmoon.util import get_problem
+from libmoon.solver.gradient import stch_set_loss
+
+problem = get_problem("mixed_linear_regression", n_obj=1000, seed=7)
+x = torch.randn(5, problem.n_var, requires_grad=True)
+losses = problem.evaluate(x)
+assert losses.shape == (5, 1000)
+stch_set_loss(losses, mu=0.1).backward()
+```
+
+The default `protocol="code"` follows the authors' CPU float32 draw order,
+cyclic teacher assignments and squared residuals. Defaults are `n_dim=10`,
+`n_center=5`, `sigma=0.1` and `n_hidden=10` where applicable. For the
+nonlinear run script use `n_hidden=5, sigma=1.0`. Nonlinear designs can
+also be passed as batched `(W, p, q, o)` tensors via `pack` and `unpack`.
+
+`protocol="paper"` uses Appendix B's random teacher assignments and
+regularized regression loss, one half of the squared residual plus
+`0.005 * ||x||²`. The linear features and teachers then follow Gaussian
+distributions. The quadratic problem is unchanged. These problems have
+no supplied Pareto front or box bounds. Use raw losses and avoid `get_pf`,
+`normalize=True` and workflows that require finite bounds.

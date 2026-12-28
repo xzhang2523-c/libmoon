@@ -8,6 +8,12 @@ from records import load, table, LABELS
 # A leading ! denotes a pytest file. A leading @ denotes a Python example.
 FAMILIES = {
     "Finite-set optimization": ("finite", "solver.gradient.methods", [
+        ("ferero", "ferero_solver", "FEREROSolver", "@ferero", "guide/finite", "", "Solve a quadratic subproblem for each design, with objective order, optional rays and absolute constraints."),
+        ("pmm", "preference_solver", "PMMSolver", "@preference", "guide/finite", "", "Differentiate a preference through a scalarized optimum and update simplex weights. Use this with smooth, locally invertible weighted Hessians."),
+        ("paretom3", "preference_solver", "ParetoM3Solver", "@preference", "guide/finite", "", "Minimize an additional preference loss with two decisions, adaptive simplex weights and moving proximal centers."),
+        ("surf", "surf_solver", "SURFSolver", "@surf", "guide/finite", "", "Reallocate scalarization weights according to the measured arc lengths between adjacent solutions on a two-objective front."),
+        ("pom", "pom", "select_pom", "@pom", "guide/finite", "", "Select a finite batch by empirical matching probability from posterior draws on a candidate pool. The caller supplies the surrogate draws."),
+        ("stch-set", "stch_set", "stch_set_loss", "@stch_set", "guide/finite", "", "Jointly optimize a small set against many objectives using a smoothed maximum of column minima."),
         ("spread", "spread_solver", "SPREADSolver", "@spread", "guide/finite", "", "Guide a population with a conditional denoiser. Compare the archive at equal evaluation cost, including training and line search."),
         ("most", "most_solver", "MosTSolver", "@most", "guide/finite", "", "Use optimal transport to assign objectives across a population. An input preference matrix supplies shape information only."),
         ("pmgda", "pmgda_solver", "PMGDASolver", "@synthetic_workflow --method pmgda --device cpu --output build/pmgda.npz", "METHOD_CONFIGURATION", "pmgda", "Alternate prediction and correction according to the perpendicular distance to a target ray. Report the tolerance and correction coefficient."),
@@ -37,6 +43,10 @@ FAMILIES = {
         ]
     ]),
     "Pareto set learning": ("psl", "solver.psl", [
+        ("palora", "palora", "PaLoRA", "@palora", "guide/psl", "", "Mix task-specific low-rank adapters on trainable shared linear or convolutional weights."),
+        ("phn-hvvs", "phn_hvvs", "phn_hvvs_loss", "@psl_methods", "guide/psl", "", "Draw a preference in each simplex cell and combine exact hypervolume with a distance penalty. The finite-set example directly optimizes the design rows."),
+        ("neural-es", "neural_es", "NeuralES", "@psl_methods", "guide/psl", "", "Learn an autoregressive search distribution from ranked black-box evaluations with blockwise natural gradients."),
+        ("mosel", "mosel", "MOSEL", "@psl_methods", "guide/psl", "", "Use a single backward pass to update the representation and the preference alignment network at different rates."),
         ("svh-psl", "svh", "svh_loss", "@conditional_psl_workflow --rule svh_psl --seed 0 --updates 20 --output build/svh", "guide/psl", "", "Train one predictor over many preferences. For a surrogate version with limited evaluations, see the linked workflow and SVHPSLSolver."),
         ("hypernet", "scripts.psl_comparison.train", "HyperNet", "!psl_comparison", "results/PSL/reproduction", "", "Generate every layer's parameters from the current preference. The comparison script trains one shared generator."),
         ("lorpman", "scripts.psl_comparison.train", "LowRank", "!psl_comparison", "results/PSL/reproduction", "", "Freeze a base model and mix low-rank parameter updates by preference. The comparison uses rank one on the synthetic task and rank eight for images."),
@@ -44,17 +54,16 @@ FAMILIES = {
         ("psl-hv1", "hv1_workflow", "hv1_loss", "!hv1_qlogehvi_no_model", "PSL_HV1_QLOGEHVI", "hv1", "Measure radial progress from a reference point. The per-example training loss differs from the hypervolume of a set."),
         ("psl-hv2", "multimnist_preference_workflow", "hv2_loss", "!hv2_engineering_workflow", "HV2_ENGINEERING", "hv2", "Measure the maximum directional ratio from an ideal point. Verify that the chosen ideal point bounds each loss from below."),
     ]),
-    "Offline optimization": ("offline", "solver.offline", [
-        ("offline-spread", "spread", "OfflineSPREAD", "@offline_spread", "guide/offline", "", "Fit and freeze the surrogate using the available observations. Selection consumes no new calls to the true objective."),
+    "Bilevel MOO": ("bilevel", "solver.bilevel", [
+        ("moml", "solvers", "MOMLSolver", "@bilevel", "academic/bilevel", "", "Differentiate through lower gradient steps and take a minimum-norm combination of upper hypergradients."),
+        ("forum", "solvers", "FORUMSolver", "@bilevel", "academic/bilevel", "", "Use first-order gradients to reduce the lower value gap while balancing the upper objectives."),
+        ("wc-mhgd", "solvers", "WCMHGDSolver", "@bilevel", "academic/bilevel", "", "Sweep preferences with implicit hypergradients and a Chebyshev weight subproblem. The lower loss must be strongly convex in the lower variable."),
+        ("wc-penalty", "solvers", "WCPenaltySolver", "@bilevel", "academic/bilevel", "", "Penalize lower stationarity and weighted epigraph residuals. Check feasibility for every candidate."),
     ]),
-    "Multi-task gradient rules": ("multitask", "solver.gradient.methods.core", [
-        ("mgda", "mgda_core", "solve_mgda", "@custom_neural_workflow --method mgda --epochs 2 --output build/mtl-mgda", "CUSTOM_NEURAL_WORKFLOW", "", "Combine task gradients on shared parameters. Define separately how each private head is updated."),
-        ("pcgrad", "pcgrad_core", "PCGradCore", "!pcgrad_core", "PCGRAD", "", "Project away conflicting components using the original task gradients as targets. Save the random order state when resuming."),
-        ("cagrad", "cagrad_core", "CAGradCore", "!cagrad_capacity", "UNIFIED_IMAGE_METHODS", "", "Constrain the update around the average gradient and improve the worst local task gain."),
-        ("fairgrad", "fairgrad_core", "FairGradCore", "!fairgrad_core", "FAIRGRAD", "", "Solve for task weights with an alpha-fair allocation of local gains. Record the gradient clipping policy."),
-        ("famo", "famo_core", "FAMOCore", "@custom_neural_workflow --method famo --epochs 2 --output build/mtl-famo", "FAMO", "", "Adapt task weights from changes in loss distances. Save optimizer and task state together."),
-        ("nash-mtl", "nash_mtl_core", "NashMTLCore", "!nash_mtl_numerics", "NASH_NUMERICAL_POLICIES", "", "Solve a bargaining problem over shared gradients. The solver policy determines how near-singular systems are handled."),
-        ("sdmgrad", "sdmgrad_core", "SDMGradCore", "!sdmgrad_precision", "UNIFIED_IMAGE_METHODS", "", "Use independently sampled task Jacobians in a regularized stochastic direction update."),
+    "Offline optimization": ("offline", "solver.offline", [
+        ("pcd", "pcd", "PCD", "@offline_generators", "guide/offline", "", "Train an objective-conditioned denoiser on fixed pairs. Specify target losses or generate targets from the offline fronts."),
+        ("paretoflow", "paretoflow", "ParetoFlow", "@offline_generators", "guide/offline", "", "Generate a finite set from a fitted flow, with guidance from an offline predictor and local exchange between neighboring directions."),
+        ("offline-spread", "spread", "OfflineSPREAD", "@offline_spread", "guide/offline", "", "Fit and freeze the surrogate using the available observations. Selection consumes no new calls to the true objective."),
     ]),
     "Bayesian optimization": ("black-box", "solver.mobo", [
         (key, "unified_workflow", "run_mobo", example, guide, record, note)
@@ -67,13 +76,11 @@ FAMILIES = {
             ("qlognparego", "!qlognparego_workflow", "QLOGNPAREGO", "qlognparego", "Use randomized scalarization and a logarithmic acquisition for noisy observations."),
         ]
     ]),
-    "Zero-order MOO and value-only search": ("black-box", "solver", [
+    "Zero-order MOO": ("black-box", "solver", [
         ("es-ls", "zeroth_order", "ZerothOrderMOO", "@zeroth_order_workflow --method ls --directions 8 --updates 10 --query-budget 171 --output build/es-ls.json", "ZEROTH_ORDER_WORKFLOW", "", "Estimate the objective Jacobian with paired probes and apply fixed weights."),
         ("es-mgda", "zeroth_order", "ZerothOrderMOO", "@zeroth_order_workflow --method mgda --directions 8 --updates 10 --query-budget 171 --output build/es-mgda.json", "ZEROTH_ORDER_WORKFLOW", "", "Solve the minimum-norm combination on a Jacobian estimated from paired probes."),
-        ("sobol", "value_only_ea", "run_value_only", "!value_only_ea", "VALUE_ONLY_EA", "sobol", "Generate low-discrepancy designs inside a box. Use the same query budget as the adaptive policies."),
         ("nsga-ii", "moea.solver", "solve_moea", "!value_only_ea", "VALUE_ONLY_EA", "", "Rank parents and offspring by dominance and retain diversity with crowding distance."),
         ("moea-d", "moea.solver", "solve_moea", "!value_only_ea", "VALUE_ONLY_EA", "", "Optimize a set of scalar subproblems and update nearby weights under a shared query budget."),
-        ("moea-d-pfl", "moea.moead_pfl", "MOEAD_PFL", "!legacy_solver_entries -k moead_pfl", "VALUE_ONLY_EA", "", "Learn the shape of the front to adjust decomposition directions. This separate implementation has its own population loop."),
         ("sms-emoa", "moea.solver", "solve_moea", "@moea --output build/moea", "VALUE_ONLY_EA", "", "Generate one offspring at a time and remove the smallest hypervolume contributor in the last front."),
     ]),
     "Reinforcement learning": ("morl", "solver.morl", [
@@ -170,23 +177,25 @@ def evidence(key, record, data):
     if text:
         text = ("Scores follow the stored [evaluation protocols](../docs/EVALUATION_RESULTS.md). "
                 "Check the accepted counts and compare only within a common task and protocol." + text)
+    if key in {"moml", "forum", "wc-mhgd", "wc-penalty"}:
+        text += "\n\n[Pareto fronts and lower-level residuals across six seeds](../results/bilevel/README.md)"
     if key in {"hypernet", "lorpman"}:
         text += "\n\n[Six-seed hypervolume, loss plots and mapping curves](../results/PSL/README.md)"
-    if key in {"es-ls", "es-mgda", "sobol"}:
+    if key in {"es-ls", "es-mgda"}:
         text += "\n\n[Query histories and returned solutions](../results/zero-order/README.md)"
     if key in {"dirhv-ego", "psl-mobo", "psl-dirhv-ei"}:
         text += "\n\n[Hypervolume curves and reference-point sensitivity](../../results/mobo.rst)"
     if key in {"ls", "tche", "epo", "pmgda", "smoothtche", "cosmos"}:
         text += "\n\n[VLMOP2 conditional predictions and scores](../results/PSL/README.md#vlmop2)"
-    if key in {"mgda", "pcgrad", "ls"}:
+    if key == "ls":
         text += "\n\n[CPU multi-task experiments](../results/mtl/CPU_BASELINES.md)"
     if key in {"nsga-ii", "moea-d", "sms-emoa"}:
         text += "\n\n[Five-seed evolutionary search comparison](../results/moea/README.md)"
-    if key in {"nsga-ii", "moea-d", "sobol"}:
+    if key in {"nsga-ii", "moea-d"}:
         text += "\n\n{download}`Value-only runs <../../../results/mtl/value_only.json>`"
     if key in {"hypernet", "lorpman"}:
         text += "\n\n![Preference mappings averaged over six runs](../../../results/PSL/figures/mapping.png)"
-    elif key in {"es-ls", "es-mgda", "sobol"}:
+    elif key in {"es-ls", "es-mgda"}:
         text += "\n\n![Hypervolume over all queries for two estimators and Sobol](../../../results/zero-order/figures/hv.png)"
     elif key in {"dirhv-ego", "psl-mobo", "psl-dirhv-ei"}:
         text += "\n\n![Mean hypervolume over five seeds against query count](../../../results/mobo/figures/hv-source.png)"
@@ -225,7 +234,7 @@ def render_methods(root, readme, emit, tree, github, declarations, signature, sy
             guide_path = (f"../../{guide}.rst" if guide.startswith(("guide/", "gallery/"))
                           else f"../{guide}.md" if "/" in guide else f"../docs/{guide}.md")
             ref = "Related work" if key in {"box-mgda", "dominancerefiner", "soft-mtche", "aasf",
-                    "invagg", "qlognparego", "es-ls", "es-mgda", "moea-d-pfl"} else "Paper"
+                    "invagg", "qlognparego", "es-ls", "es-mgda"} else "Paper"
             out = f"""# {name}
 
 {summary}
@@ -244,7 +253,7 @@ from {module} import {symbol}
                 out += f"\n[Module signatures](../api/{module}.md)\n"
             else:
                 out += "\nUse the repository checkout for this experiment-specific model.\n"
-            option = {"run_mobo": record, "run_value_only": "sobol",
+            option = {"run_mobo": record,
                       "solve_moea": {"nsga-ii": "nsga2", "moea-d": "moead", "sms-emoa": "smsemoa"}.get(key), "ZerothOrderMOO": key[3:]}.get(symbol)
             if symbol == "run_mobo" and key == "smog":
                 option = "smog"

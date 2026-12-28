@@ -46,3 +46,11 @@ the initial design size leaves the model unfitted.
 See the :doc:`SVH-PSL example <../catalog/examples/svh_psl>`
 and :doc:`../gallery/pareto`. For a learner trained exclusively on
 previous measurements, see :doc:`offline`.
+
+Training options
+----------------
+
+:doc:`PaLoRA <../catalog/examples/palora>` mixes low-rank adapters for a
+shared model. The :doc:`PSL examples <../catalog/examples/psl_methods>`
+show a hypervolume loss with Voronoi preferences, a black-box Neural-ES
+update and a single-pass MOSEL update.

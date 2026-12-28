@@ -47,3 +47,15 @@ For SPREAD, extract the nondominated part of the returned archive with
 ``result["point_evaluations"]`` because training and line search also
 consume evaluations. If only a fixed table is available, use
 :doc:`OfflineSPREAD <offline>`.
+
+Choosing a finite set
+---------------------
+
+* Follow preference rays and absolute constraints with :doc:`FERERO <../catalog/examples/ferero>`.
+  Optimize an extra preference loss with :doc:`PMM or ParetoM³ <../catalog/examples/preference>`.
+* Redistribute two-objective weights with :doc:`SURF <../catalog/examples/surf>`
+  or use the :doc:`PHN-HVVS loss <../catalog/examples/psl_methods>` directly on designs.
+  :doc:`POM <../catalog/examples/pom>` selects a candidate batch from posterior samples.
+  :doc:`ParetoFlow <../catalog/examples/offline_generators>` needs an offline table.
+* Use :doc:`STCH-Set <../catalog/examples/stch_set>` for a small number of
+  designs covering hundreds of objectives.

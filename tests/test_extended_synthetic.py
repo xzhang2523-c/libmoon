@@ -15,7 +15,7 @@ import torch
 from pymoo.problems import get_problem as pymoo_problem
 
 from libmoon.problem import ManyObjective
-from libmoon.problem.synthetic import SYNTHETIC_PROBLEMS
+from libmoon.problem.synthetic import SCALABLE_PROBLEMS, SYNTHETIC_PROBLEMS
 from libmoon.util import get_problem
 
 CASES = json.loads((Path(__file__).parent / "fixtures" / "moea_cases.json").read_text())
@@ -26,7 +26,10 @@ def test_registry():
     assert set(SYNTHETIC_PROBLEMS) == {
         f"{prefix}{i}" for prefix, count in counts.items() for i in range(1, count + 1)
     }
-    assert len(ManyObjective.families) == 31
+    assert len(SCALABLE_PROBLEMS) == 31
+    assert set(ManyObjective.families) == set(SCALABLE_PROBLEMS) | {
+        "QUADRATIC_FUNC", "MIXED_LINEAR_REGRESSION", "MIXED_NONLINEAR_REGRESSION",
+    }
 
 
 @pytest.mark.parametrize("name", SYNTHETIC_PROBLEMS)
@@ -54,7 +57,7 @@ def test_synthetic_keeps_standard_objectives(name):
     assert not dominates.any()
 
 
-@pytest.mark.parametrize("name", ManyObjective.families)
+@pytest.mark.parametrize("name", SCALABLE_PROBLEMS)
 def test_five_objective_front_and_tensor(name):
     problem = ManyObjective(name, n_obj=5)
     front = problem.get_pf(30, seed=41)

@@ -1,6 +1,6 @@
 # Results
 
-[MTL](mtl/) · [MORL](morl/) · [PSL](PSL/) · [MOBO](mobo/) · [Zero-order MOO](zero-order/)
+[MTL](mtl/) · [MORL](morl/) · [PSL](PSL/) · [Bilevel MOO](bilevel/) · [MOBO](mobo/) · [Zero-order MOO](zero-order/)
 
 ## [Multi-task learning](mtl/)
 
@@ -23,6 +23,12 @@ Compare PMGDA and nine other solvers on five datasets. The [full report](mtl/) i
 [Mapping figure](PSL/#preference-mapping) · [Six-seed table](PSL/#six-seed-hypervolume) · [Training curves](PSL/#training-progress) · [Reproduction](PSL/reproduction.md)
 
 [VLMOP2](PSL/#vlmop2) compares six methods at 20 preferences per model. See the [predicted solutions](PSL/#predicted-solutions), [five-seed results](PSL/#five-seed-results) and [training instructions](PSL/#reproduction).
+
+## [Bilevel MOO](bilevel/)
+
+Compare MOML, FORUM, WC-MHGD and WC-penalty with the exact Pareto fronts on the quartic and unit-circle examples from Appendix G of the WC-penalty paper. The comparison uses six paired seeds.
+
+[PF plots](bilevel/#pareto-fronts) · [Coverage and feasibility](bilevel/#coverage-and-feasibility) · [Reproduction](bilevel/#reproduction)
 
 ## [Multi-objective Bayesian optimization (MOBO)](mobo/)
 

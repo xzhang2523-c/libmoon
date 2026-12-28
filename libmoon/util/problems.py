@@ -5,6 +5,7 @@ from torch import Tensor
 from ..problem.engineering import RE_PROBLEMS
 from ..problem.many_objective import ManyObjective
 from ..problem.normalization import NormalizedSynthetic
+from ..problem.stch_set import STCH_PROBLEMS
 from ..problem.synthetic import SYNTHETIC_PROBLEMS
 from ..problem.synthetic.distribution import MOKL
 from ..problem.synthetic.ml_problem import LinearRegreesion, MOOGaussian
@@ -27,20 +28,28 @@ _LEGACY = {
 }
 
 
-def get_problem(problem_name, n_var=None, *, n_obj=None, normalize=None, k=None, seed=0):
+def get_problem(problem_name, n_var=None, *, n_obj=None, normalize=None, k=None, seed=0, **options):
     """Construct a benchmark without initializing unrelated datasets.
 
     RE uses fixed reference-front normalization by default. Synthetic problems
     retain their original objectives unless normalize=True. Use k for WFG
     position variables and seed for RE91 noise (None for fresh draws).
+    STCH-Set uses seed for the fixed instance and accepts model-specific
+    options such as n_dim, n_center, n_hidden, sigma and protocol.
     """
     name = problem_name.upper()
     if normalize is not None and type(normalize) is not bool:
         raise TypeError("normalize must be a boolean")
     if k is not None and not name.startswith("WFG"):
         raise ValueError("k is only defined for WFG")
+    if name in STCH_PROBLEMS:
+        if normalize:
+            raise ValueError("STCH-Set has no reference front for normalization")
+        return ManyObjective(name, n_obj=n_obj, n_var=n_var, seed=seed, **options)
+    if options:
+        raise TypeError(f"Unexpected options for {name}: {', '.join(options)}")
     if name != "RE91" and seed != 0:
-        raise ValueError("Only RE91 has stochastic objective noise")
+        raise ValueError("Only RE91 and STCH-Set problems accept a nonzero seed")
     if name in RE_PROBLEMS:
         kwargs = {"seed": seed} if name == "RE91" else {}
         problem = RE_PROBLEMS[name](normalize=True if normalize is None else normalize, **kwargs)
@@ -67,7 +76,7 @@ def get_problem(problem_name, n_var=None, *, n_obj=None, normalize=None, k=None,
     else:
         extra = {"regression": LinearRegreesion, "moogaussian": MOOGaussian}
         if name != "MOKL" and problem_name not in extra:
-            names = sorted({*SYNTHETIC_PROBLEMS, *RE_PROBLEMS, *extra, "MOKL", "ManyObjective"})
+            names = sorted({*SYNTHETIC_PROBLEMS, *STCH_PROBLEMS, *RE_PROBLEMS, *extra, "MOKL", "ManyObjective"})
             raise KeyError(
                 f"Unknown problem {problem_name!r}. Available problems: {', '.join(names)}"
             )
