@@ -172,7 +172,7 @@ def write_project():
     bench = re.sub(r"\[([^\]]+)\]\[paper-([^]]+)\]", local_method, bench)
     bench = re.sub(r"<picture>.*?</picture>", "![Solver and problem families](docs/figures/overview/solvers.svg)",
                    bench, flags=re.S)
-    intro = header[header.index("LibMOON+ is a PyTorch library"):].split("For collaboration")[0]
+    intro, contact = header[header.index("LibMOON+ is a PyTorch library"):].rstrip().rsplit("\n", 1)
     rest, credit = rest.split("## Contact", 1)
     overview = "# Library overview\n\n" + intro
     body = "## Supported solvers and problems\n\nSelect a method for its interface and derivation. The adjacent ↗ opens the paper." + bench + "\n## Install the bundled wheel" + rest
@@ -182,8 +182,8 @@ def write_project():
          + sync_links(body, ROOT / "README.md", project))
     emit("project/metrics", "# Metric formulas\n\n" + sync_links(metrics.strip(), ROOT / "README.md", project)
          + "\n\n[Metric API](../../apis/Libmoon_metric.rst) · [VLMOP2 plots](../../gallery/pareto.rst)")
-    contact, citation = credit.split("## Citation", 1)
-    contact = contact.split("**QQ group**")[0].strip()
+    _, citation = credit.split("## Citation", 1)
+    contact = contact.replace("(#contact)", "(#qq-group)")
     emit("project/citation", "# Citation and contact\n\n" + citation.strip()
          + "\n\n## Contact\n\n" + contact + "\n\n### QQ group\n\n"
          "```{image} ../../../img/qq_group.jpg\n:alt: LibMOON QQ group QR code\n:width: 200px\n```\n\n"

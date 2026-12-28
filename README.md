@@ -238,8 +238,6 @@ For modern MOBO, run `python -m pip install "packages/libmoon-0.2.2-py3-none-any
 
 ## Contact
 
-For collaboration or questions, contact Xiaoyuan Zhang at [xzhang2523-c@my.cityu.edu.hk](mailto:xzhang2523-c@my.cityu.edu.hk).
-
 **QQ group**
 
 <p align="center">
