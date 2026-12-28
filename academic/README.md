@@ -6,7 +6,7 @@
 | --- | --- |
 | 如何把多个目标合成一个损失？ | [标量化](scalarization.md) · LS、Tche、mTche、SmoothTche、Soft-mTche、AASF、PNorm、PBI、COSMOS、InvAgg |
 | 如何直接优化一个或多个决策？ | [有限解与梯度法](finite.md) · Random、MGDA-UB、Box-MGDA、DominanceRefiner、EPO、PMGDA、PMTL、HVGrad、MOO-SVGD、UMOD、[MosT](finite.md#most)、[SPREAD](finite.md#spread)、FERERO、PMM、ParetoM³、SURF、POM、STCH-Set |
-| 如何让一张网络覆盖前沿？ | [Pareto 集学习](psl.md) · 首页六种训练规则、HV1、HV2、条件分类器、[DOMOO](psl.md#domoo)、[SVH-PSL](psl.md#svh-psl)、PaLoRA、PHN-HVVS、Neural-ES、MOSEL |
+| 如何让一张网络覆盖前沿？ | [Pareto 集学习](psl.md) · 首页六种训练规则、HV1、HV2、条件分类器、[DOMOO](psl.md#domoo)、[SVH-PSL](psl.md#svh-psl)、PaLoRA、PHN-HVVS、MOSEL |
 | 如何在下层优化的约束下寻找上层 Pareto 解？ | [Bilevel MOO](bilevel.md) · MOML、FORUM、WC-MHGD、WC-penalty |
 | 已有固定样本，无法继续查询目标时如何选解？ | [Offline MOO](offline.md) · DOMOO、Offline SPREAD、PCD、ParetoFlow |
 | 如何定义 3、5、10 或 15 个目标的测试问题？ | [ManyObjective](../docs/MANY_OBJECTIVE_WORKFLOW.md) · DTLZ1–7、MaF1–15、WFG1–9、[STCH-Set](../docs/MANY_OBJECTIVE_WORKFLOW.md#stch-set) |

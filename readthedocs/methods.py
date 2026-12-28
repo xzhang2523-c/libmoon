@@ -45,7 +45,6 @@ FAMILIES = {
     "Pareto set learning": ("psl", "solver.psl", [
         ("palora", "palora", "PaLoRA", "@palora", "guide/psl", "", "Mix task-specific low-rank adapters on trainable shared linear or convolutional weights."),
         ("phn-hvvs", "phn_hvvs", "phn_hvvs_loss", "@psl_methods", "guide/psl", "", "Draw a preference in each simplex cell and combine exact hypervolume with a distance penalty. The finite-set example directly optimizes the design rows."),
-        ("neural-es", "neural_es", "NeuralES", "@psl_methods", "guide/psl", "", "Learn an autoregressive search distribution from ranked black-box evaluations with blockwise natural gradients."),
         ("mosel", "mosel", "MOSEL", "@psl_methods", "guide/psl", "", "Use a single backward pass to update the representation and the preference alignment network at different rates."),
         ("svh-psl", "svh", "svh_loss", "@conditional_psl_workflow --rule svh_psl --seed 0 --updates 20 --output build/svh", "guide/psl", "", "Train one predictor over many preferences. For a surrogate version with limited evaluations, see the linked workflow and SVHPSLSolver."),
         ("hypernet", "scripts.psl_comparison.train", "HyperNet", "!psl_comparison", "results/PSL/reproduction", "", "Generate every layer's parameters from the current preference. The comparison script trains one shared generator."),

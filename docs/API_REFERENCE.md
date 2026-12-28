@@ -227,7 +227,7 @@ Source fits are cached within a run. `resume_mobo` rebuilds them deterministical
 | [stch_set_loss](../examples/stch_set.py) | Reduce a finite set of objective rows to one differentiable scalar. |
 | [select_pom](../examples/pom.py) | Select distinct indices from joint posterior samples of shape `(draws, candidates, objectives)`. |
 | [PaLoRA](../examples/palora.py) | Wrap a shared model and interpolate task-specific low-rank updates. |
-| [PHN-HVVS, Neural-ES and MOSEL](../examples/psl_methods.py) | Use `phn_hvvs_loss` on objective rows, `NeuralES.evolution_loss` with a black-box callback or `MOSEL.training_loss` on a task batch. |
+| [PHN-HVVS and MOSEL](../examples/psl_methods.py) | Use `phn_hvvs_loss` on objective rows or `MOSEL.training_loss` on a task batch. |
 | [PCD and ParetoFlow](../examples/offline_generators.py) | `fit(x, y).sample(count)` returns continuous designs using only a paired table of minimized losses. |
 
 The examples illustrate the APIs with small workloads. They do not report a
