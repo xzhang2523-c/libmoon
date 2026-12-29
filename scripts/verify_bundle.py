@@ -10,6 +10,18 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
+# Only the fixed public RTS-GMLC window belongs in both archives.
+SCUC_TABLES = {
+    f"libmoon/problem/scuc/data/{stem}.csv"
+    for stem in (
+        "branch", "bus", "gen", "storage", "DAY_AHEAD_Natural_Inflow",
+        "DAY_AHEAD_hydro", "DAY_AHEAD_pv", "DAY_AHEAD_regional_Load",
+        "DAY_AHEAD_regional_Spin_Up_R1", "DAY_AHEAD_regional_Spin_Up_R2",
+        "DAY_AHEAD_regional_Spin_Up_R3", "DAY_AHEAD_rtpv", "DAY_AHEAD_wind",
+    )
+}
+
+
 def check(condition, message):
     if not condition:
         raise ValueError(message)
@@ -18,13 +30,15 @@ def check(condition, message):
 def safe(name):
     path = PurePosixPath(name)
     check(not path.is_absolute() and ".." not in path.parts and "\\" not in name, name)
-    check(path.suffix.lower() not in {".csv", ".pth", ".pt", ".ckpt", ".pyc", ".pkl"}, name)
+    if path.suffix.lower() == ".csv":
+        check(name.removeprefix("libmoon-0.2.2/") in SCUC_TABLES, name)
+    check(path.suffix.lower() not in {".pth", ".pt", ".ckpt", ".pyc", ".pkl"}, name)
     check(not set(path.parts) & {".git", "build", "dist", "packages", "__pycache__"}, name)
 
 
 def checkout(name):
     data = (ROOT / name).read_bytes()
-    return data if name.endswith(".npz") else data.replace(b"\r\n", b"\n")
+    return data if name.endswith((".npz", ".png")) else data.replace(b"\r\n", b"\n")
 
 
 def main():
@@ -47,6 +61,7 @@ def main():
               "Package checksums differ")
     files = {p.relative_to(ROOT).as_posix() for p in (ROOT / "libmoon").rglob("*")
              if p.is_file() and p.suffix in {".py", ".md", ".txt", ".json", ".xml"}}
+    files.update(SCUC_TABLES)
     with zipfile.ZipFile(wheel_path) as wheel:
         names = wheel.namelist()
         check(len(names) == len(set(names)), "Duplicate wheel entry")
@@ -59,7 +74,7 @@ def main():
         licenses = [n for n in names if n.endswith("/LICENSE")]
         check(len(licenses) == 1 and wheel.read(licenses[0]) == checkout("LICENSE"), "License")
     required = files | {"README.md", "LICENSE", "setup.py", "MANIFEST.in", "pyproject.toml",
-                        "pytest.ini", "requirements-ci.txt"}
+                        "pytest.ini", "requirements-ci.txt", "docs/figures/scuc-front.png"}
     for folder in ("academic", "docs", "results", "scripts", "examples", "tests", "constraints", "research"):
         for p in (ROOT / folder).rglob("*"):
             # MANIFEST.in ships result reports and JSON, leaving raw run arrays in the checkout.

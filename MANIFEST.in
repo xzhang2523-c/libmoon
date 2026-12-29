@@ -9,6 +9,8 @@ recursive-include results *.md *.json
 prune packages
 prune dist
 recursive-include libmoon/config *.json
+recursive-include libmoon/problem/scuc/data *.csv *.md
+include docs/figures/scuc-front.png
 recursive-include libmoon/third_party *.txt *.json *.md
 recursive-include libmoon/problem/morl/assets/pgmorl *.xml *.json
 recursive-exclude libmoon/problem/mtl/mtl_data *.csv

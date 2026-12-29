@@ -55,6 +55,7 @@ setup(
     package_data={'libmoon': ['config/*.json',
                              'third_party/*.txt', 'third_party/*.json', 'third_party/*.md',
                              'third_party/reproblems/*.txt',
+                             'problem/scuc/data/*.csv', 'problem/scuc/data/*.md',
                              'problem/morl/assets/pgmorl/*.xml', 'problem/morl/assets/pgmorl/*.json']},
     # Users supply tabular datasets separately; do not redistribute person-level
     # records through the wheel even if a local source tree contains them.
@@ -80,7 +81,8 @@ setup(
         'seaborn>=0.13,<0.14',
     ],
     extras_require={
-        'dev': ['pytest>=7,<9', 'pytest-cov>=6,<7', 'pytest-timeout>=2,<3',
+        'scuc': ['PYPOWER==5.1.21'],
+        'dev': ['PYPOWER==5.1.21', 'pytest>=7,<9', 'pytest-cov>=6,<7', 'pytest-timeout>=2,<3',
                 'build>=1,<2', 'ruff', 'PyYAML>=6,<7',
                 # Figure and table export tests in tests/test_vlmop2_psl.py.
                 'reportlab==4.4.9', 'pypdfium2==5.14.0', 'Pillow==12.3.0'],

@@ -17,3 +17,6 @@ dist/
 *.ckpt
 *.zip
 .ipynb_checkpoints/
+
+# Fixed, non-personal RTS-GMLC benchmark window
+!libmoon/problem/scuc/data/*.csv

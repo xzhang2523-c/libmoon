@@ -3,6 +3,7 @@
 from torch import Tensor
 
 from ..problem.engineering import RE_PROBLEMS
+from ..problem.scuc import SCUC_PROBLEMS, SCUCProblem
 from ..problem.many_objective import ManyObjective
 from ..problem.normalization import NormalizedSynthetic
 from ..problem.stch_set import STCH_PROBLEMS
@@ -42,6 +43,10 @@ def get_problem(problem_name, n_var=None, *, n_obj=None, normalize=None, k=None,
         raise TypeError("normalize must be a boolean")
     if k is not None and not name.startswith("WFG"):
         raise ValueError("k is only defined for WFG")
+    if name in SCUC_PROBLEMS:
+        if normalize or seed != 0:
+            raise ValueError("SCUC uses raw objectives and a fixed instance")
+        return SCUCProblem(name, n_var=n_var, n_obj=n_obj, **options)
     if name in STCH_PROBLEMS:
         if normalize:
             raise ValueError("STCH-Set has no reference front for normalization")
@@ -76,7 +81,7 @@ def get_problem(problem_name, n_var=None, *, n_obj=None, normalize=None, k=None,
     else:
         extra = {"regression": LinearRegreesion, "moogaussian": MOOGaussian}
         if name != "MOKL" and problem_name not in extra:
-            names = sorted({*SYNTHETIC_PROBLEMS, *STCH_PROBLEMS, *RE_PROBLEMS, *extra, "MOKL", "ManyObjective"})
+            names = sorted({*SCUC_PROBLEMS, *SYNTHETIC_PROBLEMS, *STCH_PROBLEMS, *RE_PROBLEMS, *extra, "MOKL", "ManyObjective"})
             raise KeyError(
                 f"Unknown problem {problem_name!r}. Available problems: {', '.join(names)}"
             )
