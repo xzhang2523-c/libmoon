@@ -31,9 +31,25 @@ a common unit-cube ``initial_design`` and physical bounds. Your callback
 receives physical coordinates. Keep the objective order and reference
 point fixed. Read ``charged``, ``failed`` and ``primary_hv`` together.
 
+* ``mobo_osd`` searches along multiple directions with independent Matérn GPs.
 * ``sobol`` provides a value-only baseline.
 * ``dirhvego``, ``psldirhvei`` and ``pslmobo`` expose the inherited methods.
 * ``qlogehvi``, ``qlognparego`` and ``smog`` require ``mobo-modern``.
+
+Batch selection with MOBO-OSD
+-----------------------------
+
+Run one adaptive batch after 20 Sobol points with the
+:doc:`MOBO-OSD example <../catalog/examples/mobo_osd>`.
+
+.. code-block:: bash
+
+   python -I examples/mobo_osd.py --budget 24 --output build/osd
+
+Set ``solver_options={"n_beta": 20, "delta": 1.96}`` in ``run_mobo`` to
+control the number of search lines and the confidence width. Each batch
+records the feasible directions, patch choices and any fallback draws in
+``result.json``. See the :doc:`hypervolume gaps <../results/mobo>`.
 
 Transfer from earlier tasks
 ---------------------------

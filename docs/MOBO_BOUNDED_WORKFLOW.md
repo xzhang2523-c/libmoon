@@ -1,5 +1,7 @@
 # Finite-query MOBO workflow
 
+For [MOBO-OSD](API_REFERENCE.md#mobo-osd), select `method="mobo_osd"`. The base dependencies suffice for this method. The commands below cover the inherited DirHV-EGO workflow.
+
 `run_bounded` reuses existing `DirHVEGOSolver`, Gaussian-process and HV components.
 It adds a query-counting NumPy vector-oracle adapter, a Sobol control, saved
 observations and timing records. This is a CPU float64 engineering workflow.

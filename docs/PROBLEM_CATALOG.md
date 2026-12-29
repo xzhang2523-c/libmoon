@@ -1,11 +1,11 @@
 # Problem catalog
 
-[49 synthetic benchmarks](#synthetic-benchmarks) · [3 STCH-Set problems](MANY_OBJECTIVE_WORKFLOW.md#stch-set) · [16 engineering benchmarks](#engineering-benchmarks) · [4 power system problems](problems/scuc.md) · [Normalization](#objective-normalization) · [Validation](#validation)
+[49 synthetic benchmarks](#synthetic-benchmarks) · [3 STCH-Set problems](MANY_OBJECTIVE_WORKFLOW.md#stch-set) · [16 engineering benchmarks](#engineering-benchmarks) · [4 power system problems](problems/scuc.md) · [4 federated problems](problems/federated.md) · [Normalization](#objective-normalization) · [Validation](#validation)
 
 Pass a name to [`get_problem`](../libmoon/util/problems.py). Synthetic and RE
-names are case-insensitive. Each row of `x` holds one design in physical
+names are case-insensitive. For the vector benchmarks, each row of `x` holds one design in physical
 coordinates. Both NumPy and PyTorch return one row per design and one column
-per objective. All 72 benchmarks minimize their objectives. The four [SCUC problems](problems/scuc.md) use raw units and support value-only evaluation.
+per objective. All 72 vector benchmarks minimize their objectives. The four [SCUC problems](problems/scuc.md) use raw units and support value-only evaluation.
 
 ```python
 import numpy as np
@@ -19,6 +19,13 @@ pf = p.get_pf()                             # full normalized reference front
 assert pf.shape == (1500, 3)
 assert np.all((0 <= pf) & (pf <= 1))
 ```
+
+## Federated multi-objective learning
+
+The four [DREAM image benchmarks](problems/federated.md) return training protocols through `get_problem`.
+They minimize one cross-entropy per task, with equal weight for each participating client.
+Use `partition` for the client indices, `losses` for differentiable task losses and `evaluate` for held-out metrics.
+See the [CPU example](../examples/federated.py) and [recorded comparison](problems/federated.md#multi-mnist-results).
 
 ## Synthetic benchmarks
 

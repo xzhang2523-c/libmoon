@@ -60,3 +60,35 @@ Please cite Julian Blank and Kalyanmoy Deb, “pymoo: Multi-Objective Optimizati
 *IEEE Access* 8 (2020), 89497–89509, [doi:10.1109/ACCESS.2020.2990567](https://doi.org/10.1109/ACCESS.2020.2990567),
 alongside the original method. The repository's [algorithm catalog](../../docs/MOEA_CATALOG.md)
 links each paper, class and source file and includes BibTeX.
+
+## MOBO-OSD
+
+Please cite Lam Ngo, Huong Ha, Jeffrey Chan and Hongyu Zhang,
+[MOBO-OSD: Batch Multi-Objective Bayesian Optimization via Orthogonal Search Directions](https://papers.neurips.cc/paper_files/paper/2025/hash/18e780ccbd60697ea4a0184f1e680660-Abstract-Conference.html),
+*NeurIPS* 38 (2025). LibMOON implements the method using NumPy and SciPy.
+The [authors' implementation](https://github.com/LamNgo1/mobo-osd/tree/114195634070ba3e111f9b25c5edd041c8c78398)
+informed the solver settings, search directions and experiment design.
+
+```text
+MIT License
+
+Copyright (c) 2025 Lam Ngo et al.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

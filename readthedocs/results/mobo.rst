@@ -10,6 +10,22 @@ With the original code's reference point, **DirHV-EGO** had the highest
 final mean on ZDT1 and RE21. **PSL-MOBO** led on VLMOP1 and VLMOP2.
 The choice of reference point changes the ranking on VLMOP2.
 
+Log HV difference
+-----------------
+
+.. figure:: ../../results/mobo/figures/log-hv-difference.png
+   :alt: Mean gap to the continuous front on four problems across five paired seeds.
+
+   Lower is better. The log axis shows the mean gap at each batch.
+   Shading covers one standard error across five seeds.
+
+With reference (1.2, 1.2), MOBO-OSD finished closest to the continuous
+front on ZDT1 and VLMOP2. DirHV-EGO led on RE21 and PSL-MOBO on VLMOP1.
+The two PSL-DirHV-EI curves separate the original and Plus updates.
+
+:download:`Vector plot (PDF) <../../results/mobo/figures/log-hv-difference.pdf>` ·
+:download:`Gaps by seed (CSV) <../../results/mobo/data/log-hv-difference.csv>`
+
 Hypervolume over the evaluation budget
 --------------------------------------
 

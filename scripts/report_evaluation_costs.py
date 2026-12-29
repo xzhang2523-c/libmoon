@@ -19,7 +19,7 @@ def main():
     audit=json.loads((out/'audit.json').read_text())
     assert audit['successful']==audit['expected']==6
     lines=['# 目标预算与实际计算调用校准','',
-        'ZDT1（10 变量）、16 个解、100 步、seed=7、float64；五条梯度路径使用 RTX 4060 CUDA，NSGA-II 使用 CPU。',
+        'ZDT1（10 变量）、16 个解、100 步、seed=7、float64；五条梯度路径使用 CUDA，NSGA-II 使用 CPU。',
         '这是带审计开销的执行器校准，不是最终评价种子的性能表。未使用 seeds 10–12 调参或 seeds 100–109 评价。',
         '13 项专项测试通过：CPU/CUDA 包装前后轨迹一致，预算超额被阻止，异常后补丁恢复，NSGA-II 整批及不足一批预算正确。','',
         '| 路径 | 目标点评价 | 目标批次 | Jacobian 构造 | autograd.grad 调用 | backward 调用 | 独立求解请求 |',

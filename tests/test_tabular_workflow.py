@@ -101,6 +101,32 @@ def data_root(tmp_path):
     return tmp_path
 
 
+@pytest.mark.parametrize("problem", ["VLMOP1", "adult"])
+def test_lora_demo_writes_relative_results(problem, data_root, tmp_path, monkeypatch):
+    import runpy
+    import sys
+    import matplotlib.pyplot as plt
+    from libmoon.model import lora_model
+
+    work = tmp_path / "demo"
+    work.mkdir()
+    monkeypatch.chdir(work)
+    args = ["lora_model", "--epoch", "1"]
+    if problem == "adult":
+        args.extend(["--problem-name", problem, "--data-root", str(data_root), "--eval-num", "3"])
+    monkeypatch.setattr(sys, "argv", args)
+    try:
+        if problem == "VLMOP1":
+            lora_model.evaluate_synthetic(None, None)
+        else:
+            runpy.run_module(lora_model.__name__, run_name="__main__")
+    finally:
+        plt.close("all")
+    folder = work / "results" / "lora" / problem
+    assert {p.name for p in folder.iterdir()} == {"res.pickle", "res.pdf", "loss.pdf"}
+    assert all(p.stat().st_size > 0 for p in folder.iterdir())
+
+
 @pytest.mark.parametrize('name,cls,feature,category', [
     ('adult', Adult, 'measurement', 'occupation'), ('credit', Credit, 'measurement', 'PAY_0'),
     ('compas', Compas, 'age', 'race')])

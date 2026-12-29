@@ -47,8 +47,7 @@ default Adam configuration. See the executable
 [public solve regressions](../tests/test_public_solve_acceptance.py) and the
 [input/output contract](API_REFERENCE.md#preference-directed-epo-and-pmgda).
 
-The bounded CUDA regressions were executed with PyTorch 2.6.0, CUDA 12.4 and an
-RTX 4060 Laptop GPU. Objective differentiation, direction combination and Adam
+The bounded CUDA regressions were executed with PyTorch 2.6.0, CUDA 12.4 on a GPU. Objective differentiation, direction combination and Adam
 operate on the decision tensor's device; the EPO LP and PMGDA LP/QP backends use
 host-side GLPK/CVXOPT, and their coefficients return to the caller's dtype/device.
 The seven saved EPO accuracy/degeneracy cases are checked through `EPOCore` on

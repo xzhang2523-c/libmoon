@@ -3,7 +3,7 @@ import torch
 from torch import nn
 
 from libmoon.solver.psl import (
-    MOSEL, PaLoRA, palora_preferences, phn_hvvs_loss, voronoi_preferences,
+    MOSEL, NeuralES, PaLoRA, palora_preferences, phn_hvvs_loss, voronoi_preferences,
 )
 
 
@@ -63,6 +63,30 @@ def test_preference_cells(m):
     assert r.min() >= 0 and r.unique(dim=0).shape == (6, m)
     if m == 2:
         assert torch.equal((6 * r[:, 0]).floor(), torch.arange(6))
+
+
+def test_neural_es_black_box_budget_and_rank_invariance():
+    model = NeuralES(2, 4, block_size=2, lower=-1, upper=1)
+    r = voronoi_preferences(3, 2)
+    calls = []
+
+    def evaluate(x):
+        assert not torch.is_grad_enabled() and not x.requires_grad
+        assert x.abs().max() <= 1
+        calls.append(len(x))
+        return torch.stack(((x + 1).square().sum(1), (x - 1).square().sum(1)), dim=1)
+
+    a = model.evolution_loss(r, evaluate, population=6, generator=torch.Generator().manual_seed(1))
+    b = model.evolution_loss(r, lambda x: 2 * evaluate(x), population=6,
+                             generator=torch.Generator().manual_seed(1))
+    assert calls == [18, 18]
+    torch.testing.assert_close(a, b)
+    a.backward()
+    assert torch.isfinite(model.head.weight.grad).all()
+    assert model.head.weight.grad.norm() > 0
+    assert model(r).shape == (3, 4)
+    with pytest.raises(ValueError):
+        NeuralES(2, 5, block_size=3)
 
 
 def test_mosel_single_pass_and_rates():

@@ -3,6 +3,7 @@
 from torch import Tensor
 
 from ..problem.engineering import RE_PROBLEMS
+from ..problem.federated import FMOL_PROBLEMS, FederatedProblem
 from ..problem.scuc import SCUC_PROBLEMS, SCUCProblem
 from ..problem.many_objective import ManyObjective
 from ..problem.normalization import NormalizedSynthetic
@@ -37,12 +38,18 @@ def get_problem(problem_name, n_var=None, *, n_obj=None, normalize=None, k=None,
     position variables and seed for RE91 noise (None for fresh draws).
     STCH-Set uses seed for the fixed instance and accepts model-specific
     options such as n_dim, n_center, n_hidden, sigma and protocol.
+    FMOL returns a training protocol with a seeded model and client partition.
     """
     name = problem_name.upper()
     if normalize is not None and type(normalize) is not bool:
         raise TypeError("normalize must be a boolean")
     if k is not None and not name.startswith("WFG"):
         raise ValueError("k is only defined for WFG")
+    if name in FMOL_PROBLEMS:
+        problem = FederatedProblem(name, seed=seed, **options)
+        if normalize or n_var is not None or (n_obj is not None and n_obj != problem.n_obj):
+            raise ValueError("FMOL uses network parameters and fixed, unnormalized task losses")
+        return problem
     if name in SCUC_PROBLEMS:
         if normalize or seed != 0:
             raise ValueError("SCUC uses raw objectives and a fixed instance")
@@ -81,7 +88,7 @@ def get_problem(problem_name, n_var=None, *, n_obj=None, normalize=None, k=None,
     else:
         extra = {"regression": LinearRegreesion, "moogaussian": MOOGaussian}
         if name != "MOKL" and problem_name not in extra:
-            names = sorted({*SCUC_PROBLEMS, *SYNTHETIC_PROBLEMS, *STCH_PROBLEMS, *RE_PROBLEMS, *extra, "MOKL", "ManyObjective"})
+            names = sorted({*FMOL_PROBLEMS, *SCUC_PROBLEMS, *SYNTHETIC_PROBLEMS, *STCH_PROBLEMS, *RE_PROBLEMS, *extra, "MOKL", "ManyObjective"})
             raise KeyError(
                 f"Unknown problem {problem_name!r}. Available problems: {', '.join(names)}"
             )

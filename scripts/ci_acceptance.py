@@ -106,6 +106,12 @@ def added_lines(diff):
 
 def change_set(base):
     if not base or base == "0" * 40:
+        # Only a true root has no incremental changes to measure. A shallow
+        # checkout can hide a parent from HEAD^, so inspect the commit itself.
+        header = subprocess.check_output(
+            ["git", "cat-file", "commit", "HEAD"]).partition(b"\n\n")[0]
+        if not any(line.startswith(b"parent ") for line in header.splitlines()):
+            return {}
         base = "HEAD^"
     if base != "HEAD^" and not re.fullmatch(r"[a-f0-9]{40}", base):
         raise ValueError("Expected a full base commit hash")

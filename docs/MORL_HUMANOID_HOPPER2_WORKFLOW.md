@@ -64,7 +64,7 @@ atol 2e-6 / rtol 2e-5 and two stochastic plus one mean-action episode each.
 The development paths used 28672 training transitions including recovery
 suffixes; independent final evaluation used 625 transitions.
 
-| Task | CPU transitions/s | RTX 4060 Laptop transitions/s | CPU / GPU |
+| Task | CPU transitions/s | GPU transitions/s | CPU / GPU |
 |---|---:|---:|---:|
 | Hopper-2 | 1047.12 | 334.66 | 3.13 |
 | Humanoid | 599.65 | 276.92 | 2.17 |

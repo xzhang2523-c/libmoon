@@ -158,6 +158,7 @@ See the [complete extension example](EXTENDING_LIBMOON.md) and
 
 | Interface | Input contract | Output interpretation |
 | --- | --- | --- |
+| [`libmoon.metrics.compute_radar_coverage(client_accuracies)`](problems/federated.md#radar-coverage) | NumPy or PyTorch matrix of shape (models, clients), entries in [0, 1], at least three equally spaced clients in a fixed order | Fraction of the all-ones polygon covered by the union of the models. Higher is better. |
 | `libmoon.metrics.preference_ray_report(objectives, preferences, *, epo_tol=1e-4, pmgda_tol=.01)` | Matching `(K, m)` finite arrays; nonnegative, nonzero objective rows; strictly positive target rays | Assigned-ray diagnostics in the original objective coordinates; not a Pareto or coverage certificate |
 | `libmoon.metrics.fairness.binary_fairness_report(logits, labels, sensitive, *, threshold=.5)` | Matching one-dimensional finite inputs; labels and groups encoded 0/1; threshold strictly between 0 and 1 | Hard-classification rates and absolute group gaps; undefined denominators remain explicitly undefined |
 
@@ -207,6 +208,32 @@ For fewer objectives than solutions, the default augments the original objective
 
 `DOMOO(bounds).fit(X, Y)` learns an offline conditional model. Use `predict(preferences)` for a particular trade-off or `select(count)` for a limited evaluation budget. The [guide](DOMOO.md) specifies the inputs, risk control, candidate pools and outputs.
 
+### MOBO-OSD
+
+Call `run_mobo` from `libmoon.solver.mobo.unified_workflow` with `method="mobo_osd"`.
+Provide a finite box, a unit-cube initial design, a physical minimization callback
+and a reference point in the original objective units. The NumPy/SciPy implementation
+uses the base dependencies. [Example](../examples/mobo_osd.py) · [Algorithm](../academic/black-box.md#mobo-osd) · [Results](../results/mobo/README.md#log-hv-difference)
+
+```bash
+python -m examples.mobo_osd --seed 1 --budget 24 --output build/osd
+```
+
+| `solver_options` key | Default | Meaning |
+| --- | ---: | --- |
+| `n_beta` | 20 | Search lines |
+| `delta` | 1.96 | Confidence half-width in posterior standard deviations |
+| `n_points` | 100 | Maximum candidates per local patch, including the representative |
+| `n_cells` | 100 | Lines for candidate pruning |
+| `cell_capacity` | 10 | Points retained per cell, including observations |
+| `maxiter` | 100 | SLSQP iteration cap per restart |
+| `fit_maxiter` | 100 | L-BFGS-B iteration cap per GP fit |
+
+Counts must be positive integers. Both line counts must be at least the objective count.
+The last batch shrinks to the remaining budget. `resume_mobo` restores the settings.
+`result.json` includes `osd_batches` with direction, candidate, fallback and GP fit diagnostics.
+If the feasible patches supply too few distinct candidates, uniform draws fill the remaining slots.
+
 ### SMOG
 
 Install the `mobo-modern` extra and run `python examples/smog.py`. Use `run_mobo` with the usual target callback, reference, bounds, output directory and query budget. Pass historical data in `solver_options` as shown below.
@@ -235,7 +262,7 @@ Source fits are cached within a run. `resume_mobo` rebuilds them deterministical
 | [stch_set_loss](../examples/stch_set.py) | Reduce a finite set of objective rows to one differentiable scalar. |
 | [select_pom](../examples/pom.py) | Select distinct indices from joint posterior samples of shape `(draws, candidates, objectives)`. |
 | [PaLoRA](../examples/palora.py) | Wrap a shared model and interpolate task-specific low-rank updates. |
-| [PHN-HVVS and MOSEL](../examples/psl_methods.py) | Use `phn_hvvs_loss` on objective rows or `MOSEL.training_loss` on a task batch. |
+| [PHN-HVVS, Neural-ES and MOSEL](../examples/psl_methods.py) | Use `phn_hvvs_loss` on objective rows, `NeuralES.evolution_loss` with a black-box callback or `MOSEL.training_loss` on a task batch. |
 | [PCD and ParetoFlow](../examples/offline_generators.py) | `fit(x, y).sample(count)` returns continuous designs using only a paired table of minimized losses. |
 
 The examples illustrate the APIs with small workloads. They do not report a

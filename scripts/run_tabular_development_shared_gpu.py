@@ -18,12 +18,12 @@ def observe_shared_gpu(output):
     observations = []
     competitors = [pid for pid in base.cuda_processes(observations) if pid != os.getpid()]
     observation = dict(observations[0], execution_policy='shared_gpu_quality_only',
-                       other_process_pids=competitors, isolated_speed_evidence=False)
+                       other_process_count=len(competitors), isolated_speed_evidence=False)
     with (output / 'gpu-observations.jsonl').open('a', encoding='utf-8') as handle:
         import json
         handle.write(json.dumps(observation) + '\n')
     if competitors:
-        print(f'Shared GPU allowed; observed other processes: {competitors}', flush=True)
+        print(f'Shared GPU allowed; observed other processes: {len(competitors)}', flush=True)
 
 
 def main():

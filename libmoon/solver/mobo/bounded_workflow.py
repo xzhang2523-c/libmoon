@@ -1,4 +1,4 @@
-"""Small CPU black-box workflow reusing DirHVEGO and recording real queries."""
+"""CPU black-box workflow with Sobol, DirHV-EGO and MOBO-OSD and recording real queries."""
 from contextlib import contextmanager
 import hashlib
 from importlib.metadata import version
@@ -117,7 +117,7 @@ def _initial_unit_design(initial_design, initial, n_var):
 
 def _contract(identity, bounds, n_obj, reference, method, seed, budget, initial, batch,
               initial_design=None, initial_observations=None, initial_source=None):
-    if method not in ('dirhvego', 'sobol'): raise ValueError('Unknown method')
+    if method not in ('dirhvego', 'sobol', 'mobo_osd'): raise ValueError('Unknown method')
     if any(type(v) is not int or v < 1 for v in (budget, initial, batch)) or initial > budget:
         raise ValueError('Invalid initial/batch/query budget')
     if initial < 2 or type(n_obj) is not int or n_obj < 2:
@@ -173,6 +173,16 @@ def _runtime(gp_recovery_policy=None):
     if gp_recovery_policy == PRECISE_POLICY:
         result['gp_longdouble_epsilon'] = str(np.finfo(np.longdouble).eps)
     return result
+
+
+def _batch_runtime(config):
+    if config['method'] != 'mobo_osd':
+        return _runtime(config.get('gp_recovery_policy'))
+    root = Path(__file__).resolve().parent
+    return dict(python=platform.python_version(), system=platform.system(),
+                packages={k: version(k) for k in ('torch', 'numpy', 'scipy', 'pymoo')},
+                implementation={f: hashlib.sha256((root/f).read_bytes()).hexdigest()
+                                for f in ('bounded_workflow.py', 'osd.py', 'osd_gp.py')})
 
 
 def _bind_gp_recovery_policy(config, policy):
@@ -279,7 +289,7 @@ def _read_checkpoint(path):
     state = envelope['state']
     if envelope.get('schema') != 'libmoon.mobo.batch_checkpoint.v1' or _digest(state) != envelope.get('sha256'):
         raise ValueError('Unsupported or corrupted MOBO checkpoint')
-    if state['runtime'] != _runtime(state['config'].get('gp_recovery_policy')):
+    if state['runtime'] != _batch_runtime(state['config']):
         raise ValueError('Checkpoint numerical runtime or implementation changed')
     journal = path.parent/'queries.jsonl'
     raw = journal.read_bytes()
@@ -306,6 +316,7 @@ def _execute(callback, config, output, *, stop_after=None, state=None, journal=N
     elapsed_before = acquisition_before = fit_seconds = 0.
     gp_policy = config.get('gp_recovery_policy')
     gp_fits = [] if state is None else list(state.get('gp_fits', []))
+    osd_batches = [] if state is None else list(state.get('osd_batches', []))
     solver = None
     if config['method'] == 'dirhvego':
         from pymoo.util.ref_dirs import get_reference_directions
@@ -337,13 +348,15 @@ def _execute(callback, config, output, *, stop_after=None, state=None, journal=N
         elapsed = elapsed_before+time.perf_counter()-started
         acquisition = acquisition_before+(solver.acquisition_seconds if solver else 0.)
         raw = oracle.journal.read_bytes()
-        current = dict(config=config, runtime=_runtime(gp_policy), completed=oracle.succeeded,
+        current = dict(config=config, runtime=_batch_runtime(config), completed=oracle.succeeded,
                        reused_initial=oracle.reused_initial,
                        x=x.tolist(), y=y.tolist(), initial_unit_design=design.tolist(),
                        sobol_generated=engine.num_generated, rng=_rng_state(), hv=hv,
                        timing=dict(elapsed_seconds=elapsed, oracle_seconds=oracle.seconds,
                                    acquisition_seconds=acquisition, fit_seconds=fit_seconds),
                        journal=dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()), parent_checkpoint_sha256=parent)
+        if config['method'] == 'mobo_osd':
+            current['osd_batches'] = osd_batches
         if gp_policy is not None:
             current['gp_fits'] = gp_fits
         _atomic_json(output/'checkpoint.json', dict(schema='libmoon.mobo.batch_checkpoint.v1', state=current, sha256=_digest(current)))
@@ -360,6 +373,8 @@ def _execute(callback, config, output, *, stop_after=None, state=None, journal=N
                       status='complete' if oracle.succeeded==config['budget'] else 'paused_at_query_batch_boundary',
                       remaining=config['budget']-oracle.attempted, checkpoint='checkpoint.json',
                       parent_checkpoint_sha256=parent)
+        if config['method'] == 'mobo_osd':
+            report['osd_batches'] = osd_batches
         if gp_policy is not None:
             report['gp_recovery_policy'] = gp_policy
         _atomic_json(output/'result.json', report)
@@ -370,6 +385,18 @@ def _execute(callback, config, output, *, stop_after=None, state=None, journal=N
         if oracle.succeeded == 0:
             unit = design
             new_x = torch.from_numpy(oracle.lbound)+(torch.from_numpy(oracle.ubound-oracle.lbound)*unit)
+        elif config['method'] == 'mobo_osd':
+            from .osd import propose
+            step_start = time.perf_counter()
+            span = oracle.ubound - oracle.lbound
+            count = min(config['batch'], config['budget'] - oracle.succeeded)
+            unit, diagnostics = propose((x - oracle.lbound) / span, y, config['reference'],
+                                        count, config['solver_options'], [config['seed'], len(x)])
+            fit_time = diagnostics.pop('fit_seconds')
+            fit_seconds += fit_time
+            acquisition_before += time.perf_counter() - step_start - fit_time
+            osd_batches.append(dict(start=len(x), **diagnostics))
+            new_x = torch.from_numpy(np.clip(oracle.lbound + span * unit, oracle.lbound, oracle.ubound))
         elif solver is None:
             count = min(config['batch'], config['budget']-oracle.succeeded)
             unit = engine.draw(count).to(torch.float64)
@@ -412,7 +439,7 @@ def _execute(callback, config, output, *, stop_after=None, state=None, journal=N
 def run_bounded(callback, *, identity, bounds, n_obj, reference, output,
                 method='dirhvego', seed=23, budget=12, initial=6, batch=2, stop_after=None,
                 initial_design=None, initial_observations=None, initial_source=None,
-                gp_recovery_policy=None):
+                gp_recovery_policy=None, solver_options=None):
     """Run up to the total budget or pause at a complete query-batch boundary.
 
     A checkpoint saves observations, the original contract, CPU RNGs and Sobol
@@ -426,6 +453,11 @@ def run_bounded(callback, *, identity, bounds, n_obj, reference, output,
     config = _contract(identity, bounds, n_obj, reference, method, seed, budget, initial, batch,
                        initial_design=initial_design, initial_observations=initial_observations,
                        initial_source=initial_source)
+    if method == 'mobo_osd':
+        from .osd import options
+        config['solver_options'] = options(solver_options, n_obj)
+    elif solver_options is not None:
+        raise ValueError('Bounded methods use their recorded fixed solver options')
     _bind_gp_recovery_policy(config, gp_recovery_policy)
     with _local_randomness():
         return _execute(callback, config, output, stop_after=stop_after)
@@ -445,6 +477,9 @@ def resume_bounded(callback, checkpoint, *, identity, bounds, n_obj, reference, 
     expected = _contract(identity, bounds, n_obj, reference, c['method'], c['seed'], c['budget'],
                          c['initial'], c['batch'], initial_design=c.get('initial_unit_design'),
                          initial_observations=c.get('initial_observations'), initial_source=c.get('initial_source'))
+    if c['method'] == 'mobo_osd':
+        from .osd import options
+        expected['solver_options'] = options(c['solver_options'], n_obj)
     _bind_gp_recovery_policy(expected, c.get('gp_recovery_policy'))
     if c != expected: raise ValueError('Resume oracle contract mismatch')
     with _local_randomness():

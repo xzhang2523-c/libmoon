@@ -41,6 +41,21 @@ def test_new_skip_requires_review(tmp_path):
     assert data["skips"] == {"CUDA": 1}
 
 
+@pytest.mark.parametrize("base", [None, "0" * 40])
+def test_change_set_without_explicit_base(monkeypatch, base):
+    def git(command, **kwargs):
+        if command[1] == "cat-file":
+            return header + b"\n\nparent mentioned in commit message"
+        assert command[1] == "diff" and "HEAD^" in command
+        return "+++ b/libmoon/x.py\n@@ -0,0 +1 @@\n+x\n"
+
+    monkeypatch.setattr(gate.subprocess, "check_output", git)
+    header = b"tree " + b"1" * 40
+    assert gate.change_set(base) == {}
+    header += b"\nparent " + b"2" * 40
+    assert gate.change_set(base) == {"libmoon/x.py": {1}}
+
+
 def test_changed_lines_match_git_hunks_including_deletions():
     diff = """diff --git a/libmoon/x.py b/libmoon/x.py
 --- a/libmoon/x.py

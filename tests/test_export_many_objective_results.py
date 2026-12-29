@@ -93,7 +93,7 @@ def test_successful_subset_statistics_cannot_be_exported():
 
 def test_local_path_in_failure_rejects_portable_export():
     result, protocol, identities = inputs('algorithm_error')
-    next(s for s in result['slots'] if s['status'] == 'algorithm_error')['error'] = r'C:\Users\private\result.json'
+    next(s for s in result['slots'] if s['status'] == 'algorithm_error')['error'] = r'C:\example\result.json'
     with pytest.raises(ValueError, match='absolute path'):
         build(result, protocol, identities)
 

@@ -157,8 +157,7 @@ formal benchmark or a claim that a requested loss ray has been reached.
 
 The existing 1024 author-training rows and 256 training-side validation rows
 were reused unchanged. Seed 317, the paired author-network initialization,
-batch size 256 and every epoch order were fixed across eight serial RTX 4060
-Laptop paths. Each completed 32 epochs / 128 updates:
+batch size 256 and every epoch order were fixed across eight serial CUDA runs. Each completed 32 epochs / 128 updates:
 
 | Method | Qualified inputs |
 |---|---|
@@ -181,7 +180,7 @@ size. The following matches updates 9--32, after eight warmup updates. Rates
 include the measured update path and its checks, and exclude process/data
 startup, checkpoint export and the logging callback.
 
-| Method / input | Single CPU thread, samples/s | RTX 4060, samples/s | GPU/CPU throughput |
+| Method / input | Single CPU thread, samples/s | GPU, samples/s | GPU/CPU throughput |
 |---|---:|---:|---:|
 | LS weights `[.2,.8]` | 3795 | 3218 | 0.85 |
 | EPO ray `[.5,.5]` | 2542 | 2001 | 0.79 |

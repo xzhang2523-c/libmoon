@@ -45,7 +45,7 @@ def render(quality_path,cost_path,output):
               '## 完整结果入口','',f'- [质量及配对比较]({quality_path.with_name("README.md").resolve().as_posix()})',
               f'- [目标、梯度与辅助求解调用量]({cost_path.with_name("README.md").resolve().as_posix()})','']
     if quality.get('external_interruptions'):
-        lines+=['存在用户确认的桌面更新中断：保留原始记录后同配置补跑，未按结果择优。中断丢失的计算量未知；调用量表仅覆盖有记录的尝试。','']
+        lines+=['发生外部中断：保留原始记录后同配置补跑，未按结果择优。中断丢失的计算量未知；调用量表仅覆盖有记录的尝试。','']
     lines += ['来源文件 SHA-256：',f'- quality: `{hashlib.sha256(quality_path.read_bytes()).hexdigest()}`',
               f'- cost: `{hashlib.sha256(cost_path.read_bytes()).hexdigest()}`','']
     if output.exists():raise FileExistsError('保留既有概览；使用新输出路径')

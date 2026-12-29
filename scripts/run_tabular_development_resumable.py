@@ -49,7 +49,7 @@ def main():
         for path in extension_files:
             shutil.copy2(path,archive/path.name)
         amendment = dict(created_at=base.now(),worker_pid=os.getpid(),reason=args.reason,
-            authorization='User requested interruption recovery and epoch-boundary continuation.',
+            authorization='Resume interrupted training from an epoch boundary.',
             base_protocol_digest=base.digest(protocol),extension_sha256=extension_hashes,
             policy='shared_gpu_epoch_boundary_resume',isolated_speed_evidence=False,
             timing='Interrupted total elapsed time remains unknown; segment times are separate.',

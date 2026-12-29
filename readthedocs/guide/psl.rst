@@ -52,5 +52,5 @@ Training options
 
 :doc:`PaLoRA <../catalog/examples/palora>` mixes low-rank adapters for a
 shared model. The :doc:`PSL examples <../catalog/examples/psl_methods>`
-show a hypervolume loss with Voronoi preferences and a single-pass
-MOSEL update.
+show a hypervolume loss with Voronoi preferences, a black-box Neural-ES
+update and a single-pass MOSEL update.

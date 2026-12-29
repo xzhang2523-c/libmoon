@@ -128,6 +128,30 @@ $$
 
 对每次联合后验采样，比较基线最佳标量损失与加入候选后的最佳值，再对正改进取期望并在对数域求解。基线值也随采样变化。具体归一化、平滑和顺序批选择由 BoTorch 后端完成。
 
+## MOBO-OSD
+
+[NeurIPS 2025](https://papers.neurips.cc/paper_files/paper/2025/hash/18e780ccbd60697ea4a0184f1e680660-Abstract-Conference.html) · [Authors' code](https://github.com/LamNgo1/mobo-osd) · [LibMOON implementation](../libmoon/solver/mobo/osd.py) · [Example](../examples/mobo_osd.py)
+
+Ngo, Ha, Chan and Zhang propose batches along search lines through an approximation of the convex hull of individual minima. For minimization, standardize the observations for each objective. Write $l,h$ for their componentwise minima and maxima. The anchors are $l+(h_i-l_i)e_i$. Each simplex weight vector gives a convex combination $u$ of the anchors. The quasi-normal is $n=(l-h)/\|l-h\|_2$ for a nonzero range.
+
+Let $\mu,\sigma$ denote the independent GP posterior means and latent standard deviations. For each origin, solve the constrained projection problem
+
+$$
+\max_{x\in[0,1]^d}\lambda(x),\qquad
+\lambda(x)=n^\top(\mu(x)-u),\qquad
+|\mu_i(x)-u_i-\lambda(x)n_i|\leq\delta\sigma_i(x).
+$$
+
+Among feasible restarts, maximize exclusive hypervolume contribution in the two coordinates $(-\lambda,\|\mu-u-\lambda n\|_2)$. Linearizing the box-constrained KKT conditions yields local tangent directions. Perturb the representative along those directions, then keep high projections in each line's cell.
+
+For each batch slot choose a candidate $x$ from a least-used available patch by maximizing
+
+$$
+HV(Y\cup\{\mu(x)\};r)-HV(Y;r).
+$$
+
+Append the posterior mean as a temporary observation and refit before choosing the next slot. These Kriging Believer predictions never enter the reported front.
+
 ## SMOG
 
 [论文](https://arxiv.org/abs/2601.22131v2) · [实现](../libmoon/solver/mobo/smog.py) · [正弦函数示例](../examples/smog.py) · [接口](../docs/API_REFERENCE.md#smog)

@@ -29,7 +29,7 @@ This repository, and the associated data has been developed to facilitate Produc
 
 ## Setup
 ```bash
-git clone git@github.com:GridMod/RTS-GMLC.git
+git clone https://github.com/GridMod/RTS-GMLC.git
 cd RTS-GMLC
 git submodule init
 git submodule update

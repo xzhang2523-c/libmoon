@@ -177,7 +177,7 @@ def main():
         hashes={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in protected}
         write(folder/'policy.json',dict(created_at=now(),source_sha256=hashes,
             max_restarts=3,backoff_seconds=60,retry_recorded_errors=False,
-            authorization='User requested automatic restart after experiment crashes.',
+            authorization='Restart interrupted jobs under the configured recovery policy.',
             scope='Current Windows session; no boot or login task; no forced worker termination'))
         # Covers the gap after a crashed worker releases its own power requests.
         # This request is released when the supervisor completes or stops.

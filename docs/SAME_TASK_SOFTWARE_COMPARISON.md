@@ -97,7 +97,7 @@ learning rules are supplied by MORL-Baselines, not a newly invented GPI method.
 
 ## Measured CPU overhead
 
-AMD Ryzen 9 8945HS, local WSL2 Linux, Python 3.11.17, Torch 2.6.0+cpu,
+Linux CPU, Python 3.11.17, Torch 2.6.0+cpu,
 NumPy 1.26.4, SciPy 1.14.1. Recorded Torch, NumPy and SciPy native pools were one
 thread: primary pool metadata exists for 23/24 workers and recovery metadata
 for 24/24. The repaired qLogEHVI reporter has no measured pool metadata.
@@ -204,8 +204,8 @@ CUDA matrix or establish new hosted-CI status.
 
 ### CUDA failure-input recovery
 
-A subsequent Windows check used the same installed candidate package on an
-RTX 4060 Laptop GPU, with Python 3.11.9, Torch 2.6.0+cu124 and NumPy 1.26.4.
+A subsequent Windows check used the same installed candidate package on a
+CUDA GPU, with Python 3.11.9, Torch 2.6.0+cu124 and NumPy 1.26.4.
 Nine selected checks passed: the HV1/HV2 failed-objective cases now exercise
 both CPU and CUDA, alongside the existing two-/three-objective HV2 controls.
 Each failure case performs a real parameter-changing update, records the

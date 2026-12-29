@@ -66,7 +66,7 @@ def check_gpu(output):
     with (output / 'gpu-observations.jsonl').open('a', encoding='utf-8') as handle:
         handle.write(json.dumps(observations[0]) + '\n')
     if competitors:
-        raise RuntimeError(f'Other GPU compute processes present: {competitors}')
+        raise RuntimeError(f'Other GPU compute processes present: {len(competitors)}')
 
 
 def freeze(output):

@@ -246,6 +246,18 @@ $$
 
 `phn_hvvs_loss` 计算最小化目标的精确超体积，适合少量目标和小批次。令 $x_i=h_\theta(r_i)$ 就能训练超网络。直接优化各行 $x_i$ 是有限解集扩展，此时没有可供新偏好查询的网络。
 
+## Neural-ES
+
+[Lu 等，NeurIPS 2025](https://papers.nips.cc/paper_files/paper/2025/hash/fa7b618cb7f8b35ba06e9418c2cd1c1c-Abstract-Conference.html) · [示例](../examples/psl_methods.py)
+
+`NeuralES` 使用 GRU 读取偏好和已采样的决策块，预测每一块的均值、尺度和秩一校正向量。
+
+$$
+x_i=m_i+\sigma_i(z_i+u_i v_i),\quad z_i\sim\mathcal N(0,I),\quad u_i\sim\mathcal N(0,1).
+$$
+
+每个偏好独立排序，按 $w_j=\log(\lfloor\lambda/2\rfloor+1/2)-\log j$ 加权论文式 11 的自然梯度。`evolution_loss` 返回用于反向传播的代理标量。每次训练使用 $N\lambda$ 次黑盒评估，无需对目标求导。推理使用条件均值，提供上下界时用 sigmoid 映射到箱内。
+
 ## MOSEL
 
 [Celik 等，NeurIPS 2026](https://arxiv.org/abs/2610.06397) · [示例](../examples/psl_methods.py)

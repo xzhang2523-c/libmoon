@@ -52,7 +52,7 @@ Use the nearest available reinforcement area for $z_1$ and exclude $z_2=0$.
 
 $$
 \begin{aligned}
-x_{1}&=\operatorname{nearest}(z_{1}) \\
+x_{1}&=\mathrm{nearest}(z_{1}) \\
 f_{1}&=29.4\,x_{1}+0.6\,x_{2}\,x_{3} \\
 c_{1}&=x_{1}\,x_{3}-7.735\,\frac{x_{1}^{2}}{x_{2}}-180 \\
 c_{2}&=4-\frac{x_{3}}{x_{2}} \\
@@ -76,8 +76,8 @@ The first two variables count thickness increments of $1/16$.
 
 $$
 \begin{aligned}
-x_{1}&=0.0625\,\operatorname{round}(z_{1}) \\
-x_{2}&=0.0625\,\operatorname{round}(z_{2}) \\
+x_{1}&=0.0625\,\mathrm{round}(z_{1}) \\
+x_{2}&=0.0625\,\mathrm{round}(z_{2}) \\
 f_{1}&=0.6224\,x_{1}\,x_{3}\,x_{4}+1.7781\,x_{2}\,x_{3}^{2} \\
 &\quad +3.1661\,x_{1}^{2}\,x_{4}+19.84\,x_{1}^{2}\,x_{3} \\
 c_{1}&=x_{1}-0.0193\,x_{3} \\
@@ -149,8 +149,8 @@ Round the coil count and snap the wire diameter to the nearest available gauge.
 
 $$
 \begin{aligned}
-x_{1}&=\operatorname{round}(z_{1}) \\
-x_{3}&=\operatorname{nearest}(z_{3}) \\
+x_{1}&=\mathrm{round}(z_{1}) \\
+x_{3}&=\mathrm{nearest}(z_{3}) \\
 f_{1}&=\frac{\pi^{2}\,x_{2}\,x_{3}^{2}\,\left(x_{1}+2\right)}{4} \\
 \mathrm{Cf}&=\frac{4\,\frac{x_{2}}{x_{3}}-1}{4\,\frac{x_{2}}{x_{3}}-4} \\
 &\quad +\frac{0.615\,x_{3}}{x_{2}} \\
@@ -352,7 +352,7 @@ Round the third variable to an integer tooth count.
 
 $$
 \begin{aligned}
-x_{3}&=\operatorname{round}(z_{3}) \\
+x_{3}&=\mathrm{round}(z_{3}) \\
 f_{1}&=0.7854\,x_{1}\,x_{2}^{2}\,\left(\frac{10\,x_{3}^{2}}{3}+14.933\,x_{3}-43.0934\right) \\
 &\quad -1.508\,x_{1}\,\left(x_{6}^{2}+x_{7}^{2}\right) \\
 &\quad +7.477\,\left(x_{6}^{3}+x_{7}^{3}\right) \\
@@ -406,10 +406,10 @@ Round all four gear tooth counts to integers.
 
 $$
 \begin{aligned}
-x_{1}&=\operatorname{round}(z_{1}) \\
-x_{2}&=\operatorname{round}(z_{2}) \\
-x_{3}&=\operatorname{round}(z_{3}) \\
-x_{4}&=\operatorname{round}(z_{4}) \\
+x_{1}&=\mathrm{round}(z_{1}) \\
+x_{2}&=\mathrm{round}(z_{2}) \\
+x_{3}&=\mathrm{round}(z_{3}) \\
+x_{4}&=\mathrm{round}(z_{4}) \\
 f_{1}&=\left|6.931-\frac{x_{3}}{x_{1}}\,\frac{x_{4}}{x_{2}}\right| \\
 f_{2}&=\max_{j=1,\ldots,4} x_j
 \end{aligned}

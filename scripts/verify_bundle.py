@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import re
 from pathlib import Path, PurePosixPath
 import tarfile
 import zipfile
@@ -73,8 +74,18 @@ def main():
             check(wheel.read(name) == checkout(name), f"Wheel mismatch for {name}")
         licenses = [n for n in names if n.endswith("/LICENSE")]
         check(len(licenses) == 1 and wheel.read(licenses[0]) == checkout("LICENSE"), "License")
+    # Check the files actually delivered to readers. Never echo matched private data.
+    for path in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
+        markdown = path.read_text(encoding="utf-8")
+        check(r"\operatorname{" not in markdown, f"GitHub-incompatible math in {path.name}")
+        check(not re.search(r"(?i)(?:ssh|scp)\s+-p\s+\d+|root@[\d.]|"
+                            r"\b[A-Z]:[\\/]+Users[\\/]+|(?<![\w./])/(?:home|Users|root)/[^/\s]+/",
+                            markdown), f"Check contact or machine-specific details in {path.name}")
     required = files | {"README.md", "LICENSE", "setup.py", "MANIFEST.in", "pyproject.toml",
-                        "pytest.ini", "requirements-ci.txt", "docs/figures/scuc-front.png"}
+                        "pytest.ini", "requirements-ci.txt", "docs/figures/scuc-front.png",
+                        "docs/figures/fmol-multimnist.png", "docs/figures/fmol-multi-radar.png",
+                        "docs/figures/many-objective-radar.png", "docs/figures/fmol-mixed-radar.png",
+                        "docs/figures/fmol-cifar-radar.png"}
     for folder in ("academic", "docs", "results", "scripts", "examples", "tests", "constraints", "research"):
         for p in (ROOT / folder).rglob("*"):
             # MANIFEST.in ships result reports and JSON, leaving raw run arrays in the checkout.

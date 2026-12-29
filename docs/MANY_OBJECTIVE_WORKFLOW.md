@@ -1,5 +1,7 @@
 # Many-objective problems
 
+[Compare MosT and STCH-Set on 100 Multi-MNIST clients](problems/many-objective-radar.md) · [Radar coverage](problems/federated.md#radar-coverage)
+
 Use `ManyObjective` for DTLZ1–7, MaF1–15, WFG1–9 and [STCH-Set](#stch-set) with three or more objectives.
 Each row of the input is a decision vector. The output has one column per
 objective. NumPy arrays and differentiable PyTorch tensors are supported.

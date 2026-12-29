@@ -1,11 +1,10 @@
 """Real-data CUDA budget calibration, serialized against the synthetic grid."""
 import argparse
-import csv
 from contextlib import ExitStack
 import hashlib
 import json
 import os
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 import subprocess
 import time
 from unittest.mock import patch
@@ -46,23 +45,20 @@ def storage(folder):
                              for p in sorted(folder.glob('epoch-*'))})
 
 
-def is_codex_desktop(name):
-    parts=PureWindowsPath(name.strip()).parts
-    return (len(parts)==6 and parts[0].lower()=='c:\\' and parts[1].lower()=='program files'
-            and parts[2].lower()=='windowsapps' and parts[3].startswith('OpenAI.Codex_')
-            and parts[3].endswith('__2p2nqsd0c76g0') and parts[4:]==('app','ChatGPT.exe'))
-
-
 def cuda_processes(observations=None):
-    result=subprocess.run(['nvidia-smi','--query-compute-apps=pid,process_name','--format=csv,noheader,nounits'],
-                          capture_output=True,text=True,check=True)
-    rows=[]
-    for row in csv.reader(result.stdout.splitlines(),skipinitialspace=True):
-        if not row:continue
-        if len(row)!=2 or not row[0].strip().isdigit():raise RuntimeError('Unrecognized NVIDIA process row')
-        rows.append(dict(pid=int(row[0]),name=row[1].strip(),desktop=is_codex_desktop(row[1])))
-    if observations is not None:observations.append(dict(time_unix=time.time(),processes=rows))
-    return sorted({row['pid'] for row in rows if not row['desktop']})
+    """Check all compute PIDs without collecting executable paths."""
+    result = subprocess.run(['nvidia-smi', '--query-compute-apps=pid', '--format=csv,noheader,nounits'],
+                            capture_output=True, text=True, check=True)
+    pids = set()
+    for line in result.stdout.splitlines():
+        if not line.strip():
+            continue
+        if not line.strip().isdigit():
+            raise RuntimeError('Unrecognized NVIDIA process row')
+        pids.add(int(line))
+    if observations is not None:
+        observations.append(dict(time_unix=time.time(), process_count=len(pids)))
+    return sorted(pids)
 
 
 def calibrate(output, *, epochs=2):
@@ -70,7 +66,7 @@ def calibrate(output, *, epochs=2):
     if not torch.cuda.is_available():raise RuntimeError('CUDA required')
     observations=[]
     competitors=[pid for pid in cuda_processes(observations) if pid!=os.getpid()]
-    if competitors:raise RuntimeError(f'Other CUDA compute processes present: {competitors}')
+    if competitors:raise RuntimeError(f'Other CUDA compute processes present: {len(competitors)}')
     output=Path(output);output.mkdir(parents=True,exist_ok=False)
     torch.set_num_threads(1);torch.use_deterministic_algorithms(True)
     torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
@@ -88,7 +84,7 @@ def calibrate(output, *, epochs=2):
                   source_sha256=hashes,preflight_sha256=hashlib.sha256(preflight_path.read_bytes()).hexdigest(),
                   torch_version=torch.__version__,cuda_version=torch.version.cuda,gpu=torch.cuda.get_device_name(),
                   competitor_check='nvidia-smi compute PIDs before calibration and before/after each trial',
-                  desktop_policy='Packaged OpenAI.Codex ChatGPT.exe may remain; all observed processes saved. Local desktop budget estimate, not isolated speed benchmark.',
+                  process_policy='Check all compute PIDs and record only the count.',
                   audit_policy='complete_same_device_replay_measured_separately')
     digest=hashlib.sha256(json.dumps(protocol,sort_keys=True).encode()).hexdigest()
     write(output/'protocol.json',protocol)

@@ -3,17 +3,22 @@ import pytest
 import scripts.calibrate_tabular_costs as calibration
 
 
-def test_only_packaged_codex_desktop_exempted(monkeypatch):
-    desktop=r'C:\Program Files\WindowsApps\OpenAI.Codex_26.924.1866.0_x64__2p2nqsd0c76g0\app\ChatGPT.exe'
-    assert calibration.is_codex_desktop(desktop)
-    for other in [r'C:\temp\ChatGPT.exe',r'C:\Python\python.exe',desktop.replace('OpenAI.Codex_','Other_')]:
-        assert not calibration.is_codex_desktop(other)
+def test_gpu_process_reports_have_no_paths_or_pids(monkeypatch):
     class Result:
-        stdout=f'41236, {desktop}\n123, C:\\Python\\python.exe\n'
-    monkeypatch.setattr(calibration.subprocess,'run',lambda *a,**k:Result())
-    observations=[]
-    assert calibration.cuda_processes(observations)==[123]
-    assert len(observations[0]['processes'])==2
+        stdout = '123\n456\n123\n'
+
+    def query(command, **kwargs):
+        assert '--query-compute-apps=pid' in command
+        return Result()
+
+    monkeypatch.setattr(calibration.subprocess, 'run', query)
+    observations = []
+    assert calibration.cuda_processes(observations) == [123, 456]
+    assert set(observations[0]) == {'time_unix', 'process_count'}
+    assert observations[0]['process_count'] == 2
+    Result.stdout = 'unknown\n'
+    with pytest.raises(RuntimeError, match='Unrecognized'):
+        calibration.cuda_processes()
 
 
 @pytest.mark.parametrize('fail',[False,True])

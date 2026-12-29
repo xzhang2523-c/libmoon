@@ -11,9 +11,8 @@ from pathlib import Path
 import numpy as np
 
 from .bounded_workflow import _contract, resume_bounded, run_bounded
-from .upstream_workflow import run_upstream
 
-BOUNDED = ('sobol', 'dirhvego')
+BOUNDED = ('sobol', 'dirhvego', 'mobo_osd')
 UPSTREAM = ('psldirhvei', 'pslmobo')
 BOTORCH = ('qlogehvi', 'qlognparego', 'smog')
 
@@ -63,6 +62,9 @@ def run_mobo(callback, *, method, identity, bounds, n_obj, reference, output,
     externally supplied rows are not silently counted as Sobol-generated rows.
     Explicit GP recovery is supported for the inherited GP-based methods and remains bound on resume;
     individual policies can impose narrower problem contracts.
+    For 'mobo_osd', solver_options can set n_beta, delta, n_points,
+    n_cells, cell_capacity, maxiter and fit_maxiter. The callback receives physical
+    designs in batches, including a shorter last batch when needed.
     For 'smog', pass solver_options={"meta_tasks": [{"unit_x": X, "y": Y}, ...]}.
     Source tasks use the same coordinates and objective order as the target.
     Their historical observations are saved in the checkpoint and cost no target queries.
@@ -83,10 +85,10 @@ def run_mobo(callback, *, method, identity, bounds, n_obj, reference, output,
                   initial_design=design, stop_after=stop_after, method=method,
                   initial_observations=initial_observations, initial_source=initial_source)
     if method in BOUNDED:
-        if solver_options is not None:
-            raise ValueError('Bounded methods use their recorded fixed solver options')
-        native = run_bounded(callback, **common, gp_recovery_policy=gp_recovery_policy)
+        native = run_bounded(callback, **common, gp_recovery_policy=gp_recovery_policy,
+                             solver_options=solver_options)
     elif method in UPSTREAM:
+        from .upstream_workflow import run_upstream
         native = run_upstream(callback, **common, solver_options=solver_options,
                               gp_recovery_policy=gp_recovery_policy)
     else:
@@ -113,6 +115,7 @@ def resume_mobo(callback, checkpoint, *, identity, bounds, n_obj, reference,
                                 n_obj=n_obj, reference=reference, output=output,
                                 stop_after=stop_after)
     elif method in UPSTREAM and envelope.get('schema') == 'libmoon.upstream_mobo.v1':
+        from .upstream_workflow import run_upstream
         native = run_upstream(callback, identity=identity, bounds=bounds, n_obj=n_obj,
             reference=reference, output=output, seed=config['seed'], budget=config['budget'],
             batch=config['batch'], initial=config['initial'],

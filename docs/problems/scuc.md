@@ -2,7 +2,7 @@
 
 [Problems](../../README.md#problems) · [Catalog](../PROBLEM_CATALOG.md) · [LibMOON example](../../examples/scuc.py) · [Results](#libmoon-results)
 
-Select carbon prices for a mixed-integer dispatch model. Each candidate produces a schedule with hourly generator commitments, active power, reserves and preventive DC line contingency checks. Minimize both outputs. The first objective is operating cost in USD, excluding the carbon charge. The second is either CO₂ in metric tonnes or elapsed solver time in seconds.
+Select carbon prices for a mixed-integer dispatch model. Each candidate produces a schedule with hourly generator commitments, active power, reserves and preventive DC line contingency checks. For a policy $x\in[0,1]^d$, minimize $(C(x),E(x))$ or, for the speed benchmark, $(C(x),T(x))$. Here $C$ is operating cost in USD excluding the carbon charge, $E$ is CO₂ in metric tonnes and $T$ is elapsed solver time in seconds.
 
 | Problem | Variables | Buses | Horizon | Second objective |
 | --- | ---: | ---: | ---: | --- |
@@ -13,7 +13,7 @@ Select carbon prices for a mixed-integer dispatch model. Each candidate produces
 
 ## Getting started
 
-From the repository root, run `python -m pip install -e ".[value-only-ea,scuc]"` or install the bundled wheel with `python -m pip install "packages/libmoon-0.2.2-py3-none-any.whl[value-only-ea,scuc]"`. Inputs are real vectors in the unit box. A batch of N designs returns an N × 2 array or tensor in raw units. Use derivative-free optimizers. Each evaluation runs HiGHS on CPU and may require multiple solves. Tensors requiring gradients are rejected.
+Install the examples from this checkout with `pip install -e ".[value-only-ea,scuc]"`. A batch of N designs returns an N × 2 array or tensor in raw units. Use derivative-free optimizers. Each evaluation runs HiGHS on CPU and may require multiple solves. Tensors requiring gradients are rejected.
 
 ```python
 import numpy as np

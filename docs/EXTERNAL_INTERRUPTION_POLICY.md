@@ -1,11 +1,8 @@
 # External interruptions and retries
 
-User instruction, 2026-09-26: desktop restarts/updates and comparable special
-external interruptions may be retried or completed. The requirement is to avoid
-selecting attempts by favorable results, not to discard a planned experiment
-merely because the application hosting it restarted.
-
-For this project:
+After an external interruption, resume or retry the original run under the
+same protocol. Keep the full attempt history so results cannot be selected
+based on performance.
 
 - Verify whether the original process still exists before starting another.
 - Preserve the interrupted directory, identity and all available evidence.
@@ -18,9 +15,6 @@ For this project:
 - Report missing interrupted compute as unknown, not zero. Completed-attempt
   cost summaries do not account for unrecorded work lost in the interruption.
 
-For synthetic-evaluation-v1, the user identified the interruption after 205
-completed jobs as a ChatGPT desktop update/restart. DTLZ2/MGDA/seed 105 had only
-started.json. That original directory was preserved under
-benchmarks/formal-synthetic-evaluation/interruptions, and the authorized retry is
-recorded in external-interruptions.json. Original protocol/source archives are
-unchanged; this document and the ledger record the retry-policy amendment.
+In the synthetic evaluation, an external interruption affected DTLZ2/MGDA
+at seed 105 after 205 completed jobs. The original attempt had only a start
+record. Its retry used the same configuration and was recorded separately.

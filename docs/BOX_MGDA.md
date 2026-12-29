@@ -129,7 +129,7 @@ therefore not a replacement for the total evaluation counter.
 `scripts/benchmark_box_mgda.py` reuses the round 6 baseline protocol and verifies
 its frozen files first. The same ZDT1(10 variables)/VLMOP2(2 variables), seeds
 0/1/2, eight starting points, float64, HV reference (1.1,1.1) and 1001-point
-analytic front are used. All optimization ran on RTX 4060 in `.venv-cuda`.
+analytic front are used. All optimization ran on a CUDA GPU.
 
 Two initial multipliers were fixed before seeing results: 0.01 as a same-number
 control against the old Adam lr, and 1 as the feasible-direction default. Both

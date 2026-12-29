@@ -111,7 +111,7 @@ Use a new output directory for a new run. The actual final evidence is
 `build/benchmarks/dominance-refinement-v2`: frozen parent links/hashes, protocol,
 installed code snapshot, executed runner, environment, every objective trial,
 accepted-state certificates, failure records, costs and metrics. All optimization
-used the RTX 4060, CUDA Torch 2.6.0 and float64. HV uses (1.1,1.1); IGD+ uses the
+used PyTorch 2.6.0 with CUDA and float64. HV uses (1.1,1.1); IGD+ uses the
 same 1001-point analytic front and independent metric checks as previous rounds.
 
 Mean metrics across three seeds (full precision in `results.json`):

@@ -189,6 +189,7 @@ class SimplePSLLoRAModel(torch.nn.Module):
         return variable
 
     def optimize(self, problem, epoch):
+        self.problem = problem
         loss_arr = []
         loss_history = []
         for epoch_idx in tqdm(range(epoch)):
@@ -230,7 +231,7 @@ def evaluate_synthetic(problem, model):
     objective_np, variable_np = psl_model.evaluate(uniform_prefs)
     plt.scatter(objective_np[:, 0], objective_np[:, 1])
 
-    folder_name = os.path.join('./Output/psl_lora', problem.problem_name)
+    folder_name = os.path.join("results", "lora", problem.problem_name)
     os.makedirs(folder_name, exist_ok=True)
     res = {}
     res['y'] = objective_np
@@ -254,17 +255,19 @@ if __name__ == '__main__':
     parser.add_argument('--step-size', type=float, default=1e-3)
     parser.add_argument('--n-obj', type=int, default=2)
     parser.add_argument('--problem-name', type=str, default='adult')
+    parser.add_argument('--data-root', help='Directory containing the tabular datasets')
     parser.add_argument('--solver-name', type=str, default='agg_mtche')
 
     args = parser.parse_args()
     psl_model = MTLPSLLoRAModel(problem_name=args.problem_name, step_size=args.step_size,
-                                batch_size=args.batch_size, solver_name=args.solver_name)
+                                batch_size=args.batch_size, solver_name=args.solver_name,
+                                data_root=args.data_root)
     print('Training...')
     history = psl_model.optimize(epoch=args.epoch)
     print('Evaluating...')
     uniform_prefs = get_uniform_pref(n_prob=args.eval_num, n_obj=psl_model.n_obj)
     eval_res = psl_model.evaluate(uniform_prefs)
-    folder_name = os.path.join('./Output/psl_lora', args.problem_name)
+    folder_name = os.path.join("results", "lora", args.problem_name)
     os.makedirs(folder_name, exist_ok=True)
 
     res = {}

@@ -41,8 +41,8 @@ minibatch sampler boundaries match between backends.
 
 | Hardware / execution | Measured transitions/s |
 |---|---:|
-| Single-thread local CPU | 751.85 |
-| Local RTX 4060 Laptop GPU | 328.45 |
+| Single-thread CPU | 751.85 |
+| CUDA GPU | 328.45 |
 
 Rates use the final ten of twelve updates and include sampling, GAE and PPO,
 excluding construction/import/checkpoint I/O. CPU throughput was

@@ -59,6 +59,7 @@ FAMILIES = {
     "Pareto set learning": ("psl", "solver.psl", [
         ("palora", "palora", "PaLoRA", "@palora", "guide/psl", "", "Mix task-specific low-rank adapters on trainable shared linear or convolutional weights."),
         ("phn-hvvs", "phn_hvvs", "phn_hvvs_loss", "@psl_methods", "guide/psl", "", "Draw a preference in each simplex cell and combine exact hypervolume with a distance penalty. The finite-set example directly optimizes the design rows."),
+        ("neural-es", "neural_es", "NeuralES", "@psl_methods", "guide/psl", "", "Learn an autoregressive search distribution from ranked black-box evaluations with blockwise natural gradients."),
         ("mosel", "mosel", "MOSEL", "@psl_methods", "guide/psl", "", "Use a single backward pass to update the representation and the preference alignment network at different rates."),
         ("svh-psl", "svh", "svh_loss", "@conditional_psl_workflow --rule svh_psl --seed 0 --updates 20 --output build/svh", "guide/psl", "", "Train one predictor over many preferences. For a surrogate version with limited evaluations, see the linked workflow and SVHPSLSolver."),
         ("hypernet", "scripts.psl_comparison.train", "HyperNet", "!psl_comparison", "results/PSL/reproduction", "", "Generate every layer's parameters from the current preference. The comparison script trains one shared generator."),
@@ -81,6 +82,7 @@ FAMILIES = {
     "Bayesian optimization": ("black-box", "solver.mobo", [
         (key, "unified_workflow", "run_mobo", example, guide, record, note)
         for key, example, guide, record, note in [
+            ("mobo-osd", "@mobo_osd --budget 24 --output build/osd", "guide/mobo", "", "Use orthogonal search directions to propose a diverse batch of designs. Only physical observations count toward the hypervolume."),
             ("smog", "@smog", "guide/mobo", "", "Transfer information from related tasks with compatible coordinates and objectives. Count target evaluations separately."),
             ("dirhv-ego", "@mobo_bounded_workflow --method dirhvego --initial 6 --budget 12 --batch 2 --output build/dirhv", "MOBO_BOUNDED_WORKFLOW", "dirhvego", "Search for improvement along each direction relative to the observed front."),
             ("psl-dirhv-ei", "!unified_mobo_workflow", "INHERITED_PSL_MOBO_WORKFLOWS", "psldirhvei", "Learn direction-conditioned candidates using directional improvement and select a batch from the candidate set."),
@@ -118,7 +120,7 @@ COMPARISON = {
     "hypernet": r"""The generator takes a two-component preference $p$. Its final projection stacks the parameters of all target layers, then splits and reshapes them for inference.
 
 $$
-(W_1(p),b_1(p),\ldots,W_L(p),b_L(p)) = \operatorname{unpack}(H_\theta(p)).
+(W_1(p),b_1(p),\ldots,W_L(p),b_L(p)) = \mathrm{unpack}(H_\theta(p)).
 $$
 
 The synthetic network omits biases. Image models include bias vectors.""",
@@ -270,8 +272,8 @@ from {module} import {symbol}
                 out += "\nUse the repository checkout for this experiment-specific model.\n"
             option = {"run_mobo": record,
                       "solve_moea": {"nsga-ii": "nsga2", "moea-d": "moead", "sms-emoa": "smsemoa"}.get(key), "ZerothOrderMOO": key[3:]}.get(symbol)
-            if symbol == "run_mobo" and key == "smog":
-                option = "smog"
+            if symbol == "run_mobo" and key in ("smog", "mobo-osd"):
+                option = key.replace("-", "_")
             if symbol == "solve_moea":
                 if key in MOEA_CATALOG:
                     option = MOEA_CATALOG[key][0]

@@ -6,6 +6,8 @@ empty HV is zero. Undefined angles and empty summaries raise ValueError.
 import numpy as np
 import torch
 
+from .radar import compute_radar_coverage
+
 
 def _matrix(values, min_rows=1):
     values = values.detach().cpu().numpy() if isinstance(values, torch.Tensor) else np.asarray(values)
@@ -111,9 +113,13 @@ def compute_cross_angle(sols, prefs):
     return np.rad2deg(np.arccos(np.clip(cosine, -1, 1))).mean()
 
 
-def compute_indicators(objs, prefs, problem_name='ZDT1', ref_point=None):
-    """Summary for >=2 points. Spacing/sparsity retain the legacy factor 100."""
-    return {
+def compute_indicators(objs, prefs, problem_name='ZDT1', ref_point=None, *, client_accuracies=None):
+    """Summary for >=2 points. Optionally provide same-row client accuracies.
+
+    Spacing/sparsity retain the legacy factor 100. Radar coverage is a
+    fraction on a separate, higher-is-better client matrix.
+    """
+    result = {
         'lmin': compute_lmin(objs),
         'soft_lmin': compute_soft_lmin(objs),
         'spacing': compute_spacing(objs) * 100,
@@ -124,3 +130,8 @@ def compute_indicators(objs, prefs, problem_name='ZDT1', ref_point=None):
         'pbi': compute_pbi(objs, prefs),
         'span': compute_span(objs),
     }
+    if client_accuracies is not None:
+        if len(client_accuracies) != len(objs):
+            raise ValueError("Expected one client accuracy row per solution")
+        result['radar_coverage'] = compute_radar_coverage(client_accuracies)
+    return result
