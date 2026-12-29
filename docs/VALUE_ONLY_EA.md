@@ -1,11 +1,10 @@
 # Budgeted value-only evolutionary optimization
 
-`libmoon.solver.value_only_ea` provides NSGA-II, MOEA/D, SMS-EMOA and Sobol through one
-physical-coordinate `evaluate(x) -> objective vector` interface. It uses the
-published algorithms implemented by pymoo. LibMOON already contains an older
-MOEA/D implementation under `solver.moea`; that entry remains available.
-The new workflow adds query accounting, callback transport and recoverable
-user entry points. It is not a new evolutionary algorithm.
+Use any of [13 evolutionary algorithms](MOEA_CATALOG.md) or Sobol sampling
+with the same evaluation budget. Set `backend="libmoon"` for independent native
+search or keep `backend="pymoo"` for the [pymoo](https://pymoo.org/) implementation.
+LibMOON handles bounds, counts and recovery. When using pymoo, cite [Blank & Deb (2020)](https://doi.org/10.1109/ACCESS.2020.2990567)
+and the [algorithm paper](MOEA_CATALOG.md#choosing-a-method).
 
 Install this repository revision in a separate environment, or install a wheel
 built from it. The new workflow is available in the repository; a new package
@@ -21,18 +20,19 @@ From a checkout containing these changes:
 python -m pip install '.[value-only-ea]'
 ```
 
-This workflow requires pymoo 0.6.2 or later in the 0.6 series. Existing library
+The pymoo backend requires pymoo 0.6.2 or later in the 0.6 series. Existing library
 workflows retain their previous dependency range. New methods reject an older
 backend with an installation message rather than silently selecting another
-algorithm. The validated profile uses pymoo0.6.2, NumPy1.26.4 and SciPy1.14.1.
+algorithm. The validated profile uses pymoo 0.6.2, NumPy 1.26.4 and SciPy 1.14.1.
 
 ## MOEA on a LibMOON problem
 
 The [zero-order module](ZEROTH_ORDER_WORKFLOW.md) exports the same `solve_moea` function and `MOEA_METHODS` tuple as `libmoon.solver.moea`. Both imports use the same implementation.
 
 The in-memory interface accepts a deterministic, box-bounded minimization problem.
-Use `moead`, `nsga2` or `smsemoa`. Paper names such as `MOEA/D`, `NSGA-II` and
-`SMS-EMOA` also work.
+Use any method ID in `MOEA_METHODS` or a paper label such as `NSGA-III`.
+See the [method catalog](MOEA_CATALOG.md) for R-NSGA-II/III aspiration points,
+C-TAEA inequality constraints and population requirements.
 
 ```python
 from libmoon.solver.zeroth_order import MOEA_METHODS, solve_moea
@@ -40,7 +40,7 @@ from libmoon.util import get_problem
 
 problem = get_problem("VLMOP2", n_var=10)
 for method in MOEA_METHODS:
-    result = solve_moea(problem, method, seed=0, population_size=45,
+    result = solve_moea(problem, method, backend="libmoon", seed=0, population_size=45,
                         budget=1800, reference=[1., 1.])
     print(method, result["point_evaluations"], result["hypervolume"])
 ```
@@ -53,7 +53,7 @@ Set it explicitly to compare with a specific benchmark.
 
 For a three-objective DTLZ2 example, use `get_problem("DTLZ2", n_obj=3)`
 with `population_size=45` and `reference=[1.2, 1.2, 1.2]`.
-See the [five-seed comparison](../results/moea/README.md) for all three tasks.
+The [five-seed comparison](../results/moea/README.md) covers MOEA/D, NSGA-II and SMS-EMOA only.
 Use the callback interface below for a query journal and recovery.
 
 ## A callback that supplies values only
@@ -93,7 +93,9 @@ cap. Backend evaluation counts can temporarily lag real queries for a partially
 evaluated batch; `completed` and the query journal report real callback rows.
 
 All methods use the same-seed scrambled Sobol initial population unless an
-explicit unit-cube design is supplied. By default NSGA-II uses pymoo's native
+explicit unit-cube design is supplied. The following settings describe the default pymoo backend.
+For the native implementation see [backend differences](MOEA_CATALOG.md#comparing-the-backends).
+NSGA-II uses pymoo's
 rank/crowding selection, SBX probability .9/eta15 and PM eta20. MOEA/D uses a
 Das-Dennis reference lattice, Tchebycheff decomposition, up to ten neighbors,
 neighbor mating probability .9, SBX probability1/eta20 and PM eta20. Its population
@@ -142,7 +144,7 @@ called during reconstruction. This also handles MOEA/D's active Python
 generator without relying on pickled executable objects.
 
 Reconstruction has a cost proportional to the saved proposal history; its
-time is recorded separately. The saved NumPy/SciPy/pymoo versions must match.
+time is recorded separately. The saved NumPy and SciPy versions must match. The pymoo backend also checks the pymoo version. The checkpoint selects the backend on resume.
 Checkpoint loading does not change the budget, method or caller's random
 streams. If the durable query journal contains attempts after the last
 committed checkpoint, loading refuses to repeat them. Preserve those records

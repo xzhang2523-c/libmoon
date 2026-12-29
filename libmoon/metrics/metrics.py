@@ -5,7 +5,6 @@ empty HV is zero. Undefined angles and empty summaries raise ValueError.
 """
 import numpy as np
 import torch
-from pymoo.util.nds.non_dominated_sorting import NonDominatedSorting
 
 
 def _matrix(values, min_rows=1):
@@ -49,6 +48,8 @@ def compute_soft_lmin(solutions):
 
 
 def compute_sparsity(objs):
+    from pymoo.util.nds.non_dominated_sorting import NonDominatedSorting
+
     objs = _matrix(objs)
     objs = objs[NonDominatedSorting().do(objs, only_non_dominated_front=True)]
     return np.square(np.diff(np.sort(objs, axis=0), axis=0)).sum() / (len(objs) - 1) if len(objs) > 1 else 0.0

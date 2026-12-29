@@ -30,7 +30,11 @@ bounded search when a simulator cannot evaluate exterior points.
 Multi-objective evolutionary algorithms
 ---------------------------------------
 
-Use the same budget and initial population for MOEA/D, NSGA-II and SMS-EMOA.
+Choose from :doc:`13 evolutionary algorithms <../catalog/docs/MOEA_CATALOG>`.
+Set ``backend="libmoon"`` for native search or ``backend="pymoo"`` for pymoo (default).
+Use a common evaluation budget and initial population for comparisons.
+When using pymoo, cite `Blank and Deb (2020) <https://doi.org/10.1109/ACCESS.2020.2990567>`_
+and the original method paper.
 The :doc:`MOEA comparison <../catalog/results/moea/README>` reports five seeds
 on two- and three-objective problems.
 
@@ -48,7 +52,7 @@ Search within a box
 
 Install ``value-only-ea``. The ``libmoon.solver.value_only_ea`` module
 provides ``run_value_only``, ``resume_value_only`` and ``observed_front``
-for NSGA-II, MOEA/D, SMS-EMOA and Sobol runs. The callback consumes physical
+for the 13 evolutionary algorithms and Sobol sampling. The callback consumes physical
 coordinates and returns one objective row per design. Preserve
 ``queries.jsonl`` beside the checkpoint to resume a partial batch.
 

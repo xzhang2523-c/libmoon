@@ -46,3 +46,17 @@ transport and unweighted private gradients. See `sources.json` for file hashes.
 Nash-MTL and SDMGrad supervised image adapters preserve the source MIT notices
 in `NashMTL-LICENSE.txt` and `SDMGrad-LICENSE.txt`. Their pinned sources and
 explicit adaptations are recorded in `sources.json` and `docs/UNIFIED_IMAGE_METHODS.md`.
+
+## pymoo evolutionary algorithms
+
+The default `backend="pymoo"` in `libmoon.solver.moea.solve_moea` calls the installed
+[pymoo algorithms](https://github.com/anyoptimization/pymoo/tree/0.6.2/pymoo/algorithms/moo).
+Credit for those implementations belongs to Julian Blank, Kalyanmoy Deb and
+the pymoo contributors. The dependency retains its [Apache 2.0 license](https://github.com/anyoptimization/pymoo/blob/0.6.2/LICENSE).
+LibMOON distributes the adapters and does not vendor pymoo. The separate
+`backend="libmoon"` implements the 13 methods independently from the original publications.
+
+Please cite Julian Blank and Kalyanmoy Deb, “pymoo: Multi-Objective Optimization in Python,”
+*IEEE Access* 8 (2020), 89497–89509, [doi:10.1109/ACCESS.2020.2990567](https://doi.org/10.1109/ACCESS.2020.2990567),
+alongside the original method. The repository's [algorithm catalog](../../docs/MOEA_CATALOG.md)
+links each paper, class and source file and includes BibTeX.

@@ -4,6 +4,20 @@ import re
 
 from records import load, table, LABELS
 
+# Paper identifier, method ID and search rule in the pymoo catalog.
+MOEA_CATALOG = {
+    "nsga-iii": ("nsga3", "Spread solutions across reference directions."),
+    "u-nsga-iii": ("unsga3", "Use niche-aware tournaments to select parents."),
+    "r-nsga-ii": ("rnsga2", "Prefer solutions near aspiration points."),
+    "r-nsga-iii": ("rnsga3", "Concentrate reference directions around each target."),
+    "spea2": ("spea2", "Balance dominance strength with neighbor density."),
+    "rvea": ("rvea", "Adapt reference vectors as objective ranges change."),
+    "age-moea": ("agemoea", "Estimate the geometry of the nondominated front."),
+    "age-moea2": ("agemoea2", "Estimate distances along a fitted front."),
+    "c-taea": ("ctaea", "Use separate convergence and diversity archives for constrained problems."),
+    "gde3": ("gde3", "Compare each differential evolution trial with its parent."),
+}
+
 # Key, module, definition, runnable example or test, guide, record, interpretation.
 # A leading ! denotes a pytest file. A leading @ denotes a Python example.
 FAMILIES = {
@@ -81,6 +95,8 @@ FAMILIES = {
         ("nsga-ii", "moea.solver", "solve_moea", "!value_only_ea", "VALUE_ONLY_EA", "", "Rank parents and offspring by dominance and retain diversity with crowding distance."),
         ("moea-d", "moea.solver", "solve_moea", "!value_only_ea", "VALUE_ONLY_EA", "", "Optimize a set of scalar subproblems and update nearby weights under a shared query budget."),
         ("sms-emoa", "moea.solver", "solve_moea", "@moea --output build/moea", "VALUE_ONLY_EA", "", "Generate one offspring at a time and remove the smallest hypervolume contributor in the last front."),
+        *((key, "moea.solver", "solve_moea", f"@moea_catalog --method {method}",
+           "MOEA_CATALOG", "", summary) for key, (method, summary) in MOEA_CATALOG.items()),
     ]),
     "Reinforcement learning": ("morl", "solver.morl", [
         ("ppo", "ppo", "PreferencePPO", "!morl_ppo", "MORL_ENVIRONMENT_AND_WORKFLOW", "", "Scalarize vector advantages at a fixed preference for each policy. Evaluation reports undiscounted returns."),
@@ -119,7 +135,7 @@ The penalty compares the Gram matrix of normalized, flattened updates with the i
 def derivation(root, group, key, name, sync_links):
     if key in COMPARISON:
         return COMPARISON[key]
-    note = root / f"academic/{group}.md"
+    note = root / ("docs/MOEA_CATALOG.md" if key in MOEA_CATALOG else f"academic/{group}.md")
     text = note.read_text(encoding="utf8")
     title = HEADINGS.get(key, name)
     match = re.search(r"^#{2,3} " + re.escape(title) + r"(?: · .*)?$", text, re.M)
@@ -256,10 +272,17 @@ from {module} import {symbol}
                       "solve_moea": {"nsga-ii": "nsga2", "moea-d": "moead", "sms-emoa": "smsemoa"}.get(key), "ZerothOrderMOO": key[3:]}.get(symbol)
             if symbol == "run_mobo" and key == "smog":
                 option = "smog"
+            if symbol == "solve_moea":
+                if key in MOEA_CATALOG:
+                    option = MOEA_CATALOG[key][0]
+                out += ("\nUse `backend='libmoon'` for native search or `backend='pymoo'` for [pymoo](https://pymoo.org/) (default). "
+                        "[Software citation and sources](../docs/MOEA_CATALOG.md#citation)\n")
             if option:
                 out += f'\nSelect `method="{option}"` for this entry point.\n'
             out += "\n## Run and verify\n\n" + demonstration(code, key, root, github)
-            out += f"\n\n## Mathematical formulation\n\n[Full derivation and notation](../academic/{group}.md)\n\n"
+            out += "\n\n## Mathematical formulation\n\n"
+            if key not in MOEA_CATALOG:
+                out += f"[Full derivation and notation](../academic/{group}.md)\n\n"
             out += derivation(root, group, key, name, sync_links)
             score = evidence(key, record, data)
             if score:

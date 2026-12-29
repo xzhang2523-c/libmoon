@@ -86,7 +86,7 @@ setup(
                 'reportlab==4.4.9', 'pypdfium2==5.14.0', 'Pillow==12.3.0'],
         'mobo': ['botorch>=0.10,<0.12'],
         'mobo-modern': ['botorch>=0.11.3,<0.12'],
-        'value-only-ea': ['pymoo>=0.6.2,<0.7', 'packaging>=23'],
+        'value-only-ea': ['pymoo>=0.6.2,<0.7', 'packaging>=23', 'numba>=0.61'],
         'images': ['opencv-python-headless>=4.7,<4.11', 'torchvision>=0.17,<0.22'],
         'morl': ['gymnasium[mujoco]==1.2.3', 'mujoco==3.3.7'],
         'morl-baselines': ['gymnasium[mujoco]==1.2.3', 'mujoco==3.3.7',

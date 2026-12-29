@@ -1,6 +1,6 @@
-"""Budgeted NumPy value-only NSGA-II, MOEA/D, SMS-EMOA and Sobol user workflows.
+"""Budgeted value-only evolutionary optimization and Sobol sampling.
 
-The evolutionary algorithms are pymoo implementations, not new algorithms.
+Use pymoo or independent LibMOON implementations of published algorithms.
 JSON recovery reconstructs their ask/tell state using saved objective vectors;
 it never calls the objective while loading, including for MOEA/D's generator.
 """
@@ -14,13 +14,17 @@ import time
 import numpy as np
 from scipy.stats import qmc
 
-from libmoon.solver.moea.backend import MOEA_METHODS, canonical_method, make_algorithm
+from libmoon.solver.moea.backend import (
+    MOEA_BACKENDS, MOEA_METHODS, canonical_method, make_algorithm, reference_settings,
+)
 from libmoon.solver.mobo.bounded_workflow import (
     BudgetedOracle, _atomic_json, _digest, _validate_success_journal,
 )
 
 
-def _backend_version():
+def _backend_version(backend="pymoo"):
+    if backend == "libmoon":
+        return {name: version(name) for name in ("numpy", "scipy")}
     import pymoo
     from packaging.version import Version
     if not Version('0.6.2') <= Version(pymoo.__version__) < Version('0.7'):
@@ -44,6 +48,14 @@ def paired_initial_design(n_var, population_size=15, seed=0):
         int(math.ceil(math.log2(population_size))))[:population_size]
 
 
+def _search(config):
+    if config.get("backend", "pymoo") == "libmoon":
+        from libmoon.solver.moea.native import NativeMOEA
+
+        return NativeMOEA(config)
+    return _AskTell(config)
+
+
 class _AskTell:
     def __init__(self, config):
         from pymoo.core.problem import Problem
@@ -58,10 +70,17 @@ class _AskTell:
             self.sequence[:config['population_size']] = config['initial_unit_design']
             return
         self.problem = Problem(n_var=config['n_var'], n_obj=config['n_obj'],
+                               n_ieq_constr=config.get('n_cons', 0),
                                xl=np.zeros(config['n_var']), xu=np.ones(config['n_var']))
         initial = np.asarray(config['initial_unit_design'], dtype=np.float64)
         algorithm = make_algorithm(config, initial)
-        algorithm.setup(self.problem, termination=NoTermination(), seed=config['seed'], verbose=False)
+        termination = NoTermination()
+        if config['method'] == 'rvea':
+            from pymoo.termination.max_gen import MaximumGenerationTermination
+
+            # RVEA uses the horizon in its angle penalty and adaptation rule.
+            termination = MaximumGenerationTermination(math.ceil(config['budget'] / config['population_size']))
+        algorithm.setup(self.problem, termination=termination, seed=config['seed'], verbose=False)
         self.algorithm = algorithm
 
     def ask(self):
@@ -77,17 +96,22 @@ class _AskTell:
             raise ValueError('Backend proposed an invalid unit-cube point')
         return x
 
-    def tell(self, raw_y):
+    def tell(self, raw_y, constraints=None):
         if self.asked is None: raise RuntimeError('No pending proposal')
         if self.algorithm is None:
             self.sobol_index += 1
         else:
             from pymoo.problems.static import StaticProblem
             y = (np.asarray(raw_y) - np.asarray(self.config['objective_offset'])) / np.asarray(self.config['objective_scale'])
-            static = StaticProblem(self.problem, F=y)
+            fields = {} if constraints is None else {'G': constraints}
+            static = StaticProblem(self.problem, F=y, **fields)
             self.algorithm.evaluator.eval(static, self.asked)
             self.algorithm.tell(infills=self.asked)
         self.asked = None
+
+    @property
+    def n_eval(self):
+        return self.algorithm.evaluator.n_eval if self.algorithm else self.sobol_index
 
     def witness(self):
         if self.algorithm is None: return {'sobol_index': self.sobol_index}
@@ -100,14 +124,18 @@ class _AskTell:
 
 def _configuration(identity, bounds, n_obj, reference, method, seed, budget,
                    population_size, reference_partitions, initial_design,
-                   objective_offset, objective_scale):
+                   objective_offset, objective_scale, ref_points=None, backend="pymoo"):
     bounds = np.asarray(bounds, dtype=np.float64)
     if (bounds.ndim != 2 or bounds.shape[0] != 2 or bounds.shape[1] < 1 or
             not np.isfinite(bounds).all() or (bounds[0] >= bounds[1]).any()):
         raise ValueError('Finite ordered 2 x D bounds required')
+    if backend not in MOEA_BACKENDS:
+        raise ValueError(f"Choose a backend from {MOEA_BACKENDS}")
     method = canonical_method(method)
+    if backend == "libmoon" and method == "sobol":
+        raise ValueError("Sobol is a sampling baseline. Omit the evolutionary backend option.")
     if method not in (*MOEA_METHODS, 'sobol'):
-        raise ValueError('Choose nsga2, moead, smsemoa or sobol')
+        raise ValueError(f"Choose one of {(*MOEA_METHODS, 'sobol')}")
     if (not isinstance(identity, str) or not identity or type(n_obj) is not int or n_obj < 2 or
             type(seed) is not int or not 0 <= seed < 2**32 or type(budget) is not int or
             type(population_size) is not int or population_size < 2 or budget < population_size):
@@ -121,14 +149,8 @@ def _configuration(identity, bounds, n_obj, reference, method, seed, budget,
     initial = np.asarray(initial_design, dtype=np.float64)
     if initial.shape != (population_size, bounds.shape[1]) or not np.isfinite(initial).all() or (initial < 0).any() or (initial > 1).any():
         raise ValueError('Initial design must be population_size x D in the unit cube')
-    if method == 'moead':
-        if reference_partitions is None:
-            reference_partitions = next((p for p in range(1,population_size+1)
-                if math.comb(n_obj+p-1,p)==population_size),None)
-        if type(reference_partitions) is not int or reference_partitions < 1:
-            raise ValueError('Population must match a MOEA/D reference lattice')
-        if math.comb(n_obj + reference_partitions - 1, reference_partitions) != population_size:
-            raise ValueError('MOEA/D population must equal the reference lattice size')
+    reference_partitions, search_options = reference_settings(
+        method, n_obj, population_size, reference_partitions, ref_points)
     options = {
         'nsga2': dict(selection='rank_and_crowding', SBX_probability=.9, SBX_eta=15, PM_eta=20),
         'moead': dict(decomposition='tchebycheff', n_neighbors=min(10, population_size),
@@ -136,16 +158,21 @@ def _configuration(identity, bounds, n_obj, reference, method, seed, budget,
         'smsemoa': dict(selection='least_hypervolume_contribution', n_offsprings=1, normalize=True),
         'sobol': dict(sampling='scrambled_sobol'),
     }
-    return dict(identity=identity, bounds=bounds.tolist(), n_var=bounds.shape[1], n_obj=n_obj,
+    if backend == "libmoon":
+        if method == "moead":
+            options[method]["SBX_eta"] = 15
+        if method == "smsemoa":
+            options[method]["survival_reference"] = 1.1
+    return dict(backend=backend, identity=identity, bounds=bounds.tolist(), n_var=bounds.shape[1], n_obj=n_obj,
         reference=reference.tolist(), objective_offset=offset.tolist(), objective_scale=scale.tolist(),
         method=method, seed=seed, budget=budget, population_size=population_size,
         reference_partitions=reference_partitions, initial_unit_design=initial.tolist(),
-        implementation='pymoo_ask_tell.v1',
-        method_options=options[method])
+        implementation=f"{backend}_ask_tell.v1",
+        method_options=options.get(method, search_options))
 
 
 def _execute(callback, config, output, stop_after=None, state=None, journal=None, parent=None):
-    runtime = _backend_version()
+    runtime = _backend_version(config.get("backend", "pymoo"))
     output = Path(output); output.mkdir(parents=True, exist_ok=False)
     completed = 0 if state is None else state['completed']
     target = config['budget'] if stop_after is None else stop_after
@@ -153,7 +180,7 @@ def _execute(callback, config, output, stop_after=None, state=None, journal=None
         raise ValueError('Stop boundary must be within the remaining query budget')
     oracle = BudgetedOracle(callback, identity=config['identity'], bounds=config['bounds'],
         n_obj=config['n_obj'], budget=config['budget'], journal=output/'queries.jsonl')
-    backend = _AskTell(config)
+    backend = _search(config)
     batches = []; pending = None; pending_y = []; x = []; y = []
     previous_seconds = 0.; reconstruction_seconds = 0.
     if state is not None:
@@ -189,10 +216,10 @@ def _execute(callback, config, output, stop_after=None, state=None, journal=None
             journal=dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest()),
             parent_checkpoint_sha256=parent)
         _atomic_json(output/'checkpoint.json',dict(schema='libmoon.value_only_ea.v1',state=current,sha256=_digest(current)))
-        report=dict(identity=config['identity'],method=config['method'],seed=config['seed'],
+        report=dict(backend=config.get("backend", "pymoo"), identity=config['identity'],method=config['method'],seed=config['seed'],
             completed=oracle.succeeded,attempted=oracle.attempted,failed=oracle.failed,
             budget=config['budget'],remaining=config['budget']-oracle.attempted,
-            duplicates=oracle.duplicates,backend_evaluations=(backend.algorithm.evaluator.n_eval if backend.algorithm else backend.sobol_index),
+            duplicates=oracle.duplicates,backend_evaluations=backend.n_eval,
             pending_evaluated=len(pending_y),reporting_queries=0,
             objective_components=oracle.succeeded*config['n_obj'],gradient_calls=0,
             complete=oracle.succeeded==config['budget'],timing=current['timing'])
@@ -226,15 +253,17 @@ def _execute(callback, config, output, stop_after=None, state=None, journal=None
 def run_value_only(callback, *, identity, bounds, n_obj, reference, output,
                    method='nsga2', seed=0, budget=300, population_size=15,
                    reference_partitions=None, initial_design=None,
-                   objective_offset=None, objective_scale=None, stop_after=None):
+                   objective_offset=None, objective_scale=None, stop_after=None, ref_points=None, backend="pymoo"):
     """Optimize a deterministic physical-coordinate N x D -> N x M callback.
 
+    Choose backend="libmoon" for native MOEA search, or "pymoo" for the original backend.
     Every initial, duplicate or failed vector attempt spends query budget.
     The backend sees unit decision coordinates and the declared affine objective
-    transform. The journal always preserves raw physical x and raw objective y.
+    transform. For R-NSGA-II/III, ref_points uses the transformed coordinates.
+    The journal always preserves raw physical x and raw objective y.
     """
     config = _configuration(identity,bounds,n_obj,reference,method,seed,budget,
-        population_size,reference_partitions,initial_design,objective_offset,objective_scale)
+        population_size,reference_partitions,initial_design,objective_offset,objective_scale,ref_points,backend)
     return _execute(callback,config,output,stop_after)
 
 
@@ -246,7 +275,7 @@ def resume_value_only(callback, checkpoint, *, identity, output, stop_after=None
     if envelope.get('schema') != 'libmoon.value_only_ea.v1' or envelope.get('sha256') != _digest(state):
         raise ValueError('Unsupported or corrupt value-only checkpoint')
     if config['identity'] != identity: raise ValueError('Oracle identity changed')
-    if state['runtime'] != _backend_version(): raise ValueError('Value-only numerical runtime changed')
+    if state['runtime'] != _backend_version(config.get("backend", "pymoo")): raise ValueError('Value-only numerical runtime changed')
     raw = (checkpoint.parent/'queries.jsonl').read_bytes()
     if len(raw) != state['journal']['bytes'] or hashlib.sha256(raw).hexdigest() != state['journal']['sha256']:
         raise ValueError('Journal differs from the last committed boundary; inspect outstanding attempts')
@@ -265,17 +294,25 @@ def observed_front(checkpoint):
 
 def _front_from_observations(config, x, y):
     """Use the same nondominated archive and HV definition for both workflows."""
-    from pymoo.util.nds.non_dominated_sorting import NonDominatedSorting
-    from pymoo.indicators.hv import HV
     raw = np.asarray(y, dtype=np.float64)
     if not len(raw): raise ValueError('No successful observations')
     values = (raw-np.asarray(config['objective_offset']))/np.asarray(config['objective_scale'])
     unique,indices = np.unique(values,axis=0,return_index=True)
-    front_indices = NonDominatedSorting().do(unique,only_non_dominated_front=True)
-    front = unique[front_indices]
     reference = (np.asarray(config['reference'])-np.asarray(config['objective_offset']))/np.asarray(config['objective_scale'])
+    if config.get("backend") == "libmoon":
+        from libmoon.solver.moea.native_ops import hypervolume, nondominated
+
+        front_indices = nondominated(unique)
+        volume = hypervolume(unique[front_indices], reference)
+    else:
+        from pymoo.util.nds.non_dominated_sorting import NonDominatedSorting
+        from pymoo.indicators.hv import HV
+
+        front_indices = NonDominatedSorting().do(unique, only_non_dominated_front=True)
+        volume = HV(ref_point=reference)(unique[front_indices])
+    front = unique[front_indices]
     return dict(queries=len(raw),reference=reference.tolist(),direction='minimize',
-        hypervolume=float(HV(ref_point=reference)(front)),nondominated_count=len(front),
+        hypervolume=float(volume),nondominated_count=len(front),
         unique_objective_vectors=len(unique),objective_vectors=raw[indices[front_indices]].tolist(),
         physical_x=np.asarray(x)[indices[front_indices]].tolist(),
         normalized_vectors=front.tolist(),reference_region_points=int(np.all(front<reference,axis=1).sum()),

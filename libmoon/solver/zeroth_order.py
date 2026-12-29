@@ -1,6 +1,6 @@
 """Zero-order MOO with evolution strategies and population search.
 
-Use solve_moea for MOEA/D, NSGA-II and SMS-EMOA on bounded problems.
+Use solve_moea with pymoo or the native LibMOON backend on bounded problems.
 ZerothOrderMOO implements ES-MGDA and ES-LS with explicit query accounting.
 It uses the existing antithetic Gaussian ES estimator. Probes are
 unclipped: the supplied value function must be defined on all of R^n. An
@@ -13,7 +13,9 @@ from pathlib import Path
 
 import numpy as np
 
-from libmoon.solver.moea import MOEA_METHODS as MOEA_METHODS, solve_moea as solve_moea
+from libmoon.solver.moea import (
+    MOEA_BACKENDS as MOEA_BACKENDS, MOEA_METHODS as MOEA_METHODS, solve_moea as solve_moea,
+)
 from libmoon.util.zero_order import ES_gradient_estimation
 
 

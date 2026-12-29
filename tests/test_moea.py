@@ -1,5 +1,6 @@
 """Check the LibMOON MOEA interface against the replayable backend."""
 
+from importlib.util import find_spec
 import json
 import subprocess
 import sys
@@ -17,6 +18,8 @@ from libmoon.util import get_problem  # noqa: E402
 @pytest.mark.parametrize("method", MOEA_METHODS)
 @pytest.mark.parametrize("many", [False, True])
 def test_box_and_checkpointed_paths_agree_including_last_partial_batch(tmp_path, method, many):
+    if method.startswith("agemoea") and find_spec("numba") is None:
+        pytest.skip("Install libmoon[value-only-ea] to exercise the AGE algorithms")
     p = get_problem("DTLZ2", n_obj=3) if many else get_problem("VLMOP2", n_var=4)
     ref = [1.2] * p.n_obj
     options = dict(seed=7, method=method, population_size=10, budget=27, reference=ref)
@@ -55,7 +58,8 @@ def test_zero_order_exports_the_same_evolutionary_solvers():
     from libmoon.solver import zeroth_order
 
     assert zeroth_order.solve_moea is solve_moea
-    assert zeroth_order.MOEA_METHODS == ("moead", "nsga2", "smsemoa")
+    assert zeroth_order.MOEA_METHODS is MOEA_METHODS
+    assert MOEA_METHODS[:3] == ("moead", "nsga2", "smsemoa")
 
 
 def test_sms_removes_the_least_contributor_on_a_split_front():
@@ -110,7 +114,10 @@ sys.modules['gpytorch'] = None
 from libmoon.solver.zeroth_order import MOEA_METHODS, solve_moea
 from libmoon.util import get_problem
 problem = get_problem('VLMOP2', n_var=2)
+from importlib.util import find_spec
 for method in MOEA_METHODS:
+    if method.startswith("agemoea") and find_spec("numba") is None:
+        continue
     result = solve_moea(problem, method, population_size=5, budget=10)
     assert result['point_evaluations'] == 10
 """

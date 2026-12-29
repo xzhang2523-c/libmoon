@@ -23,6 +23,14 @@ WFG accepts a position dimension `k`. RE91 uses `seed` to control stochastic
 responses. See the [catalog and examples](PROBLEM_CATALOG.md) and
 [factory source](../libmoon/util/problems.py).
 
+## Multi-objective evolutionary algorithms
+
+`libmoon.solver.moea.solve_moea(problem, method, *, budget=300, population_size=15, seed=0, reference=None, initial_design=None, reference_partitions=None, ref_points=None, constraints=None, backend="pymoo")`
+runs one of [13 algorithms](MOEA_CATALOG.md) in `MOEA_METHODS`. Select `backend="libmoon"` for the native implementation. `MOEA_BACKENDS` lists both options.
+Use `ref_points` for R-NSGA-II/III search targets, `reference` for hypervolume
+and `constraints` for C-TAEA inequalities. The [value-only workflow](VALUE_ONLY_EA.md)
+supports replay on continuous box problems.
+
 ## Built-in scalarization solver
 
 ```python

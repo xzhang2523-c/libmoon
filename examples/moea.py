@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from pymoo.indicators.hv import HV
 
-from libmoon.solver.moea import MOEA_METHODS, solve_moea
+from libmoon.solver.moea import solve_moea
 from libmoon.solver.value_only_ea import paired_initial_design
 from libmoon.util import get_problem
 
@@ -30,7 +30,7 @@ def compare(seeds=range(5), budget=BUDGET):
         indicator = HV(ref_point=np.asarray(ref))
         for seed in seeds:
             initial = paired_initial_design(problem.n_var, POP, seed)
-            for method in MOEA_METHODS:
+            for method in LABELS:
                 result = solve_moea(problem, method, population_size=POP, seed=seed,
                                     budget=budget, reference=ref, initial_design=initial)
                 values = result["evaluated_y"]
@@ -51,7 +51,7 @@ def plot(rows, dest):
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.9), layout="constrained")
     colors = ["#205da4", "#c4510d", "#007663"]
     for ax, (task, (_, ref)) in zip(axes, TASKS.items()):
-        for method, color, marker in zip(MOEA_METHODS, colors, ["o", "s", "^"]):
+        for method, color, marker in zip(LABELS, colors, ["o", "s", "^"]):
             data = {(s, n): v for t, m, s, n, v in rows if (t, m) == (task, method)}
             seeds = sorted({s for s, _ in data})
             x = sorted({n for _, n in data})
