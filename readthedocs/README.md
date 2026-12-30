@@ -21,6 +21,7 @@ Use the [bundled wheel](../packages/) from the same checkout as the examples. Se
 
 - [Finite sets with gradients](guide/finite.rst)
 - [Pareto set learning and SVH-PSL](guide/psl.rst)
+- [Online MOO with OMD-TCH and AdaOMD-TCH](guide/online.rst)
 - [Offline optimization with fixed data](guide/offline.rst)
 - [Multi-objective Bayesian optimization (MOBO)](guide/mobo.rst)
 - [Value-only and zeroth-order search](guide/black_box.rst)

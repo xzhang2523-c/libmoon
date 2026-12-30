@@ -105,6 +105,8 @@ experiments retain their own code and runtime versions.
 
 - [Gradient API](API_REFERENCE.md), [custom problems](EXTENDING_LIBMOON.md)
   and [user-owned neural models](CUSTOM_NEURAL_WORKFLOW.md).
+- [Online MOO](API_REFERENCE.md#online-moo) with OMD-TCH and AdaOMD-TCH.
+  Build from this checkout to run the [VLMOP1 example](../examples/online_tch.py).
 - [Inherited PSL](INHERITED_PSL_MOBO_WORKFLOWS.md), [HV1](PSL_HV1_QLOGEHVI.md),
   [HV2 implementation](../libmoon/solver/psl/hv2_workflow.py),
   [image PSL](MULTIMNIST_CONDITIONAL_PSL.md) and

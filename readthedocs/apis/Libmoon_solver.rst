@@ -65,6 +65,8 @@ Other entry points
      - ``ConditionalPSLWorkflow`` trains one model with ``step()``. Use ``predict``, ``save`` and ``load`` for inference and recovery.
    * - ``libmoon.solver.psl``
      - ``svh_loss`` and ``SVHPSLSolver``. The second entry needs optional Bayesian dependencies.
+   * - ``libmoon.solver.online``
+     - ``OMDTCH`` and ``AdaOMDTCH`` consume one loss vector per ``step``. See :doc:`../guide/online`.
    * - ``libmoon.solver.offline``
      - ``DOMOO`` and ``OfflineSPREAD`` support ``fit(X, Y).select(count)``. See :doc:`../guide/offline`.
    * - ``libmoon.solver.mobo.unified_workflow``

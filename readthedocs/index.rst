@@ -22,6 +22,7 @@ the two losses for one design. The example runs on CPU without a dataset.
 * To trace a Pareto front with gradients, :doc:`optimize a finite set <guide/finite>`
   and :doc:`compare the VLMOP2 plots <gallery/pareto>`.
 * To serve new preferences without retraining, try :doc:`Pareto set learning <guide/psl>`.
+* For one vector of losses per round, try :doc:`online multi-objective optimization <guide/online>`.
 * For expensive experiments, use :doc:`multi-objective Bayesian optimization <guide/mobo>`.
   With only a fixed table of past measurements, use :doc:`guide/offline`.
 * For policies with vector rewards, try :doc:`multi-objective reinforcement learning <guide/morl>`.
@@ -52,6 +53,7 @@ the two losses for one design. The example runs on CPU without a dataset.
 
       guide/finite
       guide/psl
+      guide/online
       guide/offline
       guide/mobo
       guide/black_box

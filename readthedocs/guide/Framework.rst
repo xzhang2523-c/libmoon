@@ -18,6 +18,9 @@ more. This distinction changes both the method and what its output means.
    * - Many preferences to serve after training
      - :doc:`psl`
      - A conditional model and predictions
+   * - A differentiable loss vector at each round
+     - :doc:`online`
+     - Live parameters and the averaged decision
    * - Recorded measurements with no new calls
      - :doc:`offline`
      - Candidate designs and predicted losses

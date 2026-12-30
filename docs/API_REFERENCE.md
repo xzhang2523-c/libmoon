@@ -190,6 +190,15 @@ See [training/export/inference](TABULAR_MODEL_BUNDLE.md) and
 [implementation](../libmoon/model/tabular_predictor.py).
 
 For development and validation commands, see Contributing.
+## Online MOO
+
+Import `OMDTCH` or `AdaOMDTCH` from `libmoon.solver.online`. Both accept
+`(params, preference, *, lr=0.1, dual_lr=0.1, dual="eg", bounds=None, reference=None)`.
+Call `step(losses)` on the current differentiable loss vector, then use
+`solution()` to read the batch decision without changing the live parameters.
+See the [online guide](../readthedocs/guide/online.rst) and
+[VLMOP1 comparison](../examples/online_tch.py).
+
 ## Finite sets, offline learning and transfer MOBO
 
 | Goal | Entry point | Example |

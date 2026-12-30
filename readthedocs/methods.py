@@ -74,6 +74,10 @@ FAMILIES = {
         ("wc-mhgd", "solvers", "WCMHGDSolver", "@bilevel", "academic/bilevel", "", "Sweep preferences with implicit hypergradients and a Chebyshev weight subproblem. The lower loss must be strongly convex in the lower variable."),
         ("wc-penalty", "solvers", "WCPenaltySolver", "@bilevel", "academic/bilevel", "", "Penalize lower stationarity and weighted epigraph residuals. Check feasibility for every candidate."),
     ]),
+    "Online MOO": ("online", "solver.online", [
+        ("omd-tch", "omd_tch", "OMDTCH", "@online_tch --method omd", "guide/online", "", "Update the decision and simplex weights together. Average all observed decisions."),
+        ("adaomd-tch", "omd_tch", "AdaOMDTCH", "@online_tch --method adaomd", "guide/online", "", "Redistribute the mass of dominated decisions among nondominated iterates before averaging."),
+    ]),
     "Offline optimization": ("offline", "solver.offline", [
         ("pcd", "pcd", "PCD", "@offline_generators", "guide/offline", "", "Train an objective-conditioned denoiser on fixed pairs. Specify target losses or generate targets from the offline fronts."),
         ("paretoflow", "paretoflow", "ParetoFlow", "@offline_generators", "guide/offline", "", "Generate a finite set from a fitted flow, with guidance from an offline predictor and local exchange between neighboring directions."),
