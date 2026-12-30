@@ -289,7 +289,7 @@ For modern Bayesian optimization, add `python -m pip install "packages/libmoon-0
 
 ## Acknowledgments
 
-We thank Ke Shang (SZU), Genghui Li (SZU), Lisa Chen, and Zizhuo Wang (CUHK-SZ) for their valuable discussions and suggestions during the development of LibMOON+.
+We thank Ke Shang (SZU), Genghui Li (SZU), Lisha Chen (University of Rochester), and Zizhuo Wang (CUHK-SZ) for their valuable discussions and suggestions during the development of LibMOON+.
 
 ## Contact
 
