@@ -10,7 +10,7 @@ prune packages
 prune dist
 recursive-include libmoon/config *.json
 recursive-include libmoon/problem/scuc/data *.csv *.md
-include docs/figures/scuc-front.png docs/figures/fmol-multimnist.png
+include docs/figures/scuc-front.png docs/figures/scuc-nsga3.png docs/figures/fmol-multimnist.png
 include docs/figures/many-objective-radar.png
 include docs/figures/fmol-multi-radar.png docs/figures/fmol-mixed-radar.png docs/figures/fmol-cifar-radar.png
 recursive-include libmoon/third_party *.txt *.json *.md

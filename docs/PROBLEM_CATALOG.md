@@ -1,11 +1,11 @@
 # Problem catalog
 
-[49 synthetic benchmarks](#synthetic-benchmarks) · [3 STCH-Set problems](MANY_OBJECTIVE_WORKFLOW.md#stch-set) · [16 engineering benchmarks](#engineering-benchmarks) · [4 power system problems](problems/scuc.md) · [4 federated problems](problems/federated.md) · [Normalization](#objective-normalization) · [Validation](#validation)
+[49 synthetic benchmarks](#synthetic-benchmarks) · [3 STCH-Set problems](MANY_OBJECTIVE_WORKFLOW.md#stch-set) · [16 engineering benchmarks](#engineering-benchmarks) · [6 power system problems](problems/scuc.md) · [4 federated problems](problems/federated.md) · [Normalization](#objective-normalization) · [Validation](#validation)
 
 Pass a name to [`get_problem`](../libmoon/util/problems.py). Synthetic and RE
 names are case-insensitive. For the vector benchmarks, each row of `x` holds one design in physical
 coordinates. Both NumPy and PyTorch return one row per design and one column
-per objective. All 72 vector benchmarks minimize their objectives. The four [SCUC problems](problems/scuc.md) use raw units and support value-only evaluation.
+per objective. All 74 vector benchmarks minimize their objectives. The six [UC and SCUC problems](problems/scuc.md) use raw units and support value-only evaluation.
 
 ```python
 import numpy as np

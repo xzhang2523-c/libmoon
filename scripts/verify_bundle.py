@@ -83,6 +83,7 @@ def main():
                             markdown), f"Check contact or machine-specific details in {path.name}")
     required = files | {"README.md", "LICENSE", "setup.py", "MANIFEST.in", "pyproject.toml",
                         "pytest.ini", "requirements-ci.txt", "docs/figures/scuc-front.png",
+                        "docs/figures/scuc-nsga3.png",
                         "docs/figures/fmol-multimnist.png", "docs/figures/fmol-multi-radar.png",
                         "docs/figures/many-objective-radar.png", "docs/figures/fmol-mixed-radar.png",
                         "docs/figures/fmol-cifar-radar.png"}

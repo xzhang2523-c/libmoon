@@ -1,0 +1,133 @@
+[
+  {
+    "problem": "SCUC-UCJL30",
+    "x": [
+      0,
+      0,
+      0
+    ],
+    "target_gap": 0.01,
+    "seconds_limit": 240,
+    "solver": "scipy.optimize.milp",
+    "scipy": "1.15.3",
+    "controls": [
+      120,
+      120,
+      120
+    ],
+    "max_residual": 2.0605739337042905e-13,
+    "cost_usd": 443537.9336671388,
+    "starts": 2,
+    "peak_flow_mw": 90.0367830182975,
+    "outages_checked": 38,
+    "mip_gap": 0.0014182707586072906,
+    "cuts": 0,
+    "inner_objective": 443537.93366713886,
+    "status": "solved",
+    "feasible": true
+  },
+  {
+    "problem": "SCUC-UCJL30",
+    "x": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "target_gap": 0.01,
+    "seconds_limit": 240,
+    "solver": "scipy.optimize.milp",
+    "scipy": "1.15.3",
+    "controls": [
+      87.5,
+      87.5,
+      87.5
+    ],
+    "max_residual": 2.2737367544323206e-13,
+    "cost_usd": 443614.7268798695,
+    "starts": 2,
+    "peak_flow_mw": 87.50000000000004,
+    "outages_checked": 38,
+    "mip_gap": 0.0014180252447379893,
+    "cuts": 6,
+    "inner_objective": 443614.7268798695,
+    "status": "solved",
+    "feasible": true
+  },
+  {
+    "problem": "SCUC-UCJL30",
+    "x": [
+      1,
+      1,
+      1
+    ],
+    "target_gap": 0.01,
+    "seconds_limit": 240,
+    "solver": "scipy.optimize.milp",
+    "scipy": "1.15.3",
+    "controls": [
+      55,
+      55,
+      55
+    ],
+    "max_residual": 2.1671553440683056e-13,
+    "cost_usd": 460556.64255708526,
+    "starts": 2,
+    "peak_flow_mw": 55.00000000000003,
+    "outages_checked": 38,
+    "mip_gap": 0.008232490322819084,
+    "cuts": 72,
+    "inner_objective": 460556.6425570853,
+    "status": "solved",
+    "feasible": true
+  },
+  {
+    "problem": "PGLIB-UC-RTS",
+    "x": [
+      0,
+      0,
+      0
+    ],
+    "target_gap": 0.01,
+    "seconds_limit": 240,
+    "solver": "scipy.optimize.milp",
+    "scipy": "1.15.3",
+    "mip_gap": 0.01504103469393702,
+    "cuts": 0,
+    "inner_objective": 1245041.8713957025,
+    "status": "time_limit",
+    "cost_usd": 1245041.871395703,
+    "starts": 17,
+    "feasible": true,
+    "max_residual": 1.9042545318370685e-12,
+    "controls": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "problem": "PGLIB-UC-RTS",
+    "x": [
+      1,
+      1,
+      1
+    ],
+    "target_gap": 0.01,
+    "seconds_limit": 240,
+    "solver": "scipy.optimize.milp",
+    "scipy": "1.15.3",
+    "mip_gap": 0.007901865753954362,
+    "cuts": 0,
+    "inner_objective": 1273299.5727377313,
+    "status": "solved",
+    "cost_usd": 1238299.5727377315,
+    "starts": 7,
+    "feasible": true,
+    "max_residual": 9.094947017729282e-13,
+    "controls": [
+      5000,
+      5000,
+      5000
+    ]
+  }
+]

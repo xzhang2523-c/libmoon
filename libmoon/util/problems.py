@@ -4,7 +4,7 @@ from torch import Tensor
 
 from ..problem.engineering import RE_PROBLEMS
 from ..problem.federated import FMOL_PROBLEMS, FederatedProblem
-from ..problem.scuc import SCUC_PROBLEMS, SCUCProblem
+from ..problem.scuc import SCUC_PROBLEMS, UC_PROBLEMS, BenchmarkUCProblem, SCUCProblem
 from ..problem.many_objective import ManyObjective
 from ..problem.normalization import NormalizedSynthetic
 from ..problem.stch_set import STCH_PROBLEMS
@@ -50,6 +50,10 @@ def get_problem(problem_name, n_var=None, *, n_obj=None, normalize=None, k=None,
         if normalize or n_var is not None or (n_obj is not None and n_obj != problem.n_obj):
             raise ValueError("FMOL uses network parameters and fixed, unnormalized task losses")
         return problem
+    if name in UC_PROBLEMS:
+        if normalize or seed != 0:
+            raise ValueError("UC benchmarks use raw objectives and fixed instances")
+        return BenchmarkUCProblem(name, n_var=n_var, n_obj=n_obj, **options)
     if name in SCUC_PROBLEMS:
         if normalize or seed != 0:
             raise ValueError("SCUC uses raw objectives and a fixed instance")
@@ -88,7 +92,7 @@ def get_problem(problem_name, n_var=None, *, n_obj=None, normalize=None, k=None,
     else:
         extra = {"regression": LinearRegreesion, "moogaussian": MOOGaussian}
         if name != "MOKL" and problem_name not in extra:
-            names = sorted({*FMOL_PROBLEMS, *SCUC_PROBLEMS, *SYNTHETIC_PROBLEMS, *STCH_PROBLEMS, *RE_PROBLEMS, *extra, "MOKL", "ManyObjective"})
+            names = sorted({*FMOL_PROBLEMS, *SCUC_PROBLEMS, *UC_PROBLEMS, *SYNTHETIC_PROBLEMS, *STCH_PROBLEMS, *RE_PROBLEMS, *extra, "MOKL", "ManyObjective"})
             raise KeyError(
                 f"Unknown problem {problem_name!r}. Available problems: {', '.join(names)}"
             )
