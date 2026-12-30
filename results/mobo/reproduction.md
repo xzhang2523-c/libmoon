@@ -20,7 +20,7 @@ python -m scripts.mobo_comparison.log_gap --runs build/paired --output build/gap
 python -m scripts.mobo_comparison.osd --runs build/osd-paper --workers 5 --report build/paper
 ```
 
-The first two commands pair the new runs with the [80 existing runs](data/runs.npz) below. The [new archive](data/osd-runs.npz) stores the same five fields per run with solver settings and batch diagnostics in `metadata`. For each problem and seed, all five series have identical initial designs. The script checks the physical bounds, re-evaluates 20,000 objective pairs and compares the recorded HV with an independent area sweep. In the CSV, `PSL-DirHV-EI-upstream` is the original update and `PSL-DirHV-EI` is Plus.
+The plot combines [80 original runs](data/runs.npz), [20 MOBO-OSD runs](data/osd-runs.npz) and [40 STAGE-BO and MOCOBO runs](data/coverage-runs.npz). For each problem and seed, all seven series have identical initial designs. The script checks the physical bounds, re-evaluates 28,000 objective pairs and compares the recorded HV with an independent area sweep. In the CSV, `PSL-DirHV-EI-upstream` is the original update and `PSL-DirHV-EI` is Plus.
 
 For each seed, subtract observed HV at every completed batch from the continuous-front HV under $(1.2,1.2)$. Take the arithmetic mean and sample standard error across seeds **before** applying the log axis. The plot uses no smoothing, clipping or offset.
 
@@ -36,6 +36,35 @@ For RE21, minimizing a positive weighted sum separates over the four bars. With 
 The last command follows the authors' VLMOP2 batch-four setting only. It uses $[-2,2]^5$, seeds 1–10, 20 scrambled Sobol points, 45 adaptive batches and reference $(1,1)$ with $HV^*=0.34211559$. Use `--report-only` with the same run directory to redraw it. The eight-dimensional comparison instead uses Latin hypercubes, seeds 0–4 and batches of five.
 
 LibMOON uses independent exact Matérn-5/2 GPs with analytic derivatives and SciPy optimizers. The authors use BoTorch and GPyTorch. Our implementation minimizes directly, filters infeasible restarts and breaks ties deterministically for equal hypervolume contributions. The results are independent measurements. The 20 paired runs retained 39 finite GP fits that stopped without a success flag. No paired or five-dimensional run needed random fallback points or repeated an input. The measurements used CPU float64, Python 3.12, Torch 2.6, NumPy 1.26.4, SciPy 1.14.1 and pymoo 0.6.2. Optimizer trajectories can vary across platforms.
+
+## STAGE-BO and MOCOBO
+
+Run from the repository root. Use a fresh directory for the 40 searches. The second command replays all seven series and writes the plot, CSV and compressed observations to the output directory.
+
+```bash
+python -m scripts.mobo_comparison.run_osd --methods STAGE-BO MOCOBO --workers 5 --output build/coverage
+python -m scripts.mobo_comparison.log_gap --coverage-runs build/coverage --output build/coverage-report
+```
+
+These are independent LibMOON measurements under the [shared protocol](#protocol). Both implementations use CPU float64, independent exact Matérn-5/2 GPs on unit-box inputs, standardized targets and an L-BFGS-B fit limit of 80 iterations. Each acquisition uses predictions in the problem's original reporting units. The HV reference is used only for evaluation. We used Python 3.12, PyTorch 2.6 CPU, NumPy 1.26.4, SciPy 1.14.1 and pymoo 0.6.2. Both methods had 7 of 1,010 GP fits end without a success flag. All outputs were finite, all seeds were retained and no run repeated a design. Exact search paths can vary across numerical environments. Use `--archive` for the recorded trajectories.
+
+### STAGE-BO
+
+Yang, Katt and Kaski, [Multi-Objective Bayesian Optimization via Adaptive ε-Constraints Decomposition](https://proceedings.mlr.press/v306/yang26af.html), ICML 2026. [Authors' code](https://github.com/YangYaohong1/STAGE-BO/tree/0334f55958af1a197af5bed823b94c78dc68c867) · [LibMOON solver](../../libmoon/solver/mobo/stage_bo.py)
+
+1. Draw one posterior path per objective using 256 random Fourier features and a Matheron correction. Approximate its front with [pymoo](https://pymoo.org/)'s NSGA-II (64 individuals, 24 generations). Only surrogate predictions enter this search.
+2. Choose the front point farthest from its nearest observation in range-normalized objective space. Rotate the primary objective every query. Set the other upper bounds to the target coordinates, clipped to the best observed losses.
+3. Maximize log constrained EI using the paper's independent Gaussian formulation, an auxiliary weight of 0.001 and the best feasible observed augmented loss. Start five L-BFGS-B searches from the sampled front and 256 scrambled Sobol candidates, with at most 60 iterations per restart.
+
+The paper selects one point at a time. To match batches of five, we condition on each pending point's predictive mean with fixed kernel parameters, then draw fresh paths for the next slot. Only measured batches enter the archive and the next GP fit. Set `batch=1` for sequential selection. This implementation uses analytic cEI for deterministic objectives. The authors' code uses a noisy Monte Carlo acquisition.
+
+### MOCOBO
+
+Maus et al., [Covering Multiple Objectives with a Small Set of Solutions Using Bayesian Optimization](https://papers.neurips.cc/paper_files/paper/2025/hash/6de2e84b8da47bb2eb5e2ac96c63d2b0-Abstract-Conference.html), NeurIPS 2025. [Authors' code](https://github.com/nataliemaus/mocobo/tree/aa9a2e0e2f28ae1b6ab7e6068608a4f12850e882) · [LibMOON solver](../../libmoon/solver/mobo/mocobo.py)
+
+For minimization the cover loss is $L(S)=\sum_{j=1}^T\min_{x\in S} f_j(x)$. We keep the best greedy cover of size $K$ seen so far. Each center gets 500 scrambled Sobol candidates inside its trust region. We draw one joint latent GP sample per objective over that pool and rank points by the positive decrease in cover loss after greedy reselection. Ties are randomized with the run seed. We split the batch across regions and credit a success only when a new point from that region enters an improved cover. The initial side length is 0.8, with expansion after 10 successes and contraction after 32 failures.
+
+Here $T=2$ and $K=1$, so the score reduces to the sum of losses as discussed in the paper. HV scores all observations, including points outside the incumbent cover. These tests measure front coverage under that special case. The paper's high-dimensional experiments use several centers and approximate GP models. For a multi-center example with three objectives, see the [budget and resume test](../../tests/test_mobo_stage_coverage.py).
 
 ## Protocol
 
@@ -95,5 +124,7 @@ The CPU runs used two server environments. [Diagnostics](data/diagnostics.csv) r
 ## Data layout
 
 - [runs.npz](data/runs.npz) stores each run under `{problem}_{method}_{seed}/`. Keys `x` and `y` contain the decisions and objective pairs in evaluation order. Keys `fe`, `hv` and `metadata` give the batch endpoints, caption-reference scores and JSON configuration. Load with `allow_pickle=False`.
+- [osd-runs.npz](data/osd-runs.npz) and [coverage-runs.npz](data/coverage-runs.npz) use those same five fields. The latter includes STAGE-BO thresholds, MOCOBO trust regions and final cover indices in `metadata`.
+- [log-hv-difference.csv](data/log-hv-difference.csv) gives the continuous-front reference HV, individual gaps, mean gap and standard error at each checkpoint for all seven series.
 - [curves.csv](data/curves.csv) contains one row per problem, method, diagonal reference coordinate and FE checkpoint, including five individual seed values.
 - [final.csv](data/final.csv) selects FE 200 for both references. Table values are rounded only for display.

@@ -11,9 +11,9 @@ from .osd import reference_hv
 from .problems import comparison_problem
 from .protocol import METHODS, PAPER_REF, PROBLEMS, SEEDS, checkpoints, stem
 from .report import DISPLAY, PANEL, validate
-from .run_osd import METHOD
+from .run_osd import ADDITIONS, METHOD
 
-SERIES = (*PANEL, METHODS[1], METHOD)
+SERIES = (*PANEL, METHODS[1], METHOD, *ADDITIONS)
 FIELDS = ("x", "y", "fe", "hv", "metadata")
 BASE = Path(__file__).resolve().parents[2] / "results" / "mobo"
 
@@ -47,23 +47,31 @@ def reference_area(name):
     return total
 
 
-def collect(root):
+def collect(root, methods):
     arrays = {}
     for problem in PROBLEMS:
-        for seed in SEEDS:
-            tag = stem(problem, METHOD, seed)
-            with np.load(root / f"{tag}.npz", allow_pickle=False) as run:
-                arrays.update({f"{tag}/{key}": run[key] for key in FIELDS})
+        for method in methods:
+            for seed in SEEDS:
+                tag = stem(problem, method, seed)
+                with np.load(root / f"{tag}.npz", allow_pickle=False) as run:
+                    arrays.update({f"{tag}/{key}": run[key] for key in FIELDS})
     return arrays
 
 
-def compare(original, osd):
+def load_runs(archive, directory, methods):
+    if directory:
+        return collect(directory, methods)
+    with np.load(BASE / "data" / archive, allow_pickle=False) as saved:
+        return dict(saved)
+
+
+def compare(original, osd, coverage):
     rows = []
     for name in PROBLEMS:
         optimum = reference_area(name)
         initial = {}
         for method in SERIES:
-            source = osd if method == METHOD else original
+            source = coverage if method in ADDITIONS else (osd if method == METHOD else original)
             gaps = []
             for seed in SEEDS:
                 tag = stem(name, method, seed)
@@ -88,16 +96,17 @@ def plot(rows, folder):
     from matplotlib.ticker import LogFormatterSciNotation, LogLocator
 
     styles = [("#2672ae", "o", "-"), ("#9b5ca6", "s", "--"),
-              ("#058471", "^", "-."), ("#71777f", "v", ":"), ("#d54b16", "D", "-")]
-    fig, axes = plt.subplots(2, 2, figsize=(9.4, 6.6))
-    fig.subplots_adjust(left=.095, bottom=.095, right=.975, top=.87, wspace=.21, hspace=.36)
+              ("#058471", "^", "-."), ("#71777f", "v", ":"), ("#d54b16", "D", "-"),
+              ("#bd285d", "P", "--"), ("#735421", "X", "-.")]
+    fig, axes = plt.subplots(2, 2, figsize=(11.6, 7.9))
+    fig.subplots_adjust(left=.095, bottom=.095, right=.978, top=.86, wspace=.20, hspace=.32)
     for ax, name in zip(axes.flat, PROBLEMS):
-        for method, (color, marker, style) in zip(SERIES, styles):
+        for i, (method, (color, marker, style)) in enumerate(zip(SERIES, styles, strict=True)):
             x, y, se = np.array([(r[2], r[4], r[5]) for r in rows
                                  if r[:2] == (name, method)]).T
             ax.fill_between(x, y - se, y + se, step="post", color=color, alpha=.12, lw=0)
             ax.step(x, y, where="post", lw=1.65, color=color, ls=style,
-                    marker=marker, ms=4, markevery=[*range(0, len(x)-2, 5), len(x)-1],
+                    marker=marker, ms=4.6, markevery=[*range(i % 5, len(x)-2, 5), len(x)-1],
                     mec="white", mew=.45, label=DISPLAY.get(method, method))
         ax.set_title(f"{name}   ·   {PROBLEMS[name]}D", loc="left", size=12, weight="bold")
         ax.set_yscale("log")
@@ -111,8 +120,12 @@ def plot(rows, folder):
         ax.tick_params(which="both", labelsize=9, colors="#38485c")
         ax.grid(color="#dae1e7", lw=.7)
         ax.grid(axis="y", which="minor", color="#eff2f6", lw=.45)
-    fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="upper center",
-               ncol=5, frameon=False, fontsize=9.5, handlelength=2.1, columnspacing=1.4)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    labels[-1] = "MOCOBO (K=1)"
+    order = [0, 4, 1, 5, 2, 6, 3]
+    fig.legend([handles[i] for i in order], [labels[i] for i in order],
+               loc="upper center", ncol=4, frameon=False, fontsize=11,
+               handlelength=2.4, columnspacing=1.8)
     fig.supylabel(r"Hypervolume gap   $HV^* - HV_t$   (log scale)", x=.009, size=11)
     fig.supxlabel("Function evaluations", y=.014, size=11)
     fig.savefig(folder / "log-hv-difference.png", dpi=200)
@@ -124,21 +137,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--runs", type=Path, help="Directory produced by run_osd")
-    group.add_argument("--archive", action="store_true", help="Use both checked-in archives")
+    group.add_argument("--coverage-runs", type=Path, help="Directory of STAGE-BO and MOCOBO runs")
+    group.add_argument("--archive", action="store_true", help="Use the checked-in archives")
     parser.add_argument("--output", type=Path, default=BASE)
     args = parser.parse_args()
     data = args.output / "data"
     figures = args.output / "figures"
     data.mkdir(exist_ok=True, parents=True)
     figures.mkdir(exist_ok=True, parents=True)
+    osd = load_runs("osd-runs.npz", args.runs, [METHOD])
+    coverage = load_runs("coverage-runs.npz", args.coverage_runs, ADDITIONS)
     with np.load(BASE / "data" / "runs.npz", allow_pickle=False) as baseline:
-        if args.archive:
-            with np.load(BASE / "data" / "osd-runs.npz", allow_pickle=False) as saved:
-                rows = compare(baseline, saved)
-        else:
-            new = collect(args.runs)
-            rows = compare(baseline, new)
-            np.savez_compressed(data / "osd-runs.npz", **new)
+        rows = compare(baseline, osd, coverage)
+    if args.runs:
+        np.savez_compressed(data / "osd-runs.npz", **osd)
+    if args.coverage_runs:
+        np.savez_compressed(data / "coverage-runs.npz", **coverage)
     with (data / "log-hv-difference.csv").open("w", newline="", encoding="utf8") as stream:
         table = csv.writer(stream, lineterminator="\n")
         table.writerow(["problem", "method", "fe", "reference_hv", "mean_gap", "se_gap",

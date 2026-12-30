@@ -128,6 +128,43 @@ $$
 
 对每次联合后验采样，比较基线最佳标量损失与加入候选后的最佳值，再对正改进取期望并在对数域求解。基线值也随采样变化。具体归一化、平滑和顺序批选择由 BoTorch 后端完成。
 
+## STAGE-BO
+
+[Yang et al., ICML 2026](https://proceedings.mlr.press/v306/yang26af.html) · [Authors' code](https://github.com/YangYaohong1/STAGE-BO/tree/0334f55958af1a197af5bed823b94c78dc68c867) · [LibMOON implementation](../libmoon/solver/mobo/stage_bo.py)
+
+Let $Y$ be the observed loss vectors. Draw a posterior function for each objective and estimate the sampled front $P$ using NSGA-II. Scale distances by the diagonal matrix $D$ of observed objective ranges, replacing a zero range by one. Pick the point most distant from the observations.
+
+$$
+c=\arg\max_{p\in P}\min_{y\in Y}\lVert D^{-1}(p-y)\rVert_2.
+$$
+
+Cycle through the primary objective $k$. For each $j\ne k$, impose an upper bound $\epsilon_j=\max(c_j,\min_{y\in Y}y_j)$. If no observation meets all bounds together, relax them just enough to include the observation with the smallest scaled violation norm. Let $w_k=1$ and $w_j=10^{-3}$ otherwise. With best feasible observed value $b$ of $w^\top y$, the acquisition under independent Gaussian predictions is
+
+$$
+a(x)=\mathbb E[(b-w^\top F(x))_+]\prod_{j\ne k}\Phi\left(\frac{\epsilon_j-\mu_j(x)}{\sigma_j(x)}\right).
+$$
+
+LibMOON optimizes the log of this expression. Each pending query temporarily takes its posterior mean for the next selection in a batch.
+
+## MOCOBO
+
+[Maus et al., NeurIPS 2025](https://papers.neurips.cc/paper_files/paper/2025/hash/6de2e84b8da47bb2eb5e2ac96c63d2b0-Abstract-Conference.html) · [Authors' code](https://github.com/nataliemaus/mocobo/tree/aa9a2e0e2f28ae1b6ab7e6068608a4f12850e882) · [LibMOON implementation](../libmoon/solver/mobo/mocobo.py)
+
+Choose $K$ designs to cover $T>K$ objectives. In minimization coordinates, different rows of a set $S$ can supply the best values for different objectives.
+
+$$
+L(S)=\sum_{j=1}^T\min_{y\in S}y_j.
+$$
+
+Let $G_K(Y)$ greedily add the row yielding the lowest new loss until it selects $K$ rows. Given incumbent loss $b$, evaluate each candidate using joint GP draws $f_s$ across the candidate pool. A draw contributes zero if the new row is absent from the resulting cover.
+
+$$
+\widehat{\mathrm{ECI}}(x)=\frac{1}{M}\sum_{s=1}^{M}
+\left[b-L\left(G_K(Y\cup\{f_s(x)\})\right)\right]_+ .
+$$
+
+Each trust region is centered on a member of the best cover seen so far. Rank its candidates by estimated coverage improvement. For $T=2$ and $K=1$, the loss becomes $y_1+y_2$. The reported HV still uses all measured points.
+
 ## MOBO-OSD
 
 [NeurIPS 2025](https://papers.neurips.cc/paper_files/paper/2025/hash/18e780ccbd60697ea4a0184f1e680660-Abstract-Conference.html) · [Authors' code](https://github.com/LamNgo1/mobo-osd) · [LibMOON implementation](../libmoon/solver/mobo/osd.py) · [Example](../examples/mobo_osd.py)

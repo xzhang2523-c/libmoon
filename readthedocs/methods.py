@@ -82,6 +82,8 @@ FAMILIES = {
     "Bayesian optimization": ("black-box", "solver.mobo", [
         (key, "unified_workflow", "run_mobo", example, guide, record, note)
         for key, example, guide, record, note in [
+            ("stage-bo", "@mobo_bounded_workflow --method stage_bo --output build/stage", "guide/mobo", "", "Target a gap in the sampled Pareto front with adaptive constraints and expected improvement."),
+            ("mocobo", "@mobo_bounded_workflow --method mocobo --output build/mocobo", "guide/mobo", "", "Select a small set of designs to cover individual objectives. For two objectives, one center minimizes their sum."),
             ("mobo-osd", "@mobo_osd --budget 24 --output build/osd", "guide/mobo", "", "Use orthogonal search directions to propose a diverse batch of designs. Only physical observations count toward the hypervolume."),
             ("smog", "@smog", "guide/mobo", "", "Transfer information from related tasks with compatible coordinates and objectives. Count target evaluations separately."),
             ("dirhv-ego", "@mobo_bounded_workflow --method dirhvego --initial 6 --budget 12 --batch 2 --output build/dirhv", "MOBO_BOUNDED_WORKFLOW", "dirhvego", "Search for improvement along each direction relative to the observed front."),
@@ -200,6 +202,9 @@ def evidence(key, record, data):
         text += "\n\n[Six-seed hypervolume, loss plots and mapping curves](../results/PSL/README.md)"
     if key in {"es-ls", "es-mgda"}:
         text += "\n\n[Query histories and returned solutions](../results/zero-order/README.md)"
+    if key in {"stage-bo", "mocobo", "mobo-osd"}:
+        text += "\n\n[Paired convergence curves](../../results/mobo.rst)"
+        text += "\n\n![Mean hypervolume gap across five seeds](../../../results/mobo/figures/log-hv-difference.png)"
     if key in {"dirhv-ego", "psl-mobo", "psl-dirhv-ei"}:
         text += "\n\n[Hypervolume curves and reference-point sensitivity](../../results/mobo.rst)"
     if key in {"ls", "tche", "epo", "pmgda", "smoothtche", "cosmos"}:
@@ -272,7 +277,7 @@ from {module} import {symbol}
                 out += "\nUse the repository checkout for this experiment-specific model.\n"
             option = {"run_mobo": record,
                       "solve_moea": {"nsga-ii": "nsga2", "moea-d": "moead", "sms-emoa": "smsemoa"}.get(key), "ZerothOrderMOO": key[3:]}.get(symbol)
-            if symbol == "run_mobo" and key in ("smog", "mobo-osd"):
+            if symbol == "run_mobo" and key in ("smog", "mobo-osd", "stage-bo", "mocobo"):
                 option = key.replace("-", "_")
             if symbol == "solve_moea":
                 if key in MOEA_CATALOG:

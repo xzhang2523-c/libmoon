@@ -208,6 +208,20 @@ For fewer objectives than solutions, the default augments the original objective
 
 `DOMOO(bounds).fit(X, Y)` learns an offline conditional model. Use `predict(preferences)` for a particular trade-off or `select(count)` for a limited evaluation budget. The [guide](DOMOO.md) specifies the inputs, risk control, candidate pools and outputs.
 
+### STAGE-BO and MOCOBO
+
+Use `run_mobo` from `libmoon.solver.mobo.unified_workflow` with a unit-cube initial design, physical bounds and a minimization callback. Both methods support `resume_mobo` and a partial final batch. The HV reference affects reporting only.
+
+- [STAGE-BO](https://proceedings.mlr.press/v306/yang26af.html) (`method="stage_bo"`) selects the largest gap on a sampled surrogate front and maximizes constrained expected improvement. Set `batch=1` for sequential queries. For larger batches, posterior means stand in for pending observations. Use `solver_options` to set `population`, `generations`, `features`, `raw_samples`, `restarts`, `maxiter` or `fit_maxiter`.
+- [MOCOBO](https://papers.neurips.cc/paper_files/paper/2025/hash/6de2e84b8da47bb2eb5e2ac96c63d2b0-Abstract-Conference.html) (`method="mocobo"`) seeks a set of `k` designs minimizing the sum of per-objective minima. Set `solver_options={"k": 2}` for a pair with at least three objectives. The default is one. Both the initial design and batch must have at least `k` rows. `candidates` sets the pool size per trust region and `samples` the joint posterior draws. `fit_maxiter` controls the GP fit. Read `result["cover"]["indices"]` as zero-based rows of `observations.npz` and `result["cover"]["loss"]` as their coverage loss.
+
+```bash
+python -m examples.mobo_bounded_workflow --method stage_bo --output build/stage
+python -m examples.mobo_bounded_workflow --method mocobo --output build/mocobo
+```
+
+[Algorithm details and credits](../results/mobo/reproduction.md#stage-bo-and-mocobo) · [Paired results](../results/mobo/README.md#log-hv-difference)
+
 ### MOBO-OSD
 
 Call `run_mobo` from `libmoon.solver.mobo.unified_workflow` with `method="mobo_osd"`.

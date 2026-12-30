@@ -48,9 +48,9 @@ class Matern52:
         self.factor = cho_factor(self._kernel(x) + self.noise * eye)
         self.weights = cho_solve(self.factor, y - self.mean)
 
-    def _kernel(self, query):
+    def _kernel(self, query, other=None):
         scale = np.sqrt(5 * self.inv)
-        r = cdist(query * scale, self.x * scale)
+        r = cdist(query * scale, (self.x if other is None else other) * scale)
         return self.signal * np.exp(-r) * (1 + r + r**2 / 3)
 
     def predict(self, query):

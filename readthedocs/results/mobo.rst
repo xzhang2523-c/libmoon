@@ -22,6 +22,10 @@ Log HV difference
 With reference (1.2, 1.2), MOBO-OSD finished closest to the continuous
 front on ZDT1 and VLMOP2. DirHV-EGO led on RE21 and PSL-MOBO on VLMOP1.
 The two PSL-DirHV-EI curves separate the original and Plus updates.
+STAGE-BO was first to reach a mean gap below 0.01 on RE21 (88 evaluations).
+MOCOBO uses one center here because each problem has two objectives
+and the cover size must be smaller. This reduces the cover loss to a sum.
+We compute HV over all evaluated designs.
 
 :download:`Vector plot (PDF) <../../results/mobo/figures/log-hv-difference.pdf>` ·
 :download:`Gaps by seed (CSV) <../../results/mobo/data/log-hv-difference.csv>`

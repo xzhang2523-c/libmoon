@@ -15,9 +15,7 @@
 
 STCH-Set had higher coverage in three of the five runs. MosT gained more area from combining models. These are paired observations on one fixed split. The ranking depends on which measure you use.
 
-- **Coverage** divides the union area by the area at 100% accuracy on every spoke. The spread is the population standard deviation in percentage points over seeds 0–4.
-- **Coverage gained** subtracts the largest individual polygon area from the union area, in percentage points (pp). We take the difference before rounding each seed.
-- **Mean best accuracy** takes the highest accuracy across the five models for each client and then averages across clients. It describes an oracle that knows the held-out scores. A deployed system would need a model selection rule using separate data.
+Values are means over seeds 0–4. The ± term is the population standard deviation of five-model coverage in percentage points. See [radar metrics](#radar-metrics) for the formulas.
 
 | Seed | MosT coverage | STCH-Set coverage | MosT gain (pp) | STCH-Set gain (pp) |
 | ---: | ---: | ---: | ---: | ---: |
@@ -26,6 +24,36 @@ STCH-Set had higher coverage in three of the five runs. MosT gained more area fr
 | 2 | 62.22% | 67.67% | 5.73 | 0.00 |
 | 3 | 64.25% | 62.90% | 7.34 | 0.00 |
 | 4 | 59.62% | 59.23% | 4.81 | 0.01 |
+
+## Radar metrics
+
+For model $i$ and client $j$, the radius is the mean of the two held-out digit accuracies, each in $[0,1]$. Connect the $n=100$ equally spaced spokes in client ID order to form polygon $P_i$.
+
+$$
+r_{ij}=\frac{a_{ij}^{L}+a_{ij}^{R}}{2},\qquad r_{i,n+1}=r_{i,1}.
+$$
+
+**Coverage** measures area relative to a perfect score on every spoke. Let $A$ denote area and $A_\star=\frac{n}{2}\sin(2\pi/n)$ the area of the unit polygon. For one model and for all five together,
+
+$$
+C_i=\frac{A(P_i)}{A_\star}=\frac{1}{n}\sum_{j=1}^{n}r_{ij}r_{i,j+1},
+\qquad C=\frac{A\left(\bigcup_{i=1}^{5}P_i\right)}{A_\star}.
+$$
+
+The [area calculation](../../libmoon/metrics/radar.py) follows edge crossings between spokes. Connecting the highest scores directly can overstate coverage when adjacent clients prefer different models.
+
+**Coverage gained** is the extra area beyond the best single model, in percentage points. We compute it per seed before rounding.
+
+$$
+C_{\mathrm{best}}=\max_i C_i,\qquad
+\Delta_{\mathrm{pp}}=100\left(C-C_{\mathrm{best}}\right).
+$$
+
+**Mean best accuracy** lets each client choose its best model using held-out scores. This is an oracle estimate. Deployment requires separate data for model selection.
+
+$$
+\bar{a}_{\mathrm{best}}=\frac{1}{n}\sum_{j=1}^{n}\max_i r_{ij}.
+$$
 
 ## What the methods optimize
 
@@ -36,7 +64,7 @@ Both methods start with the same five independently initialized networks per see
 - [MosT](../../libmoon/solver/gradient/methods/most_solver.py) solves balanced optimal transport on the 100 × 5 loss matrix. Each model receives 20 clients. Only gradients with positive transport mass enter its minimum-norm update. There are no auxiliary objectives.
 - [STCH-Set](../../libmoon/solver/gradient/methods/stch_set.py) minimizes the smooth maximum over clients of the smooth minimum across models, using a temperature of 0.1 for both operations.
 
-The digit pairing and client partition use seed 0 and Dirichlet concentration 0.2. Each client reserves the last fifth of its shuffled shard, rounded down with a minimum of one image. In total, 48,045 training images and 11,955 held-out images come from the MNIST training split. Each radius is the mean of the two held-out digit accuracies for a single model and client. Both charts use the same client order and scale.
+The digit pairing and client partition use seed 0 and Dirichlet concentration 0.2. Each client reserves the last fifth of its shuffled shard, rounded down with a minimum of one image. In total, 48,045 training images and 11,955 held-out images come from the MNIST training split. Both charts use the same client order and scale.
 
 ## Reproduce the comparison
 

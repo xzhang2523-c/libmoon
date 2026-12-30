@@ -1,4 +1,4 @@
-"""CPU black-box workflow with Sobol, DirHV-EGO and MOBO-OSD and recording real queries."""
+"""Bounded CPU Bayesian optimization with a journal of real queries."""
 from contextlib import contextmanager
 import hashlib
 from importlib.metadata import version
@@ -115,9 +115,28 @@ def _initial_unit_design(initial_design, initial, n_var):
     return design.tolist()
 
 
+_ACQUISITIONS = {'mobo_osd': 'osd', 'stage_bo': 'stage_bo', 'mocobo': 'mocobo'}
+
+
+def _acquisition(method):
+    from importlib import import_module
+    return import_module('.' + _ACQUISITIONS[method], package=__package__)
+
+
+def _configure(config, values):
+    method = config['method']
+    if method in _ACQUISITIONS:
+        opts = _acquisition(method).options(values, config['n_obj'])
+        if method == 'mocobo' and opts['k'] > min(config['initial'], config['batch']):
+            raise ValueError('MOCOBO requires k <= initial and k <= batch')
+        config['solver_options'] = opts
+    elif values is not None:
+        raise ValueError('Bounded methods use their recorded fixed solver options')
+
+
 def _contract(identity, bounds, n_obj, reference, method, seed, budget, initial, batch,
               initial_design=None, initial_observations=None, initial_source=None):
-    if method not in ('dirhvego', 'sobol', 'mobo_osd'): raise ValueError('Unknown method')
+    if method not in ('dirhvego', 'sobol', *_ACQUISITIONS): raise ValueError('Unknown method')
     if any(type(v) is not int or v < 1 for v in (budget, initial, batch)) or initial > budget:
         raise ValueError('Invalid initial/batch/query budget')
     if initial < 2 or type(n_obj) is not int or n_obj < 2:
@@ -176,13 +195,16 @@ def _runtime(gp_recovery_policy=None):
 
 
 def _batch_runtime(config):
-    if config['method'] != 'mobo_osd':
+    if config['method'] not in _ACQUISITIONS:
         return _runtime(config.get('gp_recovery_policy'))
     root = Path(__file__).resolve().parent
+    files = ['bounded_workflow.py', _ACQUISITIONS[config['method']] + '.py', 'osd_gp.py']
+    if config['method'] != 'mobo_osd':
+        files.append('posterior.py')
     return dict(python=platform.python_version(), system=platform.system(),
                 packages={k: version(k) for k in ('torch', 'numpy', 'scipy', 'pymoo')},
                 implementation={f: hashlib.sha256((root/f).read_bytes()).hexdigest()
-                                for f in ('bounded_workflow.py', 'osd.py', 'osd_gp.py')})
+                                for f in files})
 
 
 def _bind_gp_recovery_policy(config, policy):
@@ -316,7 +338,8 @@ def _execute(callback, config, output, *, stop_after=None, state=None, journal=N
     elapsed_before = acquisition_before = fit_seconds = 0.
     gp_policy = config.get('gp_recovery_policy')
     gp_fits = [] if state is None else list(state.get('gp_fits', []))
-    osd_batches = [] if state is None else list(state.get('osd_batches', []))
+    batch_key = _ACQUISITIONS.get(config['method'], '') + '_batches'
+    batches = [] if state is None else list(state.get(batch_key, []))
     solver = None
     if config['method'] == 'dirhvego':
         from pymoo.util.ref_dirs import get_reference_directions
@@ -355,8 +378,8 @@ def _execute(callback, config, output, *, stop_after=None, state=None, journal=N
                        timing=dict(elapsed_seconds=elapsed, oracle_seconds=oracle.seconds,
                                    acquisition_seconds=acquisition, fit_seconds=fit_seconds),
                        journal=dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()), parent_checkpoint_sha256=parent)
-        if config['method'] == 'mobo_osd':
-            current['osd_batches'] = osd_batches
+        if config['method'] in _ACQUISITIONS:
+            current[batch_key] = batches
         if gp_policy is not None:
             current['gp_fits'] = gp_fits
         _atomic_json(output/'checkpoint.json', dict(schema='libmoon.mobo.batch_checkpoint.v1', state=current, sha256=_digest(current)))
@@ -373,8 +396,12 @@ def _execute(callback, config, output, *, stop_after=None, state=None, journal=N
                       status='complete' if oracle.succeeded==config['budget'] else 'paused_at_query_batch_boundary',
                       remaining=config['budget']-oracle.attempted, checkpoint='checkpoint.json',
                       parent_checkpoint_sha256=parent)
-        if config['method'] == 'mobo_osd':
-            report['osd_batches'] = osd_batches
+        if config['method'] in _ACQUISITIONS:
+            report[batch_key] = batches
+        if config['method'] == 'mocobo' and len(y):
+            from .mocobo import incumbent
+            report['cover'] = incumbent(y, config['solver_options']['k'],
+                                        batches[-1] if batches else None)
         if gp_policy is not None:
             report['gp_recovery_policy'] = gp_policy
         _atomic_json(output/'result.json', report)
@@ -385,17 +412,24 @@ def _execute(callback, config, output, *, stop_after=None, state=None, journal=N
         if oracle.succeeded == 0:
             unit = design
             new_x = torch.from_numpy(oracle.lbound)+(torch.from_numpy(oracle.ubound-oracle.lbound)*unit)
-        elif config['method'] == 'mobo_osd':
-            from .osd import propose
+        elif config['method'] in _ACQUISITIONS:
+            method = config['method']
+            propose = _acquisition(method).propose
             step_start = time.perf_counter()
             span = oracle.ubound - oracle.lbound
             count = min(config['batch'], config['budget'] - oracle.succeeded)
-            unit, diagnostics = propose((x - oracle.lbound) / span, y, config['reference'],
-                                        count, config['solver_options'], [config['seed'], len(x)])
+            inputs = (x - oracle.lbound) / span
+            args = count, config['solver_options'], [config['seed'], len(x)]
+            if method == 'mobo_osd':
+                unit, diagnostics = propose(inputs, y, config['reference'], *args)
+            elif method == 'stage_bo':
+                unit, diagnostics = propose(inputs, y, *args, iteration=len(x) - config['initial'])
+            else:
+                unit, diagnostics = propose(inputs, y, *args, previous=batches[-1] if batches else None)
             fit_time = diagnostics.pop('fit_seconds')
             fit_seconds += fit_time
             acquisition_before += time.perf_counter() - step_start - fit_time
-            osd_batches.append(dict(start=len(x), **diagnostics))
+            batches.append(dict(start=len(x), **diagnostics))
             new_x = torch.from_numpy(np.clip(oracle.lbound + span * unit, oracle.lbound, oracle.ubound))
         elif solver is None:
             count = min(config['batch'], config['budget']-oracle.succeeded)
@@ -453,11 +487,7 @@ def run_bounded(callback, *, identity, bounds, n_obj, reference, output,
     config = _contract(identity, bounds, n_obj, reference, method, seed, budget, initial, batch,
                        initial_design=initial_design, initial_observations=initial_observations,
                        initial_source=initial_source)
-    if method == 'mobo_osd':
-        from .osd import options
-        config['solver_options'] = options(solver_options, n_obj)
-    elif solver_options is not None:
-        raise ValueError('Bounded methods use their recorded fixed solver options')
+    _configure(config, solver_options)
     _bind_gp_recovery_policy(config, gp_recovery_policy)
     with _local_randomness():
         return _execute(callback, config, output, stop_after=stop_after)
@@ -477,9 +507,8 @@ def resume_bounded(callback, checkpoint, *, identity, bounds, n_obj, reference, 
     expected = _contract(identity, bounds, n_obj, reference, c['method'], c['seed'], c['budget'],
                          c['initial'], c['batch'], initial_design=c.get('initial_unit_design'),
                          initial_observations=c.get('initial_observations'), initial_source=c.get('initial_source'))
-    if c['method'] == 'mobo_osd':
-        from .osd import options
-        expected['solver_options'] = options(c['solver_options'], n_obj)
+    if c['method'] in _ACQUISITIONS:
+        _configure(expected, c['solver_options'])
     _bind_gp_recovery_policy(expected, c.get('gp_recovery_policy'))
     if c != expected: raise ValueError('Resume oracle contract mismatch')
     with _local_randomness():

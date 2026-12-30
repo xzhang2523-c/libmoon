@@ -183,8 +183,9 @@ def test_continuous_front_areas():
 def test_replay_paired_hypervolume_gaps():
     root = Path(__file__).resolve().parents[1] / "results" / "mobo"
     with (np.load(root / "data/runs.npz") as previous,
-          np.load(root / "data/osd-runs.npz") as added):
-        rows = compare(previous, added)
+          np.load(root / "data/osd-runs.npz") as added,
+          np.load(root / "data/coverage-runs.npz") as coverage):
+        rows = compare(previous, added, coverage)
     with (root / "data/log-hv-difference.csv").open(encoding="utf8") as stream:
         table = list(csv.reader(stream))[1:]
     assert len(rows) == len(table)

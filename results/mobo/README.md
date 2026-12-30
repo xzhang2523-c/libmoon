@@ -2,35 +2,43 @@
 
 [All results](../) · [Zero-order MOO](../zero-order/) · [Log HV difference](#log-hv-difference) · [HV curves](#hypervolume-curves) · [Caption reference](#figure-caption-reference) · [Update comparison](#psl-dirhv-ei-updates) · [Reproduction](reproduction.md)
 
-We reran [LibMOON Figure 7](https://arxiv.org/pdf/2409.02969#page=10) on **ZDT1, RE21, VLMOP1 and VLMOP2**. For each problem, DirHV-EGO, PSL-DirHV-EI and PSL-MOBO start from the same Latin hypercube within each of five seeds. Each run has **200 function evaluations (FE)**, including the initial design.
+We reran [LibMOON Figure 7](https://arxiv.org/pdf/2409.02969#page=10) on **ZDT1, RE21, VLMOP1 and VLMOP2**. All seven curves use the same Latin hypercube for each problem and seed. Each run has **200 function evaluations (FE)**, including the initial design.
 
 ## Log HV difference
 
-![Hypervolume gap versus evaluations for four algorithms, including both PSL-DirHV-EI updates.](figures/log-hv-difference.png)
+![Seven paired HV gap curves including STAGE-BO and MOCOBO (K=1).](figures/log-hv-difference.png)
 
-[Vector PDF](figures/log-hv-difference.pdf) · [Per-seed CSV](data/log-hv-difference.csv) · [Reproduce](reproduction.md#mobo-osd-and-log-hv-difference)
+[Vector PDF](figures/log-hv-difference.pdf) · [Per-seed CSV](data/log-hv-difference.csv) · [STAGE-BO and MOCOBO observations](data/coverage-runs.npz) · [Reproduce](reproduction.md#stage-bo-and-mocobo)
 
 **Lower is better.** Each step shows the mean gap $HV^* - HV_t$ on a logarithmic axis. Shading shows ±1 standard error across five paired seeds. We integrate the continuous front for $HV^*$ and score all observations through evaluation $t$ with the same reference **(1.2, 1.2)**. The two PSL-DirHV-EI curves use the [original and Plus updates](#psl-dirhv-ei-updates).
 
+[STAGE-BO](https://proceedings.mlr.press/v306/yang26af.html) targets gaps in a sampled Pareto front. [MOCOBO](https://papers.neurips.cc/paper_files/paper/2025/hash/6de2e84b8da47bb2eb5e2ac96c63d2b0-Abstract-Conference.html) optimizes coverage with a small set of designs. These two-objective problems allow only **K = 1** under the paper's $K < T$ setting, so MOCOBO minimizes the sum of the two losses. Its curve measures HV over **all** queries. It cannot show how well multiple designs complement each other.
+
 **Mean gap ± SE at 200 evaluations**
 
-| Problem | DirHV-EGO | PSL-DirHV-EI | PSL-MOBO | PSL-DirHV-EI (Plus) | MOBO-OSD |
-| :-- | --: | --: | --: | --: | --: |
-| ZDT1 | 0.00636 ± 0.00032 | 0.00837 ± 0.00011 | 0.01265 ± 0.00188 | 1.10667 ± 0.00000 | **0.00485 ± 0.00010** |
-| RE21 | **0.00168 ± 0.00001** | 0.00688 ± 0.00010 | 0.00720 ± 0.00028 | 0.24259 ± 0.02033 | 0.01753 ± 0.00495 |
-| VLMOP1 | 0.00407 ± 0.00009 | 0.00583 ± 0.00006 | **0.00311 ± 0.00003** | 0.02181 ± 0.00154 | 0.00345 ± 0.00003 |
-| VLMOP2 | 0.00975 ± 0.00011 | 0.01440 ± 0.00059 | 0.01008 ± 0.00052 | 0.03252 ± 0.00177 | **0.00700 ± 0.00017** |
+| Method | ZDT1 | RE21 | VLMOP1 | VLMOP2 |
+| :-- | --: | --: | --: | --: |
+| DirHV-EGO | 0.00636 ± 0.00032 | **0.00168 ± 0.00001** | 0.00407 ± 0.00009 | 0.00975 ± 0.00011 |
+| PSL-DirHV-EI | 0.00837 ± 0.00011 | 0.00688 ± 0.00010 | 0.00583 ± 0.00006 | 0.01440 ± 0.00059 |
+| PSL-MOBO | 0.01265 ± 0.00188 | 0.00720 ± 0.00028 | **0.00311 ± 0.00003** | 0.01008 ± 0.00052 |
+| PSL-DirHV-EI (Plus) | 1.10667 ± 0.00000 | 0.24259 ± 0.02033 | 0.02181 ± 0.00154 | 0.03252 ± 0.00177 |
+| MOBO-OSD | **0.00485 ± 0.00010** | 0.01753 ± 0.00495 | 0.00345 ± 0.00003 | **0.00700 ± 0.00017** |
+| STAGE-BO | 0.01382 ± 0.00073 | 0.00436 ± 0.00043 | 0.00553 ± 0.00022 | 0.01670 ± 0.00082 |
+| MOCOBO (K=1) | 0.59758 ± 0.01291 | 0.11718 ± 0.00622 | 0.25405 ± 0.00704 | 0.38290 ± 0.01460 |
 
-**First batch with mean gap at most 0.01** (FE, including initialization). A dash means the target was still out of reach after 200 evaluations.
+**First batch with mean gap at most 0.01** (FE, including initialization). A dash means the mean never reached the threshold.
 
-| Problem | DirHV-EGO | PSL-DirHV-EI | PSL-MOBO | PSL-DirHV-EI (Plus) | MOBO-OSD |
-| :-- | --: | --: | --: | --: | --: |
-| ZDT1 | 152 | 182 | — | — | **142** |
-| RE21 | **93** | 103 | 148 | — | — |
-| VLMOP1 | **127** | 147 | **127** | — | **127** |
-| VLMOP2 | 197 | — | — | — | **177** |
+| Method | ZDT1 | RE21 | VLMOP1 | VLMOP2 |
+| :-- | --: | --: | --: | --: |
+| DirHV-EGO | 152 | 93 | **127** | 197 |
+| PSL-DirHV-EI | 182 | 103 | 147 | — |
+| PSL-MOBO | — | 148 | **127** | — |
+| PSL-DirHV-EI (Plus) | — | — | — | — |
+| MOBO-OSD | **142** | — | **127** | **177** |
+| STAGE-BO | — | **88** | 142 | — |
+| MOCOBO (K=1) | — | — | — | — |
 
-MOBO-OSD reached the target 20 evaluations before DirHV-EGO on VLMOP2. On RE21 it missed the target and varied most across seeds. The threshold compares methods within each problem.
+On RE21, STAGE-BO reached the target first at 88 evaluations. DirHV-EGO reached it at 93 and finished with the smallest gap. MOBO-OSD reached the target 20 evaluations before DirHV-EGO on VLMOP2.
 
 ### MOBO-OSD on five-dimensional VLMOP2
 

@@ -12,7 +12,7 @@ import numpy as np
 
 from .bounded_workflow import _contract, resume_bounded, run_bounded
 
-BOUNDED = ('sobol', 'dirhvego', 'mobo_osd')
+BOUNDED = ('sobol', 'dirhvego', 'mobo_osd', 'stage_bo', 'mocobo')
 UPSTREAM = ('psldirhvei', 'pslmobo')
 BOTORCH = ('qlogehvi', 'qlognparego', 'smog')
 
@@ -46,6 +46,8 @@ def _summary(method, native, *, output):
                   primary_reference=reference, primary_hv=hv,
                   initial_queries_in_budget=config['initial'], timing=timing,
                   output=str(Path(output)), checkpoint=str(Path(output)/'checkpoint.json'))
+    if 'cover' in native:
+        result['cover'] = native['cover']
     if 'gp_recovery_policy' in config:
         result['gp_recovery_policy'] = config['gp_recovery_policy']
     return result
@@ -65,6 +67,9 @@ def run_mobo(callback, *, method, identity, bounds, n_obj, reference, output,
     For 'mobo_osd', solver_options can set n_beta, delta, n_points,
     n_cells, cell_capacity, maxiter and fit_maxiter. The callback receives physical
     designs in batches, including a shorter last batch when needed.
+    'stage_bo' uses adaptive epsilon constraints. For batch > 1, pending
+    queries are conditioned on GP means. 'mocobo' uses coverage improvement
+    with solver_options={"k": 1} by default. Choose k < n_obj and k <= batch.
     For 'smog', pass solver_options={"meta_tasks": [{"unit_x": X, "y": Y}, ...]}.
     Source tasks use the same coordinates and objective order as the target.
     Their historical observations are saved in the checkpoint and cost no target queries.

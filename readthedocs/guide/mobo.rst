@@ -31,6 +31,12 @@ a common unit-cube ``initial_design`` and physical bounds. Your callback
 receives physical coordinates. Keep the objective order and reference
 point fixed. Read ``charged``, ``failed`` and ``primary_hv`` together.
 
+* ``stage_bo`` targets gaps on a sampled front using constrained expected
+  improvement. A batch of one gives sequential STAGE-BO.
+* ``mocobo`` selects a small set using expected coverage improvement.
+  Set ``solver_options={"k": 2}`` for two designs with three or more objectives.
+  Both the initial design and the batch must have at least two rows in this case.
+  The result's ``cover`` contains the row indices and loss.
 * ``mobo_osd`` searches along multiple directions with independent Matérn GPs.
 * ``sobol`` provides a value-only baseline.
 * ``dirhvego``, ``psldirhvei`` and ``pslmobo`` expose the inherited methods.

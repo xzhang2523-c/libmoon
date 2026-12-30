@@ -10,7 +10,7 @@ from libmoon.solver.mobo.bounded_workflow import resume_bounded, run_bounded
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--method', choices=['dirhvego', 'sobol', 'mobo_osd'])
+    parser.add_argument('--method', choices=['dirhvego', 'sobol', 'mobo_osd', 'stage_bo', 'mocobo'])
     parser.add_argument('--output', required=True)
     parser.add_argument('--seed', type=int)
     parser.add_argument('--budget', type=int)
