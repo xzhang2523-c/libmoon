@@ -15,6 +15,7 @@ def main():
     with ZipFile(wheel) as archive:
         names = set(archive.namelist())
     required = {
+        "libmoon/solver/_simplex.py",
         "libmoon/solver/bilevel/__init__.py",
         "libmoon/solver/bilevel/solvers.py",
         "libmoon/solver/bilevel/_core.py",
@@ -69,7 +70,7 @@ import importlib.util
 from pathlib import Path
 import torch
 import libmoon
-from libmoon.solver.bilevel import MOMLSolver, FORUMSolver, WCMHGDSolver, WCPenaltySolver
+from libmoon.solver.bilevel import MOMLSolver, MORBiTSolver, FORUMSolver, WCMHGDSolver, WCPenaltySolver
 from libmoon.solver.gradient.methods import EPOSolver
 from libmoon.solver.psl.core_psl import BasePSLSolver
 from libmoon.solver.mobo.utils.lhs import lhs

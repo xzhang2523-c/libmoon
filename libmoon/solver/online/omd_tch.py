@@ -10,14 +10,7 @@ from numbers import Real
 import torch
 from torch import Tensor
 
-
-def _project_simplex(v: Tensor) -> Tensor:
-    """Euclidean projection. Shifts leave the projection unchanged."""
-    v = v - v.max()
-    ordered = v.sort(descending=True).values
-    ranks = torch.arange(1, v.numel() + 1, device=v.device, dtype=v.dtype)
-    thresholds = (ordered.cumsum(0) - 1) / ranks
-    return (v - thresholds.max()).clamp_min(0)
+from .._simplex import project_simplex
 
 
 def _constant(value, like: Tensor, name: str) -> Tensor:
@@ -124,7 +117,7 @@ class OMDTCH:
         scores = self._state + self.dual_lr * self._w * (values - self._reference)
         if not torch.isfinite(scores).all():
             raise FloatingPointError("Non-finite dual update")
-        state = scores.log_softmax(0) if self._dual == "eg" else _project_simplex(scores)
+        state = scores.log_softmax(0) if self._dual == "eg" else project_simplex(scores)
         if not torch.isfinite(state).all():
             raise FloatingPointError("Non-finite dual weights")
 

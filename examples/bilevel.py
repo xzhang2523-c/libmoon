@@ -1,8 +1,10 @@
-"""Compare four bilevel solvers and sweep two weighted Chebyshev methods."""
+"""Compare five bilevel solvers and sweep two weighted Chebyshev methods."""
 
 import torch
 
-from libmoon.solver.bilevel import FORUMSolver, MOMLSolver, WCMHGDSolver, WCPenaltySolver
+from libmoon.solver.bilevel import (
+    FORUMSolver, MOMLSolver, MORBiTSolver, WCMHGDSolver, WCPenaltySolver,
+)
 
 
 def lower(x, y):
@@ -29,6 +31,7 @@ def main():
     prefs = torch.stack((w, 1 - w), dim=1)
 
     for solver in (MOMLSolver(lower, upper, inner_lr=1., inner_steps=1, step_size=0.1),
+                   MORBiTSolver(lower, upper, n_epoch=200, inner_lr=1., step_size=0.1),
                    FORUMSolver(lower, upper, inner_lr=1., inner_steps=1, step_size=0.1)):
         result = solver.solve(x, y)
         print(type(solver).__name__, "objectives", result["objectives"].tolist(),

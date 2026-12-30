@@ -152,7 +152,9 @@ class Bilevel:
                     **{k: checked(v.detach()) for k, v in extra.items()})
 
 
-class PreferenceBilevel(Bilevel):
+class SampledBilevel(Bilevel):
+    """Optional mini-batch loss callbacks with full-data terminal evaluation."""
+
     def __init__(self, lower, upper, n_epoch, step_size, sample_lower, sample_upper):
         super().__init__(lower, upper, n_epoch, step_size)
         if sample_lower is not None or sample_upper is not None:
@@ -167,6 +169,8 @@ class PreferenceBilevel(Bilevel):
         fn = self.upper if self.sample_upper is None else self.sample_upper
         return _loss(fn, x, y, (self.m,))
 
+
+class PreferenceBilevel(SampledBilevel):
     @torch.enable_grad()
     def solve(self, x, y, prefs, *, ideal=None):
         """Run independent solves for one or more positive preference rows.

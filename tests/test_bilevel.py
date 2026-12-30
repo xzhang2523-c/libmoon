@@ -1,4 +1,4 @@
-"""Numerical contracts for the four bilevel methods."""
+"""Numerical contracts for bilevel methods. See test_morbit.py for the minimax solver."""
 
 import pytest
 import torch

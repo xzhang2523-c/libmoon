@@ -71,6 +71,7 @@ FAMILIES = {
     ]),
     "Bilevel MOO": ("bilevel", "solver.bilevel", [
         ("moml", "solvers", "MOMLSolver", "@bilevel", "academic/bilevel", "", "Differentiate through lower gradient steps and take a minimum-norm combination of upper hypergradients."),
+        ("morbit", "solvers", "MORBiTSolver", "@morbit", "academic/bilevel", "", "Minimize the largest upper loss with one lower step, implicit hypergradient descent and projected ascent on task weights."),
         ("forum", "solvers", "FORUMSolver", "@bilevel", "academic/bilevel", "", "Use first-order gradients to reduce the lower value gap while balancing the upper objectives."),
         ("wc-mhgd", "solvers", "WCMHGDSolver", "@bilevel", "academic/bilevel", "", "Sweep preferences with implicit hypergradients and a Chebyshev weight subproblem. The lower loss must be strongly convex in the lower variable."),
         ("wc-penalty", "solvers", "WCPenaltySolver", "@bilevel", "academic/bilevel", "", "Penalize lower stationarity and weighted epigraph residuals. Check feasibility for every candidate."),
