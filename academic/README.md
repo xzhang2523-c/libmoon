@@ -5,7 +5,7 @@
 | 想解决的问题 | 方法和入口 |
 | --- | --- |
 | 如何把多个目标合成一个损失？ | [标量化](scalarization.md) · LS、Tche、mTche、SmoothTche、Soft-mTche、AASF、PNorm、PBI、COSMOS、InvAgg |
-| 如何直接优化一个或多个决策？ | [有限解与梯度法](finite.md) · Random、MGDA-UB、Box-MGDA、DominanceRefiner、EPO、PMGDA、PMTL、HVGrad、MOO-SVGD、UMOD、[MosT](finite.md#most)、[SPREAD](finite.md#spread)、FERERO、PMM、ParetoM³、SURF、POM、STCH-Set |
+| 如何直接优化一个或多个决策？ | [有限解与梯度法](finite.md) · Random、MGDA-UB、Box-MGDA、DominanceRefiner、EPO、PMGDA、PMTL、HVGrad、MOO-SVGD、UMOD、[MosT](finite.md#most)、[SPREAD](finite.md#spread)、FERERO、[FOOPS](finite.md#foops)、PMM、ParetoM³、SURF、POM、STCH-Set |
 | 如何让一张网络覆盖前沿？ | [Pareto 集学习](psl.md) · 首页六种训练规则、HV1、HV2、条件分类器、[DOMOO](psl.md#domoo)、[SVH-PSL](psl.md#svh-psl)、PaLoRA、PHN-HVVS、Neural-ES、MOSEL |
 | 如何在下层优化的约束下寻找上层 Pareto 解？ | [Bilevel MOO](bilevel.md) · MOML、FORUM、WC-MHGD、WC-penalty |
 | 如何根据每轮损失更新参数并从训练轨迹中选解？ | [Online MOO](online.md) · OMD-TCH、AdaOMD-TCH |

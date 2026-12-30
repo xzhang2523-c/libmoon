@@ -281,6 +281,7 @@ Source fits are cached within a run. `resume_mobo` rebuilds them deterministical
 | --- | --- |
 | [SURFSolver](../examples/surf.py) | Start with at least two designs. Inspect `weights_history` and `y_history` after each round. |
 | [FEREROSolver](../examples/ferero.py) | Supply relative rays or `A` and optional absolute inequalities and equalities in objective space. |
+| [FOOPSSolver](../examples/foops.py) | Pass a differentiable scalar `preference(x)` for one decision. `solve(x_init, aux_init=None)` uses projected first-order steps and returns `x`, `y`, `aux`, `y_history`, `gap_history` and `n_iter`. |
 | [PMMSolver and ParetoM3Solver](../examples/preference.py) | Pass a scalar function of one decision. `solve(x_init)` returns final designs, objective values and weights per start. |
 | [stch_set_loss](../examples/stch_set.py) | Reduce a finite set of objective rows to one differentiable scalar. |
 | [select_pom](../examples/pom.py) | Select distinct indices from joint posterior samples of shape `(draws, candidates, objectives)`. |

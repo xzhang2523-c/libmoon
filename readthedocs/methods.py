@@ -23,6 +23,7 @@ MOEA_CATALOG = {
 FAMILIES = {
     "Finite-set optimization": ("finite", "solver.gradient.methods", [
         ("ferero", "ferero_solver", "FEREROSolver", "@ferero", "guide/finite", "", "Solve a quadratic subproblem for each design, with objective order, optional rays and absolute constraints."),
+        ("foops", "foops_solver", "FOOPSSolver", "@foops", "guide/finite", "", "Minimize a fixed preference on the weak Pareto set. This independent implementation of Algorithm 1 uses projected gradient descent for both loops."),
         ("pmm", "preference_solver", "PMMSolver", "@preference", "guide/finite", "", "Differentiate a preference through a scalarized optimum and update simplex weights. Use this with smooth, locally invertible weighted Hessians."),
         ("paretom3", "preference_solver", "ParetoM3Solver", "@preference", "guide/finite", "", "Minimize an additional preference loss with two decisions, adaptive simplex weights and moving proximal centers."),
         ("surf", "surf_solver", "SURFSolver", "@surf", "guide/finite", "", "Reallocate scalarization weights according to the measured arc lengths between adjacent solutions on a two-objective front."),

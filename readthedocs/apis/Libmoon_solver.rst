@@ -50,6 +50,12 @@ For EPO and PMGDA, ``lp_scaling=True`` is the default. An EPO
 Python setup and other iterations. See the
 :doc:`numerical policy <../catalog/docs/LP_DEFAULT_POLICY>`.
 
+For a scalar preference on one decision, import ``FOOPSSolver`` from
+``libmoon.solver.gradient``. Use ``FOOPSSolver(problem, preference).solve(x_init)``
+with one start per row. The result pairs final decisions ``x`` with objectives ``y``.
+``aux`` is the last inner iterate. ``gap_history`` contains signed estimates
+before each outer update. See the :doc:`FOOPS example <../catalog/examples/foops>`.
+
 Other entry points
 ------------------
 

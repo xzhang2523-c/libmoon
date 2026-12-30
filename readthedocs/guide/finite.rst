@@ -55,7 +55,11 @@ Choosing a finite set
 ---------------------
 
 * Follow preference rays and absolute constraints with :doc:`FERERO <../catalog/examples/ferero>`.
-  Optimize an extra preference loss with :doc:`PMM or ParetoM³ <../catalog/examples/preference>`.
+* For a scalar preference loss, :doc:`FOOPS <../catalog/examples/foops>` uses first derivatives
+  and an auxiliary decision to estimate a penalty for leaving the weak Pareto set.
+  The example compares each requested ray with the final normalized losses.
+  Solve again for each new preference. Related solvers include
+  :doc:`PMM and ParetoM³ <../catalog/examples/preference>`.
 * Redistribute two-objective weights with :doc:`SURF <../catalog/examples/surf>`
   or use the :doc:`PHN-HVVS loss <../catalog/examples/psl_methods>` directly on designs.
   :doc:`POM <../catalog/examples/pom>` selects a candidate batch from posterior samples.

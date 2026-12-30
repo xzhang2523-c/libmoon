@@ -39,7 +39,7 @@ Each label identifies the linked paper by author, year and venue. A dagger (†)
 
 | Method&nbsp;family | Supported methods |
 | --- | --- |
-| **Preference-guided** | [EPO][paper-epo]<sub>【Mahapatra & Rajan 2020 ICML】</sub>&ensp;[PMGDA][paper-pmgda]<sub>【Zhang et al. 2026 IEEE TETCI】</sub>&ensp;[PMTL][paper-pmtl]<sub>【Lin et al. 2019 NeurIPS】</sub>&ensp;[FERERO][paper-ferero]<sub>【Chen et al. 2024 NeurIPS】</sub>&ensp;[PMM][paper-pmm]<sub>【Roy et al. 2025 NeurIPS】</sub>&ensp;[ParetoM³][paper-paretom3]<sub>【Tang & Lu 2026 NeurIPS】</sub> |
+| **Preference-guided** | [EPO][paper-epo]<sub>【Mahapatra & Rajan 2020 ICML】</sub>&ensp;[PMGDA][paper-pmgda]<sub>【Zhang et al. 2026 IEEE TETCI】</sub>&ensp;[PMTL][paper-pmtl]<sub>【Lin et al. 2019 NeurIPS】</sub>&ensp;[FERERO][paper-ferero]<sub>【Chen et al. 2024 NeurIPS】</sub>&ensp;[FOOPS][paper-foops]<sub>【Chen et al. 2025 ICML】</sub>&ensp;[PMM][paper-pmm]<sub>【Roy et al. 2025 NeurIPS】</sub>&ensp;[ParetoM³][paper-paretom3]<sub>【Tang & Lu 2026 NeurIPS】</sub> |
 | **Diversity-driven** | [HVGrad][paper-hvgrad]<sub>【Deist et al. 2023 EMO】</sub>&ensp;[MOO-SVGD][paper-moo-svgd]<sub>【Liu et al. 2021 NeurIPS】</sub>&ensp;[UMOD][paper-umod]<sub>【Zhang et al. 2024 NeurIPS】</sub>&ensp;[SPREAD][paper-spread]<sub>【Hotegni & Peitz 2026 ICLR】</sub>&ensp;[SURF][paper-surf]<sub>【Jiang et al. 2026 NeurIPS】</sub>&ensp;[PHN-HVVS][paper-phn-hvvs]<sub>【Chen et al. 2025 ICML】</sub>&ensp;[POM][paper-pom]<sub>【Li et al. 2026 ICML】</sub>&ensp;[ParetoFlow][paper-paretoflow]<sub>【Yuan et al. 2025 ICLR】</sub> |
 | **[Many-objective](docs/problems/many-objective-radar.md)** | [MosT][paper-most]<sub>【Li et al. 2025 ICLR】</sub>&ensp;[STCH-Set][paper-stch-set]<sub>【Lin et al. 2025 ICLR】</sub> |
 
@@ -96,6 +96,7 @@ The [49 synthetic benchmarks](docs/PROBLEM_CATALOG.md#synthetic-benchmarks) use 
 The [MORL study](results/morl/) compares LS, mTche and PMGDA on MO-Ant and MO-HalfCheetah with six preference rays and six seeds. PMGDA uses **σ = 0.10** on both tasks.
 
 [paper-ferero]: https://arxiv.org/abs/2412.01773
+[paper-foops]: https://proceedings.mlr.press/v267/chen25bw.html
 [paper-pmm]: https://openreview.net/forum?id=4qE0rnS93Z
 [paper-paretom3]: https://arxiv.org/abs/2611.18252
 [paper-pom]: https://proceedings.mlr.press/v306/li26iu.html

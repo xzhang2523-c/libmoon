@@ -223,6 +223,29 @@ $$
 
 `inequalities=(B_g,b_g)` 和 `equalities=(B_h,b_h)` 表示绝对目标约束。传入 `prefs` 时增加垂直于偏好射线的等式。步长为 $\eta$ 时，再限制 $x+\eta d$ 位于问题的决策域内。约束在当前点线性化，最终应复查真实残差。子问题不可行时抛出异常。
 
+## FOOPS
+
+[Chen 等，ICML 2025](https://proceedings.mlr.press/v267/chen25bw.html) · [独立实现](../libmoon/solver/gradient/methods/foops_solver.py) · [示例](../examples/foops.py)
+
+FOOPS 在弱 Pareto 最优的约束下最小化给定的标量偏好损失 $f_0(x)$。每个起点直接优化一个决策，换偏好时需要重新求解，因此归入偏好引导的有限解优化。PSL 则训练可以为新偏好预测解的条件模型。
+
+LibMOON 根据论文算法 1 独立实现了内外层均使用投影梯度下降的确定性版本。用 $z$ 表示论文的辅助变量 $y$，与返回值中的目标矩阵区分。固定 $x$，从上轮的 $z$ 开始，对下式执行 `inner_steps` 步梯度下降，每步投影到决策域。
+
+$$
+h(x,z)=\tau\log\sum_{i=1}^m\exp\left(\frac{f_i(z)-f_i(x)}{\tau}\right)
++\frac{\ell}{2}\lVert x-z\rVert^2 .
+$$
+
+然后固定更新后的 $z$，令 $v=\tau\log m-h(x,z)$，用一步投影梯度下降更新 $x$。
+
+$$
+x^+=\Pi_X\left(x-\alpha\nabla_x\left[f_0(x)+\gamma_t |v|^\theta\right]\right).
+$$
+
+内层只近似求解，$v$ 可能为负。外层保留绝对值，不对内层迭代反向传播。`alpha`、`beta` 分别为外层和内层步长，`gamma` 可以是正常数或接受从零开始的迭代编号的函数。`aux_init` 默认取初始决策。`y_history` 记录每次更新前的目标值，`gap_history` 记录同一轮的 $v$。有限步惩罚法不保证最终解精确满足弱 Pareto 最优性。
+
+示例对 VLMOP1 的每个目标方向 $r=(a,b)$ 独立求解，取 $f_0(x)=(b f_1(x)-a f_2(x))^2/(a^2+b^2)$。在目标值非负时，这就是目标向量到偏好射线的距离平方。输出的目标占比可与给定方向直接比较。
+
 ## PMM
 
 [Roy 等，NeurIPS 2025](https://openreview.net/forum?id=4qE0rnS93Z) · [示例](../examples/preference.py)
