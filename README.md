@@ -287,6 +287,10 @@ For modern Bayesian optimization, add `python -m pip install "packages/libmoon-0
 
 [License](LICENSE) · [Third-party notices](libmoon/third_party/README.md)
 
+## Acknowledgments
+
+We thank Ke Shang (SZU), Genghui Li (SZU), Lisa Chen, and Zizhuo Wang (CUHK-SZ) for their valuable discussions and suggestions during the development of LibMOON+.
+
 ## Contact
 
 **QQ group**
