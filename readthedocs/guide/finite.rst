@@ -1,6 +1,9 @@
 Finite sets with gradients
 ==========================
 
+.. meta::
+   :description: Use gradient-based multi-objective optimization in PyTorch to find Pareto trade-offs. Try weighted sums, EPO and PMGDA with a small CPU example.
+
 When each design can be evaluated and differentiated, decide whether you
 need a prescribed trade-off for each row or a well-distributed set.
 

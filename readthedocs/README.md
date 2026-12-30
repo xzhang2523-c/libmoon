@@ -9,6 +9,7 @@ Use the [bundled wheel](../packages/) from the same checkout as the examples. Se
 - [Installation](start/Installation.rst)
 - [What LibMOON+ provides](start/Introduction.rst)
 - [Quick start on CPU](start/Quick_start.rst)
+- [Chinese quick start](start/zh.rst)
 
 ## User guide
 
@@ -21,9 +22,10 @@ Use the [bundled wheel](../packages/) from the same checkout as the examples. Se
 - [Finite sets with gradients](guide/finite.rst)
 - [Pareto set learning and SVH-PSL](guide/psl.rst)
 - [Offline optimization with fixed data](guide/offline.rst)
-- [Bayesian optimization and SMOG](guide/mobo.rst)
+- [Multi-objective Bayesian optimization (MOBO)](guide/mobo.rst)
 - [Value-only and zeroth-order search](guide/black_box.rst)
-- [Multi-task learning and control](guide/learning.rst)
+- [Multi-task learning with MGDA and FAMO](guide/learning.rst)
+- [Multi-objective reinforcement learning (MORL)](guide/morl.rst)
 
 ## Benchmarks and results
 
@@ -65,5 +67,7 @@ python readthedocs/check_site.py build/manual
 ```
 
 Open `build/manual/index.html`. Sphinx reads figures and recorded data from this checkout. Building the manual requires no training data, solver backends or GPU.
+
+The HTML build writes `sitemap.xml` using the same canonical URLs as the rendered pages. Read the Docs supplies `READTHEDOCS_CANONICAL_URL`. Local builds use the public `/en/latest/` address by default. Keep previously published anchors when changing guide headings.
 
 Edit [index.rst](index.rst) to change the homepage and sidebar together. Preserve the case of existing page names when editing published URLs. To reproduce the contour figure, run `python -I readthedocs/gallery/plot_contours.py` with the matching library installed.

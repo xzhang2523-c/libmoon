@@ -1,16 +1,28 @@
-Pareto set learning and SVH-PSL
-===============================
+.. _pareto-set-learning-and-svh-psl:
 
-A Pareto set learner maps a preference vector to a decision. For example,
-a single model can predict twenty VLMOP2 designs for twenty preferences.
-These predictions share training history, so they count as one trained
-model when measuring variation across random seeds.
+Pareto set learning in PyTorch with SVH-PSL
+=============================================
+
+.. meta::
+   :description: Train one PyTorch model on VLMOP2, resume SVH-PSL from a checkpoint and inspect designs for 20 preferences. Compare HyperNet and LORPMAN on MultiMNIST.
+
+Pareto set learning (PSL) trains one model to map preferences to designs.
+In the example below, changing the preference produces a new VLMOP2
+design without another training run. All 20 predictions share one
+training history, so they count as one model when comparing seeds.
+
+.. rst-class:: moon-links
+
+`SVH-PSL code on GitHub <https://github.com/xzhang2523-c/libmoon/blob/main/examples/conditional_psl_workflow.py>`__
+:doc:`Install LibMOON+ <../start/Installation>`
+:doc:`Compare PSL models <../catalog/results/PSL/README>`
 
 Train with differentiable objectives
 ------------------------------------
 
-The following short run uses the SVH-PSL loss directly on differentiable
-objectives. Resume from the saved checkpoint into a new directory.
+Run these commands from the repository root with the base package.
+The first run trains with the SVH-PSL loss on differentiable objectives.
+The second resumes in a fresh directory.
 
 .. code-block:: bash
 
@@ -25,6 +37,10 @@ Inspect ``build/psl-b/prediction.npz`` for ``preferences``, ``x`` and
 ``y``. Use ``checkpoint.pt`` to continue training. The same script accepts
 ``ls``, ``tche``, ``epo`` and ``pmgda`` for new runs. Only restore
 checkpoints you trust.
+
+To plot the predicted front, use the two columns of ``y`` as the axes.
+Each row of ``x`` holds the ten decision variables behind the corresponding
+point. Keep the preference rows aligned if you sort the points for display.
 
 Learn with expensive evaluations
 --------------------------------

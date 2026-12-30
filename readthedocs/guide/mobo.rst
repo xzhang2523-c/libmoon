@@ -1,17 +1,28 @@
-Bayesian optimization and SMOG
-==============================
+.. _bayesian-optimization-and-smog:
+
+Multi-objective Bayesian optimization (MOBO) in Python
+======================================================
+
+.. meta::
+   :description: Run DirHV-EGO on VLMOP2 with a budget of 12 evaluations, resume from a checkpoint and compare seven convergence curves across four MOBO benchmarks.
 
 Use multi-objective Bayesian optimization (MOBO) when you can evaluate
 a limited number of new designs. Each target call returns a vector of
 minimization losses. Count the initial design, duplicates and failed
 attempts against the budget.
 
+.. rst-class:: moon-links
+
+`MOBO code on GitHub <https://github.com/xzhang2523-c/libmoon/blob/main/examples/mobo_bounded_workflow.py>`__
+:doc:`Install with mobo-modern <../start/Installation>`
+:doc:`Compare convergence curves <../results/mobo>`
+
 Start and resume a small search
 -------------------------------
 
-Install the ``mobo-modern`` extra for the examples on this page. On VLMOP2, spend six evaluations on the
-initial design, take one batch of two and save the state. Continue to
-twelve total evaluations in a new directory.
+Install the ``mobo-modern`` extra and run the commands from the repository
+root. On VLMOP2, DirHV-EGO spends six evaluations on the initial design
+and two on the first batch. The resumed run has four evaluations left.
 
 .. code-block:: bash
 

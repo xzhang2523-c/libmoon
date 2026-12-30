@@ -1,21 +1,39 @@
-Multi-task learning and control
-===============================
+.. _multi-task-learning-and-control:
+
+Multi-task learning in PyTorch with MGDA and FAMO
+==================================================
+
+.. meta::
+   :description: Train a shared PyTorch network with three regression heads, compare MGDA and FAMO on CPU and verify inference without updates. Explore MultiMNIST results.
+
+In multi-task learning (MTL), one update to a shared layer can help
+one task and hurt another. LibMOON+ lets you change how the losses
+are combined while keeping the network and training data fixed.
+
+.. rst-class:: moon-links
+
+`Training code on GitHub <https://github.com/xzhang2523-c/libmoon/blob/main/examples/custom_neural_workflow.py>`__
+:doc:`Install LibMOON+ <../start/Installation>`
+:doc:`See multi-task benchmarks <../catalog/results/mtl/README>`
 
 Shared neural networks
 ----------------------
 
-For multi-task learning, compute one loss per task before combining
-gradients on the shared parameters. Keep the task-specific heads and
-their updates explicit. A small CPU example trains a shared network
-with three regression heads.
+This CPU example uses the base package. It computes one loss for each
+of three regression heads. Run the script from the repository root
+with MGDA and FAMO, then reload the MGDA model for inference.
+The ``mgda`` option uses ``MGDAUBCore`` on shared-parameter gradients.
 
 .. code-block:: bash
 
    python -I examples/custom_neural_workflow.py --method mgda --epochs 2 --output build/mtl
+   python -I examples/custom_neural_workflow.py --method famo --epochs 2 --output build/mtl-famo
    python -I examples/custom_neural_workflow.py --consume build/mtl/model.pt --output build/predict
 
-The second command uses the inference bundle on the demonstration inputs.
-Check ``model_updates_this_process`` in ``result.json``. It should be zero.
+Compare the three entries in ``task_MSE`` in each run's ``result.json``. A lower
+average can hide a regression on a single task. The last command uses
+the inference bundle on demonstration inputs. In ``build/predict/result.json``,
+``model_updates_this_process`` should be zero.
 See :doc:`../develop/new_dataset` and :doc:`../develop/custom_architecture`
 to replace the data or network.
 
@@ -28,17 +46,5 @@ training preprocessing with the
 Continuous control
 ------------------
 
-In multi-objective reinforcement learning, the reported quantities are
-vector returns to **maximize**. Keep training interactions, interactions
-used for policy selection and final evaluation episodes separate.
-
-* Start with the :doc:`environment guide <../catalog/docs/MORL_ENVIRONMENT_AND_WORKFLOW>`
-  for observation and reward conventions.
-* Use ``morl-baselines`` for
-  :doc:`PG-MORL, MORL/D and CAPQL <../catalog/docs/MORL_BASELINES>`.
-* For ``GPILSTraining`` and ``GPILSPredictor``, install ``morl-gpils``
-  and follow the :doc:`GPI-LS workflow <../catalog/docs/GPI_LS_WORKFLOW>`.
-
-The :doc:`recorded control comparison <../results/overview>` evaluates
-three scalarization or gradient rules on two environments. Its numbers
-apply to those runs only.
+If the model acts in an environment and receives vector rewards,
+follow the :doc:`multi-objective reinforcement learning guide <morl>`.

@@ -27,9 +27,12 @@ more. This distinction changes both the method and what its output means.
    * - A function that returns values without gradients
      - :doc:`black_box`
      - Query history and final candidates
-   * - A shared network or a control environment
+   * - A network with several task heads
      - :doc:`learning`
-     - Task losses or vector returns
+     - Losses by task
+   * - A control environment with vector rewards
+     - :doc:`morl`
+     - Episode returns and interaction counts
 
 A common data layout
 --------------------

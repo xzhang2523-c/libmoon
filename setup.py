@@ -4,7 +4,26 @@ from setuptools import find_packages, setup
 from setuptools.command.build_py import build_py
 
 this_directory = Path(__file__).parent
-long_description = (this_directory / "README.md").read_text(encoding="utf-8")
+
+# GitHub renders repository-relative links in README.md. The package index
+# needs absolute links so that readers can reach the same code and reports.
+repository = "https://github.com/xzhang2523-c/libmoon"
+manual = "https://libmoondocs.readthedocs.io/en/latest/"
+long_description = f"""# LibMOON+ · Multi-objective optimization in PyTorch
+
+Use the Python package `libmoon` to find Pareto trade-offs on CPU or train a
+model for many preferences. Start with the [ZDT1 example]({manual}start/Quick_start.html)
+or browse the [LibMOON+ repository]({repository}) for runnable scripts and results.
+
+* [Pareto set learning]({manual}guide/psl.html) maps new preferences to designs with one trained model.
+* [Multi-objective Bayesian optimization]({manual}guide/mobo.html) selects experiments under a fixed budget.
+* [Multi-objective reinforcement learning]({manual}guide/morl.html) compares policies using vector returns.
+* [Multi-task learning]({manual}guide/learning.html) balances losses on shared network parameters.
+
+The [installation guide]({manual}start/Installation.html) pairs the examples
+with their matching wheel. See the [benchmarks]({repository}/tree/main/results)
+for evaluation budgets and reproduction commands.
+"""
 
 
 # These historical modules remain in the development checkout and archived
@@ -49,7 +68,19 @@ setup(
     version='0.2.2',
     author='Xiaoyuan Zhang et al.',
     author_email='xzhang2523-c@my.cityu.edu.hk',
-    description='LibMOON: A Gradient-based MultiObjective OptimizatioN Library in PyTorch',
+    description='LibMOON+ for multi-objective optimization and Pareto set learning in PyTorch',
+    url=repository,
+    project_urls={
+        'Documentation': manual,
+        'Source': repository,
+        'Examples': repository + '/tree/main/examples',
+        'Benchmarks': repository + '/tree/main/results',
+    },
+    keywords=[
+        'multi-objective optimization', 'Pareto set learning', 'PyTorch',
+        'multi-objective Bayesian optimization', 'multi-objective reinforcement learning',
+        'multi-task learning',
+    ],
     packages=find_packages(include=['libmoon', 'libmoon.*']),
     cmdclass={'build_py': ScopedBuildPy},
     package_data={'libmoon': ['config/*.json',

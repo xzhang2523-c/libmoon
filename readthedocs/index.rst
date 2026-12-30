@@ -1,21 +1,31 @@
-LibMOON+ for multi-objective optimization in PyTorch
-====================================================
+.. _libmoon-for-multi-objective-optimization-in-pytorch:
 
-Use LibMOON+ to find several trade-offs in one run, train a model that
-responds to a new preference, or choose which designs to evaluate next.
-The Python package is ``libmoon``.
+Multi-objective optimization in Python with PyTorch
+===================================================
+
+.. meta::
+   :description: Find Pareto trade-offs on CPU with LibMOON+. Run a PyTorch example on ZDT1, then choose a solver for designs, expensive experiments or shared models.
+
+LibMOON+ is a Python library for multi-objective optimization (MOO).
+Start with three preferences on ZDT1. Each row of the output gives
+the two losses for one design. The example runs on CPU without a dataset.
 
 .. rst-class:: moon-links
 
-:doc:`Install LibMOON+ <start/Installation>`
-:doc:`Run the CPU example <start/Quick_start>`
-:doc:`Choose a solver <guide/Framework>`
-:doc:`Browse algorithms <catalog/methods/index>`
+`LibMOON+ on GitHub <https://github.com/xzhang2523-c/libmoon>`__
+:doc:`Install <start/Installation>`
+:doc:`Run ZDT1 <start/Quick_start>`
+:doc:`Compare solvers <guide/Framework>`
 
-**Where to start.** With differentiable objectives, try
-:doc:`three weighted solutions on ZDT1 <start/Quick_start>`.
-With a fixed table of past evaluations, use :doc:`guide/offline`.
-If you can afford a few new measurements, use :doc:`guide/mobo`.
+**Which problem are you solving?**
+
+* To trace a Pareto front with gradients, :doc:`optimize a finite set <guide/finite>`
+  and :doc:`compare the VLMOP2 plots <gallery/pareto>`.
+* To serve new preferences without retraining, try :doc:`Pareto set learning <guide/psl>`.
+* For expensive experiments, use :doc:`multi-objective Bayesian optimization <guide/mobo>`.
+  With only a fixed table of past measurements, use :doc:`guide/offline`.
+* For policies with vector rewards, try :doc:`multi-objective reinforcement learning <guide/morl>`.
+* To balance losses in one shared network, start with :doc:`multi-task learning <guide/learning>`.
 
 .. container:: moon-nav
 
@@ -26,6 +36,7 @@ If you can afford a few new measurements, use :doc:`guide/mobo`.
       start/Installation
       start/Introduction
       start/Quick_start
+      start/zh
 
    .. toctree::
       :maxdepth: 1
@@ -45,6 +56,7 @@ If you can afford a few new measurements, use :doc:`guide/mobo`.
       guide/mobo
       guide/black_box
       guide/learning
+      guide/morl
       catalog/methods/index
 
    .. toctree::

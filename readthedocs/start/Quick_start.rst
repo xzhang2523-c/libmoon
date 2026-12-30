@@ -1,6 +1,9 @@
 Quick start on CPU
 ==================
 
+.. meta::
+   :description: Solve ZDT1 in Python with three preference vectors and a PyTorch gradient solver. Check the objective values and compute hypervolume on CPU.
+
 Find three candidate decisions for ZDT1. Each decision has five coordinates
 in the unit box. Both objectives are minimized. Run this example after
 :doc:`Installation`. It uses no external data.

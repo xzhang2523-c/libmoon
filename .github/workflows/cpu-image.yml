@@ -1,0 +1,93 @@
+name: Publish LibMOON CPU image
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release tag with a wheel, source archive and SHA256SUMS
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    if: github.event.repository.private == false && github.repository == 'xzhang2523-c/libmoon' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      RELEASE: ${{ inputs.release }}
+      REPO: ${{ github.repository }}
+      PACKAGE: libmoon-cpu
+    steps:
+      - name: Download a published release and verify the assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh api "repos/$REPO" --jq .private)" = false
+          gh api "repos/$REPO/releases/tags/$RELEASE" | jq -e '.draft == false and .prerelease == false'
+          revision=$(gh api "repos/$REPO/commits/$RELEASE" --jq .sha)
+          echo "REVISION=$revision" >> "$GITHUB_ENV"
+          echo "IMAGE=ghcr.io/${REPO%/*}/$PACKAGE:${RELEASE#v}" >> "$GITHUB_ENV"
+          endpoint="users/${REPO%/*}/packages/container/$PACKAGE"
+          if gh api "$endpoint" > package.json 2> package.err; then
+            jq -e --arg repo "$REPO" '.repository.full_name == $repo' package.json
+            gh api "$endpoint/versions" --paginate --jq '.[].metadata.container.tags[]' > tags.txt
+            if grep -Fxq "${RELEASE#v}" tags.txt; then
+              echo "This release already has a CPU image. Choose a new release tag."
+              exit 1
+            fi
+          else
+            grep -q 'HTTP 404' package.err || { cat package.err; exit 1; }
+          fi
+          mkdir -p assets context/examples
+          gh release download "$RELEASE" -R "$REPO" -D assets -p '*.whl' -p '*.tar.gz' -p SHA256SUMS
+          (cd assets && sha256sum --strict -c SHA256SUMS)
+          cp assets/libmoon-*-py3-none-any.whl context/
+          for example in synthetic_workflow conditional_psl_workflow mobo_bounded_workflow morl_environments custom_neural_workflow; do
+            tar -xOzf assets/libmoon-*.tar.gz --wildcards "*/examples/$example.py" > "context/examples/$example.py"
+            test -s "context/examples/$example.py"
+          done
+
+      - name: Build the CPU image from the release wheel
+        run: |
+          set -euo pipefail
+          cat > context/Dockerfile <<'DOCKER'
+          FROM python:3.11-slim-bookworm
+          ENV PYTHONDONTWRITEBYTECODE=1 PIP_DISABLE_PIP_VERSION_CHECK=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR=/tmp/matplotlib HOME=/tmp
+          RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libgl1 libglfw3 libegl1 && rm -rf /var/lib/apt/lists/*
+          RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          COPY *.whl /wheels/
+          RUN wheel=$(echo /wheels/*.whl) && python -m pip install --no-cache-dir "${wheel}[mobo-modern,morl]" && python -m pip check
+          WORKDIR /opt/libmoon
+          COPY examples/ examples/
+          USER 10001:10001
+          CMD ["python","-I","examples/synthetic_workflow.py","--method","tche","--device","cpu","--epochs","30","--output","/tmp/libmoon/result.npz"]
+          DOCKER
+          docker build --platform linux/amd64 --provenance=false --tag "$IMAGE" --label "org.opencontainers.image.source=https://github.com/$REPO" \
+            --label "org.opencontainers.image.revision=$REVISION" --label "org.opencontainers.image.version=$RELEASE" \
+            --label "org.opencontainers.image.licenses=MIT" --label "org.opencontainers.image.description=LibMOON+ CPU examples for Pareto optimization, PSL, MOBO, MORL and multi-task learning." context
+          docker run --rm --network none "$IMAGE"
+
+      - name: Push the tested Linux CPU image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          endpoint="users/${REPO%/*}/packages/container/$PACKAGE"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          # Publish the tested linux/amd64 manifest directly.
+          docker push --platform linux/amd64 "$IMAGE"
+          if [[ "$(gh api "repos/$REPO/releases/latest" --jq .tag_name)" == "$RELEASE" ]]; then
+            docker tag "$IMAGE" "${IMAGE%:*}:latest"
+            docker push --platform linux/amd64 "${IMAGE%:*}:latest"
+          fi
+          docker buildx imagetools inspect "$IMAGE" | sed -n '1,8p'
+          gh api "$endpoint" --jq '[.name,.visibility,.repository.full_name,.html_url] | @tsv'
+          gh api "$endpoint/versions" --jq '.[] | [.name, .metadata.container.tags] | @json'
+          echo "Pull the image with \`docker pull $IMAGE\`" >> "$GITHUB_STEP_SUMMARY"

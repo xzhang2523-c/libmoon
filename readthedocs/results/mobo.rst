@@ -1,6 +1,16 @@
 MOBO benchmark results
 ======================
 
+.. meta::
+   :description: Compare seven MOBO convergence curves over 200 evaluations on ZDT1, RE21, VLMOP1 and VLMOP2. Download hypervolume gaps for five paired seeds.
+
+For the seven-curve comparison, see `Log HV difference`_ or
+`open the data and reproduction scripts on GitHub <https://github.com/xzhang2523-c/libmoon/tree/main/results/mobo>`__.
+To start a smaller search, try the :doc:`12-evaluation example <../guide/mobo>`.
+
+Original three-method comparison
+--------------------------------
+
 How much hypervolume can a multi-objective Bayesian optimizer reach in
 200 function evaluations? This reproduction of `LibMOON Figure 7
 <https://arxiv.org/pdf/2409.02969#page=10>`_ compares **DirHV-EGO**,

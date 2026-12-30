@@ -1,10 +1,18 @@
-# <img src="docs/figures/libmoon-plus.png" width="48" height="48" align="middle" alt=""> LibMOON+
+# <img src="docs/figures/libmoon-plus.png" width="48" height="48" align="middle" alt=""> LibMOON+ · Multi-objective optimization in PyTorch
 
 [![LibMOON documentation](docs/figures/badges/docs.svg)](https://libmoondocs.readthedocs.io/en/latest/) [![License: MIT](docs/figures/badges/license.svg)](LICENSE) [![Bundled package: 0.2.2](docs/figures/badges/version.svg)](packages/) [![Python 3.11 or later](docs/figures/badges/python.svg)](setup.py) [![PyTorch 2.2.1 through 2.6.x](docs/figures/badges/pytorch.svg)](setup.py) [![Original LibMOON paper at NeurIPS 2024](docs/figures/badges/paper.svg)](https://proceedings.neurips.cc/paper_files/paper/2024/hash/03ce71224741e6596059b8680a62978b-Abstract-Datasets_and_Benchmarks_Track.html) [![VLMOP2 results and metric formulas](docs/figures/badges/benchmark.svg)](#pareto-solutions-on-vlmop2)
 
 [![libmoon on PyPI](https://img.shields.io/pypi/v/libmoon.svg?label=PyPI)](https://pypi.org/project/libmoon/)
 
-LibMOON+ is a PyTorch library for multi-objective optimization. Use a gradient solver, learn a Pareto set, choose expensive queries, or train multi-objective control policies. The Python import is `libmoon`.
+LibMOON+ is a PyTorch library for multi-objective optimization (MOO) in Python. [Install the bundled wheel](#install-the-bundled-wheel) and [find three trade-offs on ZDT1](#solve-a-problem-with-three-preferences) on CPU. The original LibMOON paper describes the gradient-based methods. The Python import is `libmoon`.
+
+| What do you want to do? | Python example | Results |
+| --- | --- | --- |
+| Find a Pareto front with gradient-based multi-objective optimization | [Optimize a set of designs](examples/synthetic_workflow.py) | [VLMOP2](#pareto-solutions-on-vlmop2) |
+| Generate designs for new preferences with Pareto set learning (PSL) | [Train SVH-PSL](examples/conditional_psl_workflow.py) | [HyperNet vs LORPMAN](results/PSL/README.md) |
+| Choose expensive evaluations with multi-objective Bayesian optimization (MOBO) | [Resume a search](examples/mobo_bounded_workflow.py) | [Hypervolume gaps](results/mobo/README.md#log-hv-difference) |
+| Compare policies in multi-objective reinforcement learning (MORL) | [Inspect vector rewards](examples/morl_environments.py) | [MO-Ant and MO-HalfCheetah](results/morl/README.md#six-seed-results) |
+| Balance shared gradients in multi-task learning (MTL) | [Train with MGDA or FAMO](examples/custom_neural_workflow.py) | [MultiMNIST](results/mtl/README.md#multimnist) |
 
 **Start here** · [Workflows and optional dependencies](docs/SUPPORTED_USER_WORKFLOWS.md) · [API](docs/API_REFERENCE.md) · [Verification](docs/CURRENT_SOFTWARE_EVIDENCE.md) · [Results](results/README.md) · [Method formulas](academic/README.md) · [Extensions (in Chinese)](docs/EXTENSIONS_SINCE_NEURIPS2024.md)
 

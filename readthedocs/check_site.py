@@ -6,6 +6,7 @@ import os
 import re
 import sys
 from urllib.parse import urlsplit, unquote
+from xml.etree import ElementTree as ET
 
 DOCS = Path(__file__).resolve().parent
 ROOT = DOCS.parent
@@ -19,9 +20,18 @@ class Page(HTMLParser):
         self.links = set()
         self.math = 0
         self.footer = False
+        self.canonicals = []
+        self.descriptions = []
+        self.language = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "html":
+            self.language = attrs.get("lang")
+        if tag == "link" and attrs.get("rel") == "canonical":
+            self.canonicals.append(attrs.get("href", ""))
+        if tag == "meta" and attrs.get("name") == "description":
+            self.descriptions.append(attrs.get("content", "").strip())
         if attrs.get("id"):
             self.targets.add(attrs["id"])
         if "math" in attrs.get("class", "").split():
@@ -35,6 +45,37 @@ class Page(HTMLParser):
             self.footer = True
 
 
+def check_discovery(folder, pages, errors):
+    root = pages[folder / "index.html"].canonicals
+    if len(root) != 1 or not root[0].startswith("https://") or not root[0].endswith("/"):
+        errors.add("Expected a canonical HTTPS version root on the homepage")
+        return
+    expected = set()
+    for path, page in pages.items():
+        name = path.relative_to(folder).as_posix()
+        if name == "search.html":
+            continue
+        url = root[0] if name == "index.html" else root[0] + name
+        expected.add(url)
+        if page.canonicals != [url]:
+            errors.add(f"Incorrect canonical link on {name}")
+    sitemap = ET.parse(folder / "sitemap.xml")
+    locations = [node.text for node in sitemap.findall("{*}url/{*}loc")]
+    if len(locations) != len(expected) or set(locations) != expected:
+        errors.add("Sitemap must include each canonical documentation URL exactly once")
+    summaries = set()
+    for name in ("index", "guide/psl", "guide/mobo", "guide/morl", "guide/learning", "start/zh"):
+        page = pages[folder / f"{name}.html"]
+        if len(page.descriptions) != 1 or not page.descriptions[0] or page.descriptions[0] in summaries:
+            errors.add(f"Expected a unique page description on {name}")
+        summaries.update(page.descriptions)
+        if not any(url.startswith("https://github.com/xzhang2523-c/libmoon/") or
+                   url == "https://github.com/xzhang2523-c/libmoon" for url in page.links):
+            errors.add(f"Missing link to the public repository on {name}")
+    if pages[folder / "start/zh.html"].language != "zh-CN":
+        errors.add("Missing Chinese language declaration on start/zh")
+
+
 def check(folder):
     errors, pages, assets = set(), {}, set()
     for path in folder.rglob("*.html"):
@@ -43,6 +84,7 @@ def check(folder):
         pages[path] = page
         if not page.footer:
             errors.add(f"Missing copyright on {path.name}")
+    check_discovery(folder, pages, errors)
     edges = defaultdict(set)
     for p, page in pages.items():
         for url in page.links:
