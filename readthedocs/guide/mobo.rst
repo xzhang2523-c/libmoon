@@ -4,7 +4,7 @@ Multi-objective Bayesian optimization (MOBO) in Python
 ======================================================
 
 .. meta::
-   :description: Run DirHV-EGO on VLMOP2 with a budget of 12 evaluations, resume from a checkpoint and compare seven convergence curves across four MOBO benchmarks.
+   :description: Run DirHV-EGO on VLMOP2 with a budget of 12 evaluations, resume from a checkpoint and compare eight convergence curves across four MOBO benchmarks.
 
 Use multi-objective Bayesian optimization (MOBO) when you can evaluate
 a limited number of new designs. Each target call returns a vector of
@@ -42,6 +42,10 @@ a common unit-cube ``initial_design`` and physical bounds. Your callback
 receives physical coordinates. Keep the objective order and reference
 point fixed. Read ``charged``, ``failed`` and ``primary_hv`` together.
 
+* :doc:`JES <../catalog/methods/jes>` (``jes``) uses BoTorch to select a
+  batch that reduces uncertainty about the Pareto set and front. The
+  hypervolume reference is only used to score observed designs. To match
+  the benchmark, set ``solver_options={"estimation_type": "LB2"}``.
 * ``stage_bo`` targets gaps on a sampled front using constrained expected
   improvement. A batch of one gives sequential STAGE-BO.
 * ``mocobo`` selects a small set using expected coverage improvement.

@@ -1,5 +1,7 @@
 # Finite-query MOBO workflow
 
+For [Joint Entropy Search](API_REFERENCE.md#joint-entropy-search-jes), use `method="jes"` with the `mobo` extra. BoTorch selects the whole batch using information about Pareto-optimal designs and their objective values.
+
 For [STAGE-BO and MOCOBO](API_REFERENCE.md#stage-bo-and-mocobo), choose `stage_bo` for front coverage or `mocobo` for a small set covering individual objectives. [Paired convergence plots](../results/mobo/README.md#log-hv-difference)
 
 For [MOBO-OSD](API_REFERENCE.md#mobo-osd), select `method="mobo_osd"`. The base dependencies suffice for this method. The commands below cover the inherited DirHV-EGO workflow.

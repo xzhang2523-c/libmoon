@@ -32,7 +32,7 @@ Compare MOML, FORUM, WC-MHGD and WC-penalty with the exact Pareto fronts on the 
 
 ## [Multi-objective Bayesian optimization (MOBO)](mobo/)
 
-[Log HV difference](mobo/README.md#log-hv-difference) compares seven curves, including STAGE-BO and MOCOBO, at the same evaluation budgets.
+[Log HV difference](mobo/README.md#log-hv-difference) compares eight curves, including JES, STAGE-BO and MOCOBO, at the same evaluation budgets.
 
 We compared DirHV-EGO, PSL-DirHV-EI and PSL-MOBO on ZDT1, RE21, VLMOP1 and VLMOP2 over five paired seeds. At 200 evaluations with reference (1, 1), DirHV-EGO led on ZDT1 and RE21. PSL-MOBO led on VLMOP1 and VLMOP2.
 

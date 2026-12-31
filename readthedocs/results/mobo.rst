@@ -2,9 +2,9 @@ MOBO benchmark results
 ======================
 
 .. meta::
-   :description: Compare seven MOBO convergence curves over 200 evaluations on ZDT1, RE21, VLMOP1 and VLMOP2. Download hypervolume gaps for five paired seeds.
+   :description: Compare eight MOBO convergence curves over 200 evaluations on ZDT1, RE21, VLMOP1 and VLMOP2. Download hypervolume gaps for five paired seeds.
 
-For the seven-curve comparison, see `Log HV difference`_ or
+For the eight-curve comparison, see `Log HV difference`_ or
 `open the data and reproduction scripts on GitHub <https://github.com/xzhang2523-c/libmoon/tree/main/results/mobo>`__.
 To start a smaller search, try the :doc:`12-evaluation example <../guide/mobo>`.
 
@@ -32,13 +32,16 @@ Log HV difference
 With reference (1.2, 1.2), MOBO-OSD finished closest to the continuous
 front on ZDT1 and VLMOP2. DirHV-EGO led on RE21 and PSL-MOBO on VLMOP1.
 The two PSL-DirHV-EI curves separate the original and Plus updates.
+JES (dark hexagons) used the diagonal entropy bound (LB2). Its mean
+gap stayed above 0.01 on all four problems through 200 evaluations.
 STAGE-BO was first to reach a mean gap below 0.01 on RE21 (88 evaluations).
 MOCOBO uses one center here because each problem has two objectives
 and the cover size must be smaller. This reduces the cover loss to a sum.
 We compute HV over all evaluated designs.
 
 :download:`Vector plot (PDF) <../../results/mobo/figures/log-hv-difference.pdf>` ·
-:download:`Gaps by seed (CSV) <../../results/mobo/data/log-hv-difference.csv>`
+:download:`Gaps by seed (CSV) <../../results/mobo/data/log-hv-difference.csv>` ·
+:download:`JES observations (NPZ) <../../results/mobo/data/jes-runs.npz>`
 
 Hypervolume over the evaluation budget
 --------------------------------------

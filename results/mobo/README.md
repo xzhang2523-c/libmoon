@@ -2,15 +2,17 @@
 
 [All results](../) · [Zero-order MOO](../zero-order/) · [Log HV difference](#log-hv-difference) · [HV curves](#hypervolume-curves) · [Caption reference](#figure-caption-reference) · [Update comparison](#psl-dirhv-ei-updates) · [Reproduction](reproduction.md)
 
-We reran [LibMOON Figure 7](https://arxiv.org/pdf/2409.02969#page=10) on **ZDT1, RE21, VLMOP1 and VLMOP2**. All seven curves use the same Latin hypercube for each problem and seed. Each run has **200 function evaluations (FE)**, including the initial design.
+We reran [LibMOON Figure 7](https://arxiv.org/pdf/2409.02969#page=10) on **ZDT1, RE21, VLMOP1 and VLMOP2**. All eight curves use the same Latin hypercube for each problem and seed. Each run has **200 function evaluations (FE)**, including the initial design.
 
 ## Log HV difference
 
-![Seven paired HV gap curves including STAGE-BO and MOCOBO (K=1).](figures/log-hv-difference.png)
+![Eight paired HV gap curves. Dark hexagons mark JES.](figures/log-hv-difference.png)
 
-[Vector PDF](figures/log-hv-difference.pdf) · [Per-seed CSV](data/log-hv-difference.csv) · [STAGE-BO and MOCOBO observations](data/coverage-runs.npz) · [Reproduce](reproduction.md#stage-bo-and-mocobo)
+[Vector PDF](figures/log-hv-difference.pdf) · [Per-seed CSV](data/log-hv-difference.csv) · [STAGE-BO and MOCOBO observations](data/coverage-runs.npz) · [JES observations](data/jes-runs.npz) · [Reproduce](reproduction.md)
 
 **Lower is better.** Each step shows the mean gap $HV^* - HV_t$ on a logarithmic axis. Shading shows ±1 standard error across five paired seeds. We integrate the continuous front for $HV^*$ and score all observations through evaluation $t$ with the same reference **(1.2, 1.2)**. The two PSL-DirHV-EI curves use the [original and Plus updates](#psl-dirhv-ei-updates).
+
+[JES](reproduction.md#jes) (dark hexagons) selects each batch jointly to learn the Pareto set and front. All four problems use the diagonal entropy bound (`LB2`).
 
 [STAGE-BO](https://proceedings.mlr.press/v306/yang26af.html) targets gaps in a sampled Pareto front. [MOCOBO](https://papers.neurips.cc/paper_files/paper/2025/hash/6de2e84b8da47bb2eb5e2ac96c63d2b0-Abstract-Conference.html) optimizes coverage with a small set of designs. These two-objective problems allow only **K = 1** under the paper's $K < T$ setting, so MOCOBO minimizes the sum of the two losses. Its curve measures HV over **all** queries. It cannot show how well multiple designs complement each other.
 
@@ -25,6 +27,7 @@ We reran [LibMOON Figure 7](https://arxiv.org/pdf/2409.02969#page=10) on **ZDT1,
 | MOBO-OSD | **0.00485 ± 0.00010** | 0.01753 ± 0.00495 | 0.00345 ± 0.00003 | **0.00700 ± 0.00017** |
 | STAGE-BO | 0.01382 ± 0.00073 | 0.00436 ± 0.00043 | 0.00553 ± 0.00022 | 0.01670 ± 0.00082 |
 | MOCOBO (K=1) | 0.59758 ± 0.01291 | 0.11718 ± 0.00622 | 0.25405 ± 0.00704 | 0.38290 ± 0.01460 |
+| JES | 0.48185 ± 0.04445 | 0.03057 ± 0.00468 | 0.14307 ± 0.00376 | 0.11519 ± 0.00498 |
 
 **First batch with mean gap at most 0.01** (FE, including initialization). A dash means the mean never reached the threshold.
 
@@ -37,8 +40,9 @@ We reran [LibMOON Figure 7](https://arxiv.org/pdf/2409.02969#page=10) on **ZDT1,
 | MOBO-OSD | **142** | — | **127** | **177** |
 | STAGE-BO | — | **88** | 142 | — |
 | MOCOBO (K=1) | — | — | — | — |
+| JES | — | — | — | — |
 
-On RE21, STAGE-BO reached the target first at 88 evaluations. DirHV-EGO reached it at 93 and finished with the smallest gap. MOBO-OSD reached the target 20 evaluations before DirHV-EGO on VLMOP2.
+JES did not reach a mean gap of 0.01 on any of the four problems within 200 evaluations. On RE21, STAGE-BO reached the target first at 88 evaluations. DirHV-EGO reached it at 93 and finished with the smallest gap. MOBO-OSD reached the target 20 evaluations before DirHV-EGO on VLMOP2.
 
 ### MOBO-OSD on five-dimensional VLMOP2
 

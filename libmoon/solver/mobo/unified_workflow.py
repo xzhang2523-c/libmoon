@@ -12,7 +12,7 @@ import numpy as np
 
 from .bounded_workflow import _contract, resume_bounded, run_bounded
 
-BOUNDED = ('sobol', 'dirhvego', 'mobo_osd', 'stage_bo', 'mocobo')
+BOUNDED = ('sobol', 'dirhvego', 'mobo_osd', 'stage_bo', 'mocobo', 'jes')
 UPSTREAM = ('psldirhvei', 'pslmobo')
 BOTORCH = ('qlogehvi', 'qlognparego', 'smog')
 
@@ -64,6 +64,8 @@ def run_mobo(callback, *, method, identity, bounds, n_obj, reference, output,
     externally supplied rows are not silently counted as Sobol-generated rows.
     Explicit GP recovery is supported for the inherited GP-based methods and remains bound on resume;
     individual policies can impose narrower problem contracts.
+    'jes' uses BoTorch joint entropy search on sampled Pareto sets and
+    fronts. The reference point only affects reported hypervolume.
     For 'mobo_osd', solver_options can set n_beta, delta, n_points,
     n_cells, cell_capacity, maxiter and fit_maxiter. The callback receives physical
     designs in batches, including a shorter last batch when needed.

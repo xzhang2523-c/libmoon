@@ -13,7 +13,7 @@ from .protocol import METHODS, PAPER_REF, PROBLEMS, SEEDS, checkpoints, stem
 from .report import DISPLAY, PANEL, validate
 from .run_osd import ADDITIONS, METHOD
 
-SERIES = (*PANEL, METHODS[1], METHOD, *ADDITIONS)
+SERIES = (*PANEL, METHODS[1], METHOD, *ADDITIONS, "JES")
 FIELDS = ("x", "y", "fe", "hv", "metadata")
 BASE = Path(__file__).resolve().parents[2] / "results" / "mobo"
 
@@ -65,13 +65,14 @@ def load_runs(archive, directory, methods):
         return dict(saved)
 
 
-def compare(original, osd, coverage):
+def compare(original, osd, coverage, jes):
+    archives = {METHOD: osd, **{key: coverage for key in ADDITIONS}, "JES": jes}
     rows = []
     for name in PROBLEMS:
         optimum = reference_area(name)
         initial = {}
         for method in SERIES:
-            source = coverage if method in ADDITIONS else (osd if method == METHOD else original)
+            source = archives.get(method, original)
             gaps = []
             for seed in SEEDS:
                 tag = stem(name, method, seed)
@@ -97,7 +98,7 @@ def plot(rows, folder):
 
     styles = [("#2672ae", "o", "-"), ("#9b5ca6", "s", "--"),
               ("#058471", "^", "-."), ("#71777f", "v", ":"), ("#d54b16", "D", "-"),
-              ("#bd285d", "P", "--"), ("#735421", "X", "-.")]
+              ("#bd285d", "P", "--"), ("#735421", "X", "-."), ("#152538", "h", "-")]
     fig, axes = plt.subplots(2, 2, figsize=(11.6, 7.9))
     fig.subplots_adjust(left=.095, bottom=.095, right=.978, top=.86, wspace=.20, hspace=.32)
     for ax, name in zip(axes.flat, PROBLEMS):
@@ -121,8 +122,8 @@ def plot(rows, folder):
         ax.grid(color="#dae1e7", lw=.7)
         ax.grid(axis="y", which="minor", color="#eff2f6", lw=.45)
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    labels[-1] = "MOCOBO (K=1)"
-    order = [0, 4, 1, 5, 2, 6, 3]
+    labels[labels.index("MOCOBO")] = "MOCOBO (K=1)"
+    order = [0, 4, 1, 5, 2, 6, 3, 7]
     fig.legend([handles[i] for i in order], [labels[i] for i in order],
                loc="upper center", ncol=4, frameon=False, fontsize=11,
                handlelength=2.4, columnspacing=1.8)
@@ -138,6 +139,7 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--runs", type=Path, help="Directory produced by run_osd")
     group.add_argument("--coverage-runs", type=Path, help="Directory of STAGE-BO and MOCOBO runs")
+    group.add_argument("--jes-runs", type=Path, help="Directory of paired JES runs")
     group.add_argument("--archive", action="store_true", help="Use the checked-in archives")
     parser.add_argument("--output", type=Path, default=BASE)
     args = parser.parse_args()
@@ -147,12 +149,15 @@ def main():
     figures.mkdir(exist_ok=True, parents=True)
     osd = load_runs("osd-runs.npz", args.runs, [METHOD])
     coverage = load_runs("coverage-runs.npz", args.coverage_runs, ADDITIONS)
+    jes = load_runs("jes-runs.npz", args.jes_runs, ["JES"])
     with np.load(BASE / "data" / "runs.npz", allow_pickle=False) as baseline:
-        rows = compare(baseline, osd, coverage)
+        rows = compare(baseline, osd, coverage, jes)
     if args.runs:
         np.savez_compressed(data / "osd-runs.npz", **osd)
     if args.coverage_runs:
         np.savez_compressed(data / "coverage-runs.npz", **coverage)
+    if args.jes_runs:
+        np.savez_compressed(data / "jes-runs.npz", **jes)
     with (data / "log-hv-difference.csv").open("w", newline="", encoding="utf8") as stream:
         table = csv.writer(stream, lineterminator="\n")
         table.writerow(["problem", "method", "fe", "reference_hv", "mean_gap", "se_gap",

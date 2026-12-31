@@ -115,7 +115,7 @@ def _initial_unit_design(initial_design, initial, n_var):
     return design.tolist()
 
 
-_ACQUISITIONS = {'mobo_osd': 'osd', 'stage_bo': 'stage_bo', 'mocobo': 'mocobo'}
+_ACQUISITIONS = {'mobo_osd': 'osd', 'stage_bo': 'stage_bo', 'mocobo': 'mocobo', 'jes': 'jes'}
 
 
 def _acquisition(method):
@@ -198,11 +198,16 @@ def _batch_runtime(config):
     if config['method'] not in _ACQUISITIONS:
         return _runtime(config.get('gp_recovery_policy'))
     root = Path(__file__).resolve().parent
-    files = ['bounded_workflow.py', _ACQUISITIONS[config['method']] + '.py', 'osd_gp.py']
-    if config['method'] != 'mobo_osd':
-        files.append('posterior.py')
+    files = ['bounded_workflow.py', _ACQUISITIONS[config['method']] + '.py']
+    packages = ['torch', 'numpy', 'scipy', 'pymoo']
+    if config['method'] == 'jes':
+        packages.extend(['botorch', 'gpytorch', 'linear-operator'])
+    else:
+        files.append('osd_gp.py')
+        if config['method'] != 'mobo_osd':
+            files.append('posterior.py')
     return dict(python=platform.python_version(), system=platform.system(),
-                packages={k: version(k) for k in ('torch', 'numpy', 'scipy', 'pymoo')},
+                packages={k: version(k) for k in packages},
                 implementation={f: hashlib.sha256((root/f).read_bytes()).hexdigest()
                                 for f in files})
 
@@ -420,7 +425,9 @@ def _execute(callback, config, output, *, stop_after=None, state=None, journal=N
             count = min(config['batch'], config['budget'] - oracle.succeeded)
             inputs = (x - oracle.lbound) / span
             args = count, config['solver_options'], [config['seed'], len(x)]
-            if method == 'mobo_osd':
+            if method == 'jes':
+                unit, diagnostics = propose(inputs, y, count, config['solver_options'])
+            elif method == 'mobo_osd':
                 unit, diagnostics = propose(inputs, y, config['reference'], *args)
             elif method == 'stage_bo':
                 unit, diagnostics = propose(inputs, y, *args, iteration=len(x) - config['initial'])

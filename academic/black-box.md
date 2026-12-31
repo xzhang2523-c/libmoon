@@ -128,6 +128,19 @@ $$
 
 对每次联合后验采样，比较基线最佳标量损失与加入候选后的最佳值，再对正改进取期望并在对数域求解。基线值也随采样变化。具体归一化、平滑和顺序批选择由 BoTorch 后端完成。
 
+## JES
+
+[Tu, Gandy, Kantas & Shafei, NeurIPS 2022](https://proceedings.neurips.cc/paper_files/paper/2022/hash/4086fe59dc3584708468fba0e459f6a7-Abstract-Conference.html) · [Authors' code](https://github.com/benmltu/JES) · [BoTorch contribution](https://github.com/meta-pytorch/botorch/pull/1458) · [LibMOON adapter](../libmoon/solver/mobo/jes.py)
+
+Joint Entropy Search asks how much a batch of noisy observations $Y_Q$ would reveal about the Pareto set $X^*$ and its front $F^*$ given the observations $D$. The target information gain is
+
+$$
+a(Q)=I(Y_Q;(X^*,F^*)\mid D)
+=H(Y_Q\mid D)-\mathbb{E}_{X^*,F^*\mid D}\left[H(Y_Q\mid D,X^*,F^*)\right].
+$$
+
+LibMOON negates and standardizes each loss before fitting independent Gaussian processes. BoTorch samples paired sets and fronts with `sample_optimal_points` and partitions the dominated regions with `compute_sample_box_decomposition`. Its [multi-objective JES acquisition](https://botorch.readthedocs.io/en/stable/_modules/botorch/acquisition/multi_objective/joint_entropy_search.html) uses a lower bound on information gain. We optimize all points in $Q$ jointly with `optimize_acqf`. Only evaluations of the physical designs consume the query budget.
+
 ## STAGE-BO
 
 [Yang et al., ICML 2026](https://proceedings.mlr.press/v306/yang26af.html) · [Authors' code](https://github.com/YangYaohong1/STAGE-BO/tree/0334f55958af1a197af5bed823b94c78dc68c867) · [LibMOON implementation](../libmoon/solver/mobo/stage_bo.py)

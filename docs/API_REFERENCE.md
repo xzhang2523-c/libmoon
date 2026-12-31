@@ -217,6 +217,28 @@ For fewer objectives than solutions, the default augments the original objective
 
 `DOMOO(bounds).fit(X, Y)` learns an offline conditional model. Use `predict(preferences)` for a particular trade-off or `select(count)` for a limited evaluation budget. The [guide](DOMOO.md) specifies the inputs, risk control, candidate pools and outputs.
 
+### Joint Entropy Search (JES)
+
+With the `mobo` extra installed, pass `method="jes"` to `run_mobo` in `libmoon.solver.mobo.unified_workflow`. The [adapter](../libmoon/solver/mobo/jes.py) calls [BoTorch's multi-objective JES](https://botorch.org/docs/tutorials/information_theoretic_acquisition_functions/) to select a batch that reduces uncertainty about both Pareto-optimal designs and their objective values. It supports continuous box bounds and two or more losses to minimize.
+
+```bash
+python -m examples.mobo_bounded_workflow --method jes --initial 6 --batch 2 --budget 9 --output build/jes
+```
+
+This VLMOP2 example evaluates six initial designs, a joint pair and a final singleton. The [paired benchmark](../results/mobo/reproduction.md#jes) uses `solver_options={"estimation_type": "LB2"}` on all four problems. The callback receives physical coordinates. The reference point only affects the reported hypervolume. Use `resume_mobo` at a completed batch boundary.
+
+| `solver_options` | Default | Role |
+| --- | ---: | --- |
+| `num_pareto_samples` | 8 | Posterior function draws per batch |
+| `pop_size` | 1024 | Sobol candidates per draw, scored by the GP without calling the objective |
+| `num_pareto_points` | 8 | Maximum nondominated pairs per draw, at most `pop_size` |
+| `estimation_type` | `"LB"` | Full covariance entropy bound or `"LB2"` for its diagonal approximation |
+| `raw_samples`, `num_restarts`, `maxiter` | 128, 5, 100 | Initial batch samples, optimization restarts and iteration limit |
+
+BoTorch stacks equal-sized sampled fronts. If a draw has too few nondominated points, JES replays the same draws with a smaller common count. Check `jes_batches` in `result.json` for the retained count, batch size and acquisition value. The acquisition is a lower bound and can be negative.
+
+[Formula and original sources](../academic/black-box.md#jes)
+
 ### STAGE-BO and MOCOBO
 
 Use `run_mobo` from `libmoon.solver.mobo.unified_workflow` with a unit-cube initial design, physical bounds and a minimization callback. Both methods support `resume_mobo` and a partial final batch. The HV reference affects reporting only.

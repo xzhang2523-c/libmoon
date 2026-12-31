@@ -16,7 +16,7 @@ from .protocol import BATCH, BUDGET, PAPER_REF, PROBLEMS, SEEDS, checkpoints, st
 
 METHOD = "MOBO-OSD"
 ADDITIONS = ("STAGE-BO", "MOCOBO")
-SOLVERS = {METHOD: "mobo_osd", "STAGE-BO": "stage_bo", "MOCOBO": "mocobo"}
+SOLVERS = {METHOD: "mobo_osd", "STAGE-BO": "stage_bo", "MOCOBO": "mocobo", "JES": "jes"}
 
 
 def run_job(job):
@@ -30,9 +30,13 @@ def run_job(job):
     def evaluate(x):
         return problem.evaluate(torch.from_numpy(x)).numpy()
 
+    # The full-covariance JES bound produced nonfinite initialization weights
+    # on RE21. Use BoTorch's diagonal bound consistently across all four tasks.
+    options = {"estimation_type": "LB2"} if method == "JES" else None
     run_mobo(evaluate, method=SOLVERS[method], identity="figure7-" + name,
              output=directory, bounds=[problem.lbound, problem.ubound], n_obj=2,
-             reference=PAPER_REF, seed=seed, budget=BUDGET, batch=BATCH, initial_design=design)
+             reference=PAPER_REF, seed=seed, budget=BUDGET, batch=BATCH, initial_design=design,
+             solver_options=options)
     stats = json.loads((directory / "result.json").read_text(encoding="utf8"))
     if stats["completed"] != BUDGET or list(map(int, stats["hv"])) != checkpoints(name):
         raise ValueError(f"Incomplete run {tag}")

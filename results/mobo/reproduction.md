@@ -20,7 +20,7 @@ python -m scripts.mobo_comparison.log_gap --runs build/paired --output build/gap
 python -m scripts.mobo_comparison.osd --runs build/osd-paper --workers 5 --report build/paper
 ```
 
-The plot combines [80 original runs](data/runs.npz), [20 MOBO-OSD runs](data/osd-runs.npz) and [40 STAGE-BO and MOCOBO runs](data/coverage-runs.npz). For each problem and seed, all seven series have identical initial designs. The script checks the physical bounds, re-evaluates 28,000 objective pairs and compares the recorded HV with an independent area sweep. In the CSV, `PSL-DirHV-EI-upstream` is the original update and `PSL-DirHV-EI` is Plus.
+The plot combines [80 original runs](data/runs.npz), [20 MOBO-OSD runs](data/osd-runs.npz), [40 STAGE-BO and MOCOBO runs](data/coverage-runs.npz) and [20 JES runs](data/jes-runs.npz). For each problem and seed, all eight series have identical initial designs. The script checks the physical bounds, re-evaluates 32,000 objective pairs and compares the recorded HV with an independent area sweep. In the CSV, `PSL-DirHV-EI-upstream` is the original update and `PSL-DirHV-EI` is Plus.
 
 For each seed, subtract observed HV at every completed batch from the continuous-front HV under $(1.2,1.2)$. Take the arithmetic mean and sample standard error across seeds **before** applying the log axis. The plot uses no smoothing, clipping or offset.
 
@@ -37,9 +37,29 @@ The last command follows the authors' VLMOP2 batch-four setting only. It uses $[
 
 LibMOON uses independent exact Matérn-5/2 GPs with analytic derivatives and SciPy optimizers. The authors use BoTorch and GPyTorch. Our implementation minimizes directly, filters infeasible restarts and breaks ties deterministically for equal hypervolume contributions. The results are independent measurements. The 20 paired runs retained 39 finite GP fits that stopped without a success flag. No paired or five-dimensional run needed random fallback points or repeated an input. The measurements used CPU float64, Python 3.12, Torch 2.6, NumPy 1.26.4, SciPy 1.14.1 and pymoo 0.6.2. Optimizer trajectories can vary across platforms.
 
+## JES
+
+Tu et al., [Joint Entropy Search for Multi-Objective Bayesian Optimization](https://proceedings.neurips.cc/paper_files/paper/2022/hash/4086fe59dc3584708468fba0e459f6a7-Abstract-Conference.html), NeurIPS 2022. [Authors' code](https://github.com/benmltu/JES) · [LibMOON adapter](../../libmoon/solver/mobo/jes.py) · [Tests](../../tests/test_mobo_jes.py)
+
+Run the 20 searches in a fresh directory. The last command combines them with the seven archived curves.
+
+```bash
+python -m pip install -e ".[mobo-modern,dev]"
+python -m scripts.mobo_comparison.run_osd --methods JES --workers 5 --output build/jes-paired
+python -m scripts.mobo_comparison.log_gap --jes-runs build/jes-paired --output build/gap-jes
+```
+
+Each round fits independent GPs to standardized, negated losses on unit-box inputs. BoTorch draws eight paired Pareto sets and fronts using 1,024 Sobol candidates per draw. Each draw contributes up to eight nondominated pairs, capped by the shortest sampled front. We jointly optimize the diagonal JES lower bound (`LB2`) with 128 raw samples, five restarts and up to 100 iterations. The last batch uses the remaining budget. Only evaluations of the true objectives count toward FE.
+
+In a preliminary run, the full-covariance `LB` estimator produced nonfinite initialization weights on RE21. We used `LB2` for all four problems and all five seeds. No preliminary runs enter the curves.
+
+Across 505 adaptive batches, BoTorch retried the acquisition optimizer 153 times. In 49 cases it still reported a warning on the second attempt. We kept the returned candidates and all seeds. All acquisition values were finite. All 4,000 evaluations succeeded, with no repeated input within a run.
+
+We used CPU float64 with Python 3.11.4, PyTorch 2.6.0, BoTorch 0.11.3, GPyTorch 1.12, NumPy 1.26.4, SciPy 1.14.1 and pymoo 0.6.2. Use `--archive` to replay the recorded observations without refitting.
+
 ## STAGE-BO and MOCOBO
 
-Run from the repository root. Use a fresh directory for the 40 searches. The second command replays all seven series and writes the plot, CSV and compressed observations to the output directory.
+Run from the repository root. Use a fresh directory for the 40 searches. The second command replays all eight series and writes the plot, CSV and compressed observations to the output directory.
 
 ```bash
 python -m scripts.mobo_comparison.run_osd --methods STAGE-BO MOCOBO --workers 5 --output build/coverage
@@ -125,6 +145,7 @@ The CPU runs used two server environments. [Diagnostics](data/diagnostics.csv) r
 
 - [runs.npz](data/runs.npz) stores each run under `{problem}_{method}_{seed}/`. Keys `x` and `y` contain the decisions and objective pairs in evaluation order. Keys `fe`, `hv` and `metadata` give the batch endpoints, caption-reference scores and JSON configuration. Load with `allow_pickle=False`.
 - [osd-runs.npz](data/osd-runs.npz) and [coverage-runs.npz](data/coverage-runs.npz) use those same five fields. The latter includes STAGE-BO thresholds, MOCOBO trust regions and final cover indices in `metadata`.
-- [log-hv-difference.csv](data/log-hv-difference.csv) gives the continuous-front reference HV, individual gaps, mean gap and standard error at each checkpoint for all seven series.
+- [jes-runs.npz](data/jes-runs.npz) uses the same fields. Its metadata records the JES settings, batch sizes, retained Pareto points per draw and acquisition values.
+- [log-hv-difference.csv](data/log-hv-difference.csv) gives the continuous-front reference HV, individual gaps, mean gap and standard error at each checkpoint for all eight series.
 - [curves.csv](data/curves.csv) contains one row per problem, method, diagonal reference coordinate and FE checkpoint, including five individual seed values.
 - [final.csv](data/final.csv) selects FE 200 for both references. Table values are rounded only for display.
