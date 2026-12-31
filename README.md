@@ -6,6 +6,8 @@
 
 LibMOON+ is a PyTorch library for multi-objective optimization (MOO) in Python. [Install the bundled wheel](#install-the-bundled-wheel) and [find three trade-offs on ZDT1](#solve-a-problem-with-three-preferences) on CPU. The original LibMOON paper describes the gradient-based methods. The Python import is `libmoon`.
 
+If you'd like to help maintain or develop LibMOON+ or suspect that our implementation unintentionally overstates or understates a method's performance, please email the maintainer at [xzhang2523-c@my.cityu.edu.hk](mailto:xzhang2523-c@my.cityu.edu.hk).
+
 | What do you want to do? | Python example | Results |
 | --- | --- | --- |
 | Find a Pareto front with gradient-based multi-objective optimization | [Optimize a set of designs](examples/synthetic_workflow.py) | [VLMOP2](#pareto-solutions-on-vlmop2) |
@@ -14,9 +16,7 @@ LibMOON+ is a PyTorch library for multi-objective optimization (MOO) in Python. 
 | Compare policies in multi-objective reinforcement learning (MORL) | [Inspect vector rewards](examples/morl_environments.py) | [MO-Ant and MO-HalfCheetah](results/morl/README.md#six-seed-results) |
 | Balance shared gradients in multi-task learning (MTL) | [Train with MGDA or FAMO](examples/custom_neural_workflow.py) | [MultiMNIST](results/mtl/README.md#multimnist) |
 
-**Start here** · [Workflows and optional dependencies](docs/SUPPORTED_USER_WORKFLOWS.md) · [API](docs/API_REFERENCE.md) · [Verification](docs/CURRENT_SOFTWARE_EVIDENCE.md) · [Results](results/README.md) · [Method formulas](academic/README.md) · [Extensions (in Chinese)](docs/EXTENSIONS_SINCE_NEURIPS2024.md)
-
-For collaboration or questions, contact [xzhang2523-c@my.cityu.edu.hk](mailto:xzhang2523-c@my.cityu.edu.hk) or join the [QQ group](#contact).
+**Start here** · [Workflows and optional dependencies](docs/SUPPORTED_USER_WORKFLOWS.md) · [API](docs/API_REFERENCE.md) · [Verification](docs/CURRENT_SOFTWARE_EVIDENCE.md) · [Results](results/README.md) · [Method formulas](academic/README.md) · [Extensions (in Chinese)](docs/EXTENSIONS_SINCE_NEURIPS2024.md) · [QQ group](#contact)
 
 ## Supported solvers and problems
 
