@@ -72,7 +72,7 @@ from pathlib import Path
 import torch
 import libmoon
 from libmoon.solver.bilevel import MOMLSolver, MORBiTSolver, FORUMSolver, WCMHGDSolver, WCPenaltySolver
-from libmoon.solver.gradient.methods import EPOSolver
+from libmoon.solver.gradient.methods import EPOSolver, MGDASolver
 from libmoon.solver.psl.core_psl import BasePSLSolver
 from libmoon.solver.mobo.utils.lhs import lhs
 from libmoon.util import get_problem, get_prefs
@@ -84,9 +84,10 @@ for name in ('libmoon.solver.fosmo', 'libmoon.solver.fosmo_storm', 'libmoon.solv
     assert importlib.util.find_spec(name) is None, name
 assert json.loads((root / 'config/problem.json').read_text(encoding='utf-8'))
 problem = get_problem('ZDT1', n_var=5)
-result = EPOSolver(problem, get_prefs(3, clip_eps=0.1), n_epoch=2).solve(torch.full((3, 5), 0.5))
+solver = EPOSolver if all(importlib.util.find_spec(m) for m in ("cvxpy", "cvxopt")) else MGDASolver
+result = solver(problem, get_prefs(3, clip_eps=0.1), n_epoch=2).solve(torch.full((3, 5), 0.5))
 assert result['y'].shape == (3, 2)
-print('Installed wheel imports, configuration, and EPO optimization: PASS')
+print('Installed wheel imports and optimization: PASS', solver.__name__)
 """], cwd=directory, check=True)
 
 

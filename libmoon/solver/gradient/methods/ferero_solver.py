@@ -3,7 +3,7 @@
 import math
 from numbers import Real
 
-import cvxpy as cp
+from libmoon._optional import cp
 import numpy as np
 import torch
 

@@ -7,8 +7,7 @@ from tqdm import tqdm
 from pymoo.indicators.hv import HV
 import math
 import torch
-from cvxopt import matrix, solvers
-solvers.options['show_progress'] = False
+from libmoon._optional import matrix, solvers
 import numpy as np
 from torch import nn
 from torch.autograd import Variable

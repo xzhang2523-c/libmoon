@@ -1,5 +1,11 @@
 # Core workflow API reference
 
+Start with the [top-level gradient API](GRADIENT_API.md). It includes
+`lm.problem`, `lm.minimize`, `lm.backward` and `lm.register_method`.
+For decision problems, prefer `MGDASolver`. The historical `MGDAUBSolver`
+retains the same full-gradient implementation. See [method evidence](GRADIENT_EVIDENCE.md).
+
+
 For conditional PSL, modern MOBO, value-only and MORL entry points, use the
 [current user-workflow map](SUPPORTED_USER_WORKFLOWS.md). It links method-specific
 state/inference contracts and the installed-wheel checks.

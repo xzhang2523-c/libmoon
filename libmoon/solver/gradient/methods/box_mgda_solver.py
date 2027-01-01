@@ -91,7 +91,7 @@ class BoxMGDASolver:
     Preferences are not used and there is no front-coverage mechanism.
     """
     def __init__(self, problem, step_size=1., n_epoch=500, stationarity_tol=1e-6,
-                 armijo=1e-4, backtrack=.5, max_backtracks=40, bound_margin=1e-5):
+                 armijo=1e-4, backtrack=.5, max_backtracks=40, bound_margin=1e-5, *, jacobian_backend="auto"):
         if problem.n_obj != 2:
             raise ValueError('BoxMGDASolver currently supports exactly two objectives')
         if not all(hasattr(problem, key) for key in ('lbound','ubound')):
@@ -109,6 +109,7 @@ class BoxMGDASolver:
         self.problem, self.step_size, self.n_epoch = problem, step_size, n_epoch
         self.stationarity_tol, self.armijo = stationarity_tol, armijo
         self.backtrack, self.max_backtracks, self.bound_margin = backtrack, max_backtracks, bound_margin
+        self.jacobian_backend = jacobian_backend
         self.solver_name = 'BoxMGDA'
 
     def solve(self, x_init):
@@ -134,7 +135,8 @@ class BoxMGDASolver:
             losses = evaluate(variable)
             if not bool(torch.isfinite(losses).all()):
                 raise RuntimeError('Nonfinite objectives at an accepted iterate')
-            jac = get_moo_Jacobian_batch(variable,losses,2).detach()
+            jac = get_moo_Jacobian_batch(variable, losses, 2, problem=self.problem,
+                                         jacobian_backend=self.jacobian_backend).detach()
             direction, alpha, gap = box_mgda_direction(jac,value,lower,upper)
             return losses.detach(), jac, direction, alpha, gap
 

@@ -206,6 +206,9 @@ jobs:
               python -I "$GITHUB_WORKSPACE/examples/many_objective_workflow.py" --verify "$output"
             done
           done
+      - name: Compare Jacobian kernels on the installed wheel
+        if: matrix.profile == 'full'
+        run: python -I scripts/benchmark_gradients.py --output reports/jacobians.json
       - name: Record environment
         if: always()
         run: |

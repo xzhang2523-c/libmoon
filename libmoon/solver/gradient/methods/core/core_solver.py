@@ -1,9 +1,7 @@
-from libmoon.solver.gradient.methods.core.mgda_core import solve_mgda
+from libmoon.solver.gradient.methods.core.mgda_core import solve_mgda, solve_mgda_batch
 import torch
 
 import numpy as np
-import cvxpy as cp
-import cvxopt
 from libmoon.solver.gradient.methods.base_solver import GradBaseSolver
 from torch.autograd import Variable
 from tqdm import tqdm
@@ -33,9 +31,18 @@ class MGDAUBCore():
     def __init__(self):
         self.core_name = 'MGDAUBCore'
 
+    def get_alpha_batch(self, jacobian, losses):
+        # Preserve per-row extension hooks on custom and instrumented cores.
+        if getattr(self.get_alpha, "__func__", None) is self._default_alpha.__func__:
+            return solve_mgda_batch(jacobian)
+        return torch.stack([self.get_alpha(j, f, i)
+                            for i, (j, f) in enumerate(zip(jacobian, losses))])
+
     def get_alpha(self, Jacobian, losses, idx):
         alpha = solve_mgda(Jacobian)
         return alpha
+
+    _default_alpha = get_alpha
 
 
 from libmoon.solver.gradient.methods.base_solver import RandomCore

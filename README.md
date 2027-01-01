@@ -6,6 +6,10 @@
 
 LibMOON+ is a PyTorch library for multi-objective optimization (MOO) in Python. [Install this checkout](#install-this-checkout) and [find three trade-offs on ZDT1](#solve-a-problem-with-three-preferences) on CPU. The original LibMOON paper describes the gradient-based methods. The Python import is `libmoon`.
 
+[Gradient API](docs/GRADIENT_API.md) · [Method evidence](docs/GRADIENT_EVIDENCE.md) · [Contribute](CONTRIBUTING.md) · [Roadmap and replications](docs/ROADMAP.md) · [Changelog](CHANGELOG.md) · [Cite](CITATION.cff)
+
+The [maintained repository](https://github.com/xzhang2523-c/libmoon) continues the [original LibMOON project](https://github.com/xzhang2523/libmoon). The PyPI release and online manual can differ from a development checkout. Cite the paper and include the commit you ran.
+
 If you'd like to help maintain or develop LibMOON+ or suspect that our implementation unintentionally overstates or understates a method's performance, please email the maintainer at [xzhang2523-c@my.cityu.edu.hk](mailto:xzhang2523-c@my.cityu.edu.hk).
 
 | What do you want to do? | Python example | Results |
@@ -254,21 +258,19 @@ python -I -c "import libmoon; print(libmoon.__version__)"
 python -m pip check
 ```
 
+The base install supports scalarization and two-objective MGDA. For EPO, PMGDA, MGDA with three or more objectives, FERERO or Nash-MTL, install `python -m pip install ".[solvers]"`. Seaborn is available through `.[plots]`. The [gradient guide](docs/GRADIENT_API.md) also covers training with `lm.backward`, method registration and backend selection.
+
 For a verified wheel, follow [packaging and version checks](docs/TESTING.md). The [CPU constraints](constraints/cpu-tested.txt) record a previously tested configuration. Optional backends have their own requirements.
 
 ## Solve a problem with three preferences
 
 ```python
-import torch
-from libmoon.util import get_problem
-from libmoon.solver.gradient.methods.base_solver import GradAggSolver
+import libmoon as lm
 
-problem = get_problem("ZDT1", n_var=5)
-prefs = torch.tensor([[0.2, 0.8], [0.5, 0.5], [0.8, 0.2]], dtype=torch.float64)
-x_init = torch.full((3, 5), 0.5, dtype=torch.float64)
-solver = GradAggSolver(problem, prefs, agg_name="Tche", step_size=0.01,
-                       n_epoch=30, tol=None, hv_ref=[1.2, 10.0])
-result = solver.solve(x_init)
+problem = lm.problem("ZDT1", n_var=5)
+prefs = lm.Preference([[0.2, 0.8], [0.5, 0.5], [0.8, 0.2]], "scalarization_weight")
+result = lm.minimize(problem, method="Tche", n_solutions=3, steps=30, seed=42,
+                     preferences=prefs, step_size=0.01, hv_ref=[1.2, 10.0])
 print(result["y"])  # One objective vector per solution.
 ```
 

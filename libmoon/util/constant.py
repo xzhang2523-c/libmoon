@@ -203,8 +203,9 @@ paper_dict = {
 all_mtd_arr = ['epo', 'pmgda', 'agg_ls', 'agg_tche', 'agg_mtche',
                'agg_cosmos', 'agg_pbi', 'hvgrad', 'uniform', 'pmtl']
 
-import seaborn as sns
-color_arr = sns.color_palette() + ['blue', 'red', 'green', 'orange', 'purple', 'brown', 'pink', 'grey', 'black', 'yellow']
+from matplotlib import rcParams
+from matplotlib.colors import to_rgb
+color_arr = [to_rgb(c) for c in rcParams['axes.prop_cycle'].by_key()['color']] + ['blue', 'red', 'green', 'orange', 'purple', 'brown', 'pink', 'grey', 'black', 'yellow']
 marker_arr = ['o', 'x', '+', 'v', 's', 'p', 'D', 'h', '8', '1']
 
 

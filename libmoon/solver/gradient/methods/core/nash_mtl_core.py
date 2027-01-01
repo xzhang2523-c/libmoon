@@ -7,7 +7,7 @@ the weighted loss also scales private gradients. Only shared weights are clipped
 """
 import time
 
-import cvxpy as cp
+from libmoon._optional import cp
 import numpy as np
 import torch
 

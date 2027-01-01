@@ -85,7 +85,8 @@ def directional_solve(solver, initial):
         if solver.record_history and solver.history_timing == 'pre_update':
             history.append(values.detach().cpu().numpy().copy())
             hv_history.append(indicator.do(history[-1]))
-        jac = get_moo_Jacobian_batch(x, values, solver.n_obj)
+        jac = get_moo_Jacobian_batch(x, values, solver.n_obj, problem=problem,
+                                     jacobian_backend=solver.jacobian_backend)
         before = x.detach().clone()
         for index in range(len(x)):
             f = values[index].detach()

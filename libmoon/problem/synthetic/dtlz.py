@@ -63,18 +63,22 @@ class _DTLZ(BaseMOP):
 
 
 class DTLZ1(_DTLZ):
+    independent_rows = True
     kind = 1
 
 
 class DTLZ2(_DTLZ):
+    independent_rows = True
     kind = 2
 
 
 class DTLZ3(_DTLZ):
+    independent_rows = True
     kind = 3
 
 
 class DTLZ4(_DTLZ):
+    independent_rows = True
     kind = 4
 
     def __init__(self, n_var=30, n_obj=3, lbound=None, ubound=None, alpha=100):
@@ -86,6 +90,7 @@ class DTLZ4(_DTLZ):
 
 class DTLZ5(_DTLZ):
     """DTLZ5 and DTLZ6 collapse the optimal angular coordinates onto a curve."""
+    independent_rows = True
 
     kind = 5
 
@@ -111,8 +116,10 @@ class DTLZ5(_DTLZ):
 
 
 class DTLZ6(DTLZ5):
+    independent_rows = True
     kind = 6
 
 
 class DTLZ7(DTLZ5):
+    independent_rows = True
     kind = 7

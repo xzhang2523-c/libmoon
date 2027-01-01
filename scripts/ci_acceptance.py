@@ -11,6 +11,11 @@ from xml.etree import ElementTree
 # These are individual acceptance examples. A test-count threshold alone can
 # silently succeed when an entire integration module is skipped on collection.
 REQUIRED = {
+    "test_jacobian_backends.test_coupling_preserves_diagonal",
+    "test_jacobian_backends.test_mgda_solver_fixed_start_and_legacy_name",
+    "test_minimize_api.test_registered_method",
+    "test_backward_api.test_training_matches_materialized_reference[2-MGDA]",
+    "test_backward_api.test_training_matches_materialized_reference[2-MGDAUB]",
     "test_gradient_defaults.test_explicit_tolerance_is_unchanged[None-4]",
     "test_gradient_defaults.test_default_uses_requested_budget[cpu-fp64-MGDAUBSolver]",
     "test_version_policy.test_runtime_matches_installation",

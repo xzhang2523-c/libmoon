@@ -1,4 +1,4 @@
-from libmoon.solver.gradient.methods.mgda_solver import MGDAUBSolver
+from libmoon.solver.gradient.methods.mgda_solver import MGDASolver, MGDAUBSolver
 from libmoon.solver.gradient.methods.epo_solver import EPOSolver, EPOSolveError
 from libmoon.solver.gradient.methods.random_solver import RandomSolver
 from libmoon.solver.gradient.methods.box_mgda_solver import BoxMGDASolver

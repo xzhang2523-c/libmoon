@@ -53,9 +53,20 @@ assert libmoon.__version__ == version("libmoon")
 origin = Path(libmoon.__file__).resolve()
 assert not origin.is_relative_to(Path({str(root / 'libmoon')!r})), origin
 assert 'site-packages' in origin.parts, origin
-optional = ['pytest', 'botorch', 'gpytorch', 'torchvision', 'cv2', 'build', 'ruff']
+optional = ['pytest', 'botorch', 'gpytorch', 'torchvision', 'cv2', 'build', 'ruff', 'cvxpy', 'cvxopt', 'ecos', 'seaborn']
 present = [name for name in optional if importlib.util.find_spec(name) is not None]
 assert not present, f'Environment is not base-only: {{present}}'
+simple = libmoon.minimize(libmoon.problem("VLMOP2", n_var=3), steps=2, n_solutions=3)
+assert simple["n_iter"] == 2
+w = torch.ones(2, requires_grad=True)
+libmoon.backward(w.square(), parameters=[w])
+torch.testing.assert_close(w.grad, torch.ones_like(w))
+try:
+    libmoon.minimize(libmoon.problem("ZDT1"), method="EPO", steps=1, n_solutions=2)
+except ImportError as exc:
+    assert "libmoon[solvers]" in str(exc)
+else:
+    raise AssertionError("Missing optimization extra should be actionable")
 print(json.dumps(dict(origin=str(origin), torch=torch.__version__, optional_absent=optional)))
 '''
         run('environment', '-c', probe)

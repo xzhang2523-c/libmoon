@@ -1,8 +1,10 @@
-include README.md LICENSE pyproject.toml requirements-ci.txt
+include README.md CHANGELOG.md CONTRIBUTING.md CITATION.cff LICENSE pyproject.toml requirements-ci.txt
 include pytest.ini
 recursive-include examples *.py
 recursive-include constraints *.txt
 recursive-include .github/workflows *.yml
+recursive-include .github/ISSUE_TEMPLATE *.md
+include .github/PULL_REQUEST_TEMPLATE.md
 recursive-include docs *.md *.json
 recursive-include academic *.md
 recursive-include results *.md *.json

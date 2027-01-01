@@ -105,6 +105,7 @@ class GradBaseSolver:
             raise ValueError('epoch must be a nonnegative integer')
         if not np.isfinite(step_size) or step_size < 0:
             raise ValueError('step_size must be finite and nonnegative')
+        self.jacobian_backend = "auto"
         self.history_timing = 'pre_update'
         self.core_solver = core_solver
         self.solver_name = getattr(self, 'solver_name', core_solver.core_name)
@@ -202,13 +203,16 @@ class GradBaseSolver:
                 agg_val = agg_func(fs_var, torch.as_tensor(prefs, dtype=fs_var.dtype, device=fs_var.device))
                 torch.sum(agg_val).backward()
             else:
-                Jacobian_array = get_moo_Jacobian_batch(xs_var, fs_var, self.n_obj)
+                Jacobian_array = get_moo_Jacobian_batch(
+                    xs_var, fs_var, self.n_obj, problem=problem, jacobian_backend=self.jacobian_backend)
                 if self.core_solver.core_name == 'GradientCallbackCore':
                     xs_var.grad = self.core_solver.get_gradient(Jacobian_array, xs_var, fs_var, epoch_idx)
                 elif self.core_solver.core_name in ('MOOSVGDCore', 'MosTCore'):
                     xs_var.grad = self.core_solver.get_gradient(Jacobian_array, xs_var, fs_var)
                 else:
-                    if self.core_solver.core_name in ['EPOCore', 'MGDAUBCore', 'PMGDACore', 'RandomCore']:
+                    if self.core_solver.core_name == 'MGDAUBCore':
+                        alpha_array = self.core_solver.get_alpha_batch(Jacobian_array, y_detach)
+                    elif self.core_solver.core_name in ['EPOCore', 'PMGDACore', 'RandomCore']:
                         alpha_array = torch.stack(
                             [torch.as_tensor(self.core_solver.get_alpha(Jacobian_array[idx], y_detach[idx], idx),
                                              dtype=fs_var.dtype, device=fs_var.device) for idx in

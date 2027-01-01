@@ -62,7 +62,7 @@ jobs:
           RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libgl1 libglfw3 libegl1 && rm -rf /var/lib/apt/lists/*
           RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
           COPY *.whl /wheels/
-          RUN wheel=$(echo /wheels/*.whl) && python -m pip install --no-cache-dir "${wheel}[mobo-modern,morl]" && python -m pip check
+          RUN wheel=$(echo /wheels/*.whl) && python -m pip install --no-cache-dir "${wheel}[mobo-modern,morl,solvers]" && python -m pip check
           WORKDIR /opt/libmoon
           COPY examples/ examples/
           USER 10001:10001

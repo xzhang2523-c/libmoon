@@ -5,7 +5,7 @@ https://github.com/gnobitab/MultiObjectiveSampling/blob/main/zdt/moosvgd.py.
 """
 import math
 import torch
-from .core.mgda_core import solve_mgda
+from .core.mgda_core import solve_mgda_batch
 from .base_solver import GradBaseSolver
 
 
@@ -58,7 +58,7 @@ def get_svgd_gradient(Jacobian_array, inputs, losses, bandwidth=5e-6, kernel_mod
         raise ValueError("gradient_normalization must be 'none' or 'particle_l2'")
     transport_jac = (torch.nn.functional.normalize(jac, dim=0)
                      if gradient_normalization == 'particle_l2' else jac)
-    alpha = torch.stack([solve_mgda(row) for row in transport_jac])
+    alpha = solve_mgda_batch(transport_jac)
     gradients = torch.einsum('pm,pmn->pn', alpha, transport_jac)
     loss_var = losses.detach().clone().requires_grad_(True)
     kernel = kernel_functional_rbf(loss_var, bandwidth=bandwidth, mode=kernel_mode)

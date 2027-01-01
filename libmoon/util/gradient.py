@@ -1,22 +1,47 @@
 import torch
 
-def get_moo_Jacobian_batch(x_batch, y_batch, n_obj):
-    '''
-        Input : x_batch: (batch_size, n_var)
-                y_batch: (batch_size, n_obj)
-                n_obj: int
-        Return: grad_batch: (batch_size, n_obj, n_var)
-    '''
-    # Extract diagonal batch blocks explicitly: rows may be coupled. Using
-    # autograd.grad also supports non-leaf inputs without modifying .grad.
-    grad_batch = []
-    for batch_idx in range(len(x_batch)):
-        grad_arr = [
-            torch.autograd.grad(y_batch[batch_idx, obj_idx], x_batch, retain_graph=True)[0][batch_idx]
-            for obj_idx in range(n_obj)
-        ]
-        grad_batch.append(torch.stack(grad_arr))
-    return torch.stack(grad_batch)
+
+def jacobian_backend_for(problem, backend="auto"):
+    """Only a concrete problem can opt in. Subclasses must renew the contract."""
+    if backend not in ("auto", "batched", "exact_diagonal", "torch_func"):
+        raise ValueError("Unknown jacobian_backend")
+    independent = type(problem).__dict__.get("independent_rows") is True
+    if hasattr(problem, "__dict__") and {"evaluate", "_evaluate_torch"} & vars(problem).keys():
+        independent = False
+    if backend == "auto":
+        return "batched" if independent else "exact_diagonal"
+    if backend != "exact_diagonal" and not independent:
+        raise ValueError("Fast Jacobians require a concrete independent_rows=True problem")
+    return backend
+
+
+def get_moo_Jacobian_batch(x_batch, y_batch, n_obj, *, jacobian_backend="auto", problem=None):
+    """Return dy[i, j]/dx[i, :] with shape (particles, objectives, variables).
+
+    Without a declared row contract the default extracts exact diagonal blocks,
+    including for coupled populations. Only torch_func repeats a pure forward.
+    The original graph and any pre-existing input .grad are left intact.
+    """
+    if (x_batch.ndim != 2 or y_batch.shape != (len(x_batch), n_obj)
+            or not len(x_batch) or n_obj < 1):
+        raise ValueError("Expected nonempty decisions (K,D) and objectives (K,M)")
+    backend = jacobian_backend_for(problem, jacobian_backend)
+    if backend == "batched":
+        return torch.stack([
+            torch.autograd.grad(value, x_batch, retain_graph=True)[0]
+            for value in y_batch.sum(dim=0).unbind()
+        ], dim=1)
+    if backend == "torch_func":
+        def single(row):
+            return problem.evaluate(row.unsqueeze(0)).squeeze(0)
+        return torch.func.vmap(torch.func.jacrev(single))(x_batch.detach()).detach()
+    # Index individual scalars. Backpropagating through an unbind of K rows
+    # would materialize K gradient outputs for every single diagonal block.
+    return torch.stack([torch.stack([
+        torch.autograd.grad(y_batch[i, j], x_batch, retain_graph=True)[0][i]
+        for j in range(n_obj)
+    ]) for i in range(len(x_batch))])
+
 
 def get_moo_Jacobian(x, y, n_obj):
     return torch.stack([

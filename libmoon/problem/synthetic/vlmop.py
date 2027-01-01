@@ -12,6 +12,7 @@ def _quadratic_front(n):
 
 
 class VLMOP1(BaseMOP):
+    independent_rows = True
     def __init__(self, n_var=10, n_obj=2, lbound=None, ubound=None):
         lbound = -np.ones(n_var) if lbound is None else np.array(lbound, copy=True)
         ubound = np.ones(n_var) if ubound is None else np.array(ubound, copy=True)
@@ -36,6 +37,7 @@ class VLMOP1(BaseMOP):
 
 
 class VLMOP2(BaseMOP):
+    independent_rows = True
     def __init__(self, n_var=10, n_obj=2, lbound=None, ubound=None):
         lbound = -np.ones(n_var) if lbound is None else np.array(lbound, copy=True)
         ubound = np.ones(n_var) if ubound is None else np.array(ubound, copy=True)

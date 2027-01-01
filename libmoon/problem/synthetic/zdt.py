@@ -20,6 +20,7 @@ class _ContinuousZDT(BaseMOP):
 
 
 class ZDT1(_ContinuousZDT):
+    independent_rows = True
     def __init__(self, n_var=30, n_obj=2):
         lbound = np.zeros(n_var)
         ubound = np.ones(n_var)
@@ -56,6 +57,7 @@ class ZDT1(_ContinuousZDT):
 
 
 class ZDT2(_ContinuousZDT):
+    independent_rows = True
     def __init__(self, n_var=30, n_obj=2):
         lbound = np.zeros(n_var)
         ubound = np.ones(n_var)
@@ -84,6 +86,7 @@ class ZDT2(_ContinuousZDT):
 
 
 class ZDT3(_ContinuousZDT):
+    independent_rows = True
     def __init__(self, n_var=30, n_obj=2, lbound=None, ubound=None):
         lbound = np.zeros(n_var) if lbound is None else np.array(lbound, copy=True)
         ubound = np.ones(n_var) if ubound is None else np.array(ubound, copy=True)
@@ -138,6 +141,7 @@ class ZDT3(_ContinuousZDT):
 
 
 class ZDT4(_ContinuousZDT):
+    independent_rows = True
 
     def __init__(self, n_var=10, n_obj=2, lbound=None, ubound=None):
         lbound = -5 * np.ones(n_var) if lbound is None else np.array(lbound, copy=True)
@@ -206,6 +210,7 @@ class ZDT5(BaseMOP):
 
 
 class ZDT6(_ContinuousZDT):
+    independent_rows = True
 
     def __init__(self, n_var=30, n_obj=2, lbound=None, ubound=None) -> None:
         lbound = np.zeros(n_var) if lbound is None else np.array(lbound, copy=True)

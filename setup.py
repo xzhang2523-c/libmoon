@@ -64,6 +64,9 @@ class ScopedBuildPy(build_py):
                 output.unlink(missing_ok=True)
 
 
+_SOLVERS = ['cvxopt>=1.3.2,<2', 'cvxpy>=1.4.2,<1.6', 'ecos>=2.0.14,<3']
+
+
 setup(
     name='libmoon',
     version=run_path(str(this_directory / "libmoon" / "_version.py"))["__version__"],
@@ -104,17 +107,15 @@ setup(
         'matplotlib>=3.8.3,<4',
         'tqdm>=4.66.2,<5',
         'pymoo>=0.6.1.1,<0.7',
-        'cvxopt>=1.3.2,<2',
-        'cvxpy>=1.4.2,<1.6',
-        'ecos>=2.0.14,<3',
         'scikit-learn>=1.3,<1.7',
         'scipy>=1.11,<1.15',
         'pandas>=2.1,<3',
-        'seaborn>=0.13,<0.14',
     ],
     extras_require={
         'scuc': ['PYPOWER==5.1.21'],
-        'dev': ['PYPOWER==5.1.21', 'pytest>=7,<9', 'pytest-cov>=6,<7', 'pytest-timeout>=2,<3',
+        'solvers': _SOLVERS,
+        'plots': ['seaborn>=0.13,<0.14'],
+        'dev': [*_SOLVERS, 'seaborn>=0.13,<0.14', 'PYPOWER==5.1.21', 'pytest>=7,<9', 'pytest-cov>=6,<7', 'pytest-timeout>=2,<3',
                 'build>=1,<2', 'ruff', 'PyYAML>=6,<7',
                 # Figure and table export tests in tests/test_vlmop2_psl.py.
                 'reportlab==4.4.9', 'pypdfium2==5.14.0', 'Pillow==12.3.0'],

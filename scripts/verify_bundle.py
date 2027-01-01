@@ -92,7 +92,8 @@ def main():
         check(not re.search(r"(?i)(?:ssh|scp)\s+-p\s+\d+|root@[\d.]|"
                             r"\b[A-Z]:[\\/]+Users[\\/]+|(?<![\w./])/(?:home|Users|root)/[^/\s]+/",
                             markdown), f"Check contact or machine-specific details in {path.name}")
-    required = files | {"README.md", "LICENSE", "setup.py", "MANIFEST.in", "pyproject.toml",
+    required = files | {"CITATION.cff", "CHANGELOG.md", "CONTRIBUTING.md",
+                        ".github/PULL_REQUEST_TEMPLATE.md", "README.md", "LICENSE", "setup.py", "MANIFEST.in", "pyproject.toml",
                         "pytest.ini", "requirements-ci.txt", "docs/figures/scuc-front.png",
                         "docs/figures/scuc-nsga3.png",
                         "docs/figures/fmol-multimnist.png", "docs/figures/fmol-multi-radar.png",
@@ -107,6 +108,8 @@ def main():
                 required.add(p.relative_to(ROOT).as_posix())
     required.update(p.relative_to(ROOT).as_posix()
                     for p in (ROOT / ".github/workflows").glob("*.yml"))
+    required.update(p.relative_to(ROOT).as_posix()
+                    for p in (ROOT / ".github/ISSUE_TEMPLATE").glob("*.md"))
     seen = set()
     with tarfile.open(source_path, "r:gz") as tar:
         for m in tar:

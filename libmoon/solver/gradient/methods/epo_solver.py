@@ -11,7 +11,7 @@ from math import ceil, fsum
 from numbers import Integral
 
 import numpy as np
-import cvxpy as cp
+from libmoon._optional import cp
 import torch
 from libmoon.solver.gradient.methods.base_solver import GradBaseSolver
 from libmoon.solver.gradient.methods.core.lp_validation import validate_lp_solution, scale_lp, DEFAULT_LP_SCALING
