@@ -14,7 +14,7 @@ examples from outside the repository:
 ```bash
 python -m pip install build
 python -m build --wheel
-python -m pip install dist/libmoon-0.2.2-py3-none-any.whl
+python -m pip install dist/*.whl
 ```
 
 The package version alone does not identify the source revision of a local

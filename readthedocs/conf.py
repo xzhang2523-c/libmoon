@@ -1,6 +1,7 @@
 """Sphinx builds the documentation directly from a LibMOON checkout."""
 import os
 from pathlib import Path
+from runpy import run_path
 import sys
 from xml.etree import ElementTree as ET
 
@@ -10,7 +11,7 @@ from manual import generate
 project = "LibMOON+"
 author = "Xiaoyuan Zhang and contributors"
 copyright = "2024–∞, " + author
-release = "0.2.2 (development)"
+release = run_path(str(Path(__file__).resolve().parents[1] / "libmoon" / "_version.py"))["__version__"]
 language = "en"
 root_doc = "index"
 source_suffix = {".rst": "restructuredtext", ".md": "markdown"}

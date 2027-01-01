@@ -147,12 +147,11 @@ class LinearRegreesion(BaseMOP):
         for prob_idx in range(n_prob):
             W_idx = W_[prob_idx,:,:]
             Z = (self.X @ W_idx)
-            Proj = Z @ torch.linalg.pinv(Z.T @ Z) @ Z.T
-            loss_arr = []
-            for k in range(self.n_obj):
-                loss_arr.append(- self.Y[:, k].T @ Proj @ self.Y[:, k] + self.Y[:, k].T @ self.Y[:, k])
-            loss = torch.stack(loss_arr)
-            loss_prob.append(loss)
+            # Work with the design directly to avoid squaring its condition
+            # number. Compute all task residuals without a dense projector.
+            coefficients = torch.linalg.pinv(Z) @ self.Y
+            residuals = self.Y - Z @ coefficients
+            loss_prob.append(residuals.square().sum(dim=0))
         loss_prob = torch.stack(loss_prob)
         return loss_prob
     def _evaluate_numpy(self, x: np.ndarray):

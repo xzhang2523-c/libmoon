@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -10,6 +11,9 @@ from xml.etree import ElementTree
 # These are individual acceptance examples. A test-count threshold alone can
 # silently succeed when an entire integration module is skipped on collection.
 REQUIRED = {
+    "test_gradient_defaults.test_explicit_tolerance_is_unchanged[None-4]",
+    "test_gradient_defaults.test_default_uses_requested_budget[cpu-fp64-MGDAUBSolver]",
+    "test_version_policy.test_runtime_matches_installation",
     "test_mgda_optimality.test_numpy_analytic_extreme_scale",
     "test_hv_gradient_oracle.test_duplicate_assignment_and_zero_boundary_convention",
     "test_pmgda_directional_step.test_adam_can_reverse_valid_correction_but_directional_step_does_not",
@@ -42,6 +46,12 @@ CONTROL = {
 }
 
 
+EXTERNAL_UC = {
+    "test_uc_benchmarks.test_pinned_real_data[SCUC-UCJL30]",
+    "test_uc_benchmarks.test_pinned_real_data[PGLIB-UC-RTS]",
+}
+
+
 def skip_reason(case, profile):
     skip = case.find("skipped")
     reason = skip.get("message", "") + " " + (skip.text or "")
@@ -53,6 +63,9 @@ def skip_reason(case, profile):
         return "Windows APIs"
     if "require an external CSV data root" in reason and "test_extended" in test:
         return "external CSV"
+    if (test.removeprefix("tests.") in EXTERNAL_UC and not os.getenv("LIBMOON_UC_DATA")
+            and skip.get("message", "") == "Set LIBMOON_UC_DATA to the directory of the two verified inputs"):
+        return "external UC inputs"
     if profile == "baseline" and "botorch.acquisition.multi_objective.parego" in reason:
         return "baseline BoTorch"
     if profile != "full" and ("optional morl extra" in reason or any(
@@ -74,6 +87,8 @@ def junit(path, profile):
         else:
             passed[name] += 1
     required = set(REQUIRED)
+    if os.getenv("LIBMOON_UC_DATA"):
+        required.update(EXTERNAL_UC)
     if profile != "baseline":
         required.update(MODERN)
     if profile == "full":

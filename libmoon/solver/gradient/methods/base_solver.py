@@ -317,7 +317,7 @@ class GradBaseSolver:
 
 
 class GradAggSolver(GradBaseSolver):
-    def __init__(self, problem, prefs, step_size=1e-3, n_epoch=500, tol=1e-3,
+    def __init__(self, problem, prefs, step_size=1e-3, n_epoch=500, tol=None,
                  agg_name='LS', folder_name=None, *, record_history=True, hv_ref=None):
 
         self.folder_name = folder_name

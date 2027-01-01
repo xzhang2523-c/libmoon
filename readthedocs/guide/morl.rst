@@ -24,7 +24,7 @@ with seeded random actions and a fresh output directory.
 
 .. code-block:: bash
 
-   python -m pip install "packages/libmoon-0.2.2-py3-none-any.whl[morl]"
+   python -m pip install ".[morl]"
    python -I examples/morl_environments.py --list --environment MO-HalfCheetah-v2
    python -I examples/morl_environments.py --environment MO-HalfCheetah-v2 \
        --seeds 207 --output build/morl-check

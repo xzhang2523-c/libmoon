@@ -109,5 +109,4 @@ the two losses for one design. The example runs on CPU without a dataset.
 :doc:`Example scripts <catalog/examples/index>` ·
 `Original LibMOON paper <https://doi.org/10.52202/079017-0065>`__
 
-This manual follows the development code. Several builds share package
-version ``0.2.2``. Keep the wheel, examples and results from the same checkout.
+This manual follows |release|. Keep the wheel, examples and results from the same checkout.

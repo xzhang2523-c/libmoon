@@ -5,9 +5,8 @@ need. The methods below reuse published algorithms; their preferences,
 assumptions and experimental budgets are not interchangeable.
 
 Install a wheel built from the same source revision as the scripts and docs you
-use. The development package version is still `0.2.2`; older packages with that
-version have different contents. These additions are not a new package release.
-A source commit and its built artifact identify a development version.
+use. Check the [version and manifest](TESTING.md#versions-and-artifacts)
+before combining a wheel with examples from a checkout.
 
 Use the [current software evidence map](CURRENT_SOFTWARE_EVIDENCE.md) to match
 the candidate, installed-user checks, CPU/CUDA qualification and historical
@@ -39,7 +38,7 @@ contains full commands. Select only the optional groups you need:
 
 ```bash
 python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-python -m pip install '/path/to/libmoon-0.2.2-py3-none-any.whl[mobo-modern,value-only-ea]'
+python -m pip install '.[mobo-modern,value-only-ea]'
 python -m pip check
 ```
 

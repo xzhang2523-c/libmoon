@@ -399,7 +399,7 @@ def get_Jhf(f_arr, pref, return_h=False):
 
 class PMGDASolver(GradBaseSolver):
     # The PGMDA paper: http://arxiv.org/abs/2402.09492.
-    def __init__(self, problem, prefs, step_size=1e-3, n_epoch=500, tol=1e-3,
+    def __init__(self, problem, prefs, step_size=1e-3, n_epoch=500, tol=None,
                  sigma=None, h_tol=None, folder_name=None, *, record_history=True, hv_ref=None, lp_scaling=DEFAULT_LP_SCALING,
                  update_rule='directional_backtracking', normalize_direction=False):
         if update_rule not in ('directional_backtracking', 'directional_backtracking_v1', 'legacy_adam'):

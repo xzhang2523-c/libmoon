@@ -224,6 +224,17 @@ def test_legacy_vae_training_helper_performs_one_real_generated_batch():
     assert any(not torch.equal(a, b) for a, b in zip(before, model.parameters()))
 
 
+def test_linear_regression_direct_projection_handles_rank_loss_and_gradients():
+    from libmoon.problem.synthetic.ml_problem import LinearRegreesion
+
+    problem = LinearRegreesion(n_var=10, n_obj=3)
+    problem.X, problem.Y = problem.X.double(), problem.Y.double()
+    zero = torch.zeros((1, 10), dtype=torch.float64)
+    torch.testing.assert_close(problem.evaluate(zero)[0], problem.Y.square().sum(0))
+    full_rank = torch.eye(5, 2, dtype=torch.float64).reshape(1, 10).requires_grad_()
+    assert torch.autograd.gradcheck(problem.evaluate, (full_rank,))
+
+
 def test_legacy_linear_regression_projection_matches_independent_least_squares():
     from libmoon.problem.synthetic.ml_problem import LinearRegreesion, NNRegression
     problem = LinearRegreesion(n_var=10, n_obj=3)

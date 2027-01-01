@@ -2,7 +2,7 @@
 
 [Read the manual](https://libmoondocs.readthedocs.io/en/latest/) · [Examples](../examples/) · [Results](../results/)
 
-Use the [bundled wheel](../packages/) from the same checkout as the examples. Several development builds share version `0.2.2`.
+Follow the [build instructions](../docs/TESTING.md) for a matched checkout and wheel.
 
 ## Getting started
 

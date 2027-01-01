@@ -36,6 +36,20 @@ def test_roundtrip_bom_unicode_and_missing_state(tmp_path):
         status_json.read_json(missing)
 
 
+def _assert_handle_closed(kernel, handle):
+    # A closed HANDLE can produce either ERROR_INVALID_HANDLE or an
+    # exception with STATUS_INVALID_HANDLE. Reject every other outcome.
+    try:
+        valid = kernel.GetHandleInformation(handle, ct.byref(wt.DWORD()))
+    except OSError as exc:
+        if exc.winerror is None or (exc.winerror & 0xFFFFFFFF) != 0xC0000008:
+            raise
+    else:
+        error = ct.get_last_error()
+        assert not valid
+        assert error == 6  # ERROR_INVALID_HANDLE
+
+
 def test_open_snapshot_allows_replacement_and_closes_handle(tmp_path):
     path = tmp_path/'awake.json'
     status_json.write_json(path, {'version': 1})
@@ -54,16 +68,14 @@ def test_open_snapshot_allows_replacement_and_closes_handle(tmp_path):
         assert status_json.read_json(path) == {'version': 2}
     assert stream.closed
     if kernel is not None:
-        assert not kernel.GetHandleInformation(handle, ct.byref(wt.DWORD()))
-        assert ct.get_last_error() == 6  # ERROR_INVALID_HANDLE
+        _assert_handle_closed(kernel, handle)
     with pytest.raises(OSError):
         os.fstat(descriptor)
     with status_json._writer_lock(path) as lock:
         if kernel is not None:
             assert kernel.GetHandleInformation(lock, ct.byref(wt.DWORD()))
     if kernel is not None:
-        assert not kernel.GetHandleInformation(lock, ct.byref(wt.DWORD()))
-        assert ct.get_last_error() == 6
+        _assert_handle_closed(kernel, lock)
     assert not list(tmp_path.glob('*.tmp'))
 
 

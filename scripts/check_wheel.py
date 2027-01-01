@@ -67,6 +67,7 @@ def main():
         subprocess.run([sys.executable, "-I", "-c", """
 import json
 import importlib.util
+from importlib.metadata import version
 from pathlib import Path
 import torch
 import libmoon
@@ -75,6 +76,7 @@ from libmoon.solver.gradient.methods import EPOSolver
 from libmoon.solver.psl.core_psl import BasePSLSolver
 from libmoon.solver.mobo.utils.lhs import lhs
 from libmoon.util import get_problem, get_prefs
+assert libmoon.__version__ == version("libmoon")
 root = Path(libmoon.__file__).parent
 for name in ('libmoon.solver.fosmo', 'libmoon.solver.fosmo_storm', 'libmoon.solver.forum',
              'libmoon.model.forum_training', 'libmoon.problem.synthetic.bilevel_quadratic',

@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      uc_data:
+        description: Run both checksum-pinned external UC cases in the full profile
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,9 +33,12 @@ jobs:
     name: Build wheel from source archive
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -38,6 +46,9 @@ jobs:
       - run: python -m pip install ruff==0.11.13 build==1.2.2.post1 twine==6.1.0
       - name: Static checks and historical results
         run: |
+          tag=""
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then tag="$GITHUB_REF_NAME"; fi
+          python -I scripts/check_version.py --base "$BASE_SHA" --tag "$tag"
           python -m compileall -q libmoon tests scripts examples
           ruff check libmoon tests scripts examples
           python -I scripts/verify_results.py
@@ -156,6 +167,11 @@ jobs:
           fi
           python -m pip check
           python -I -c "import libmoon, sys, pathlib; assert pathlib.Path(libmoon.__file__).is_relative_to(sys.prefix)"
+      - name: Load verified UC inputs for an explicit external-data run
+        if: github.event_name == 'workflow_dispatch' && inputs.uc_data && matrix.profile == 'full'
+        run: |
+          python -I -c "import sys; from libmoon.problem.scuc import fetch_uc_data; fetch_uc_data(sys.argv[1])" "$RUNNER_TEMP/uc"
+          echo "LIBMOON_UC_DATA=$RUNNER_TEMP/uc" >> "$GITHUB_ENV"
       - name: Source tests and required CPU cases
         run: |
           if [[ "$PROFILE" == full ]]; then
@@ -234,7 +250,7 @@ jobs:
           sha256sum -c SHA256SUMS
           printf '%s\n' "$GITHUB_SHA" > COMMIT
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.event.repository.private && github.ref == 'refs/heads/develop'
         with:
           name: LibMOON-Plus-${{ github.sha }}
           path: candidate/

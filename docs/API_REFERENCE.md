@@ -53,6 +53,16 @@ state. History timing and disabled-history behavior are described in
 [recording modes](RECORDING_MODES.md). The [first-run tutorial](FIRST_RUN.md)
 provides a complete executable example with saved-result verification.
 
+## Fixed budgets and early stopping
+
+`GradAggSolver`, `MGDAUBSolver`, `EPOSolver`, `PMGDASolver`, `MOOSVGDSolver`
+and `RandomSolver` default to `tol=None`. This disables step-based stopping,
+as does zero. Pass a positive `tol` to opt in. The shared Adam loop checks the
+largest absolute projected coordinate change across all particles. The directional
+PMGDA rule also checks preference feasibility. A small step alone does not
+certify Pareto stationarity. For the old threshold, pass `tol=1e-3` explicitly.
+Inspect `n_iter` and `stop_reason` with every result.
+
 ## Preference-directed EPO and PMGDA
 
 ```python

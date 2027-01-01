@@ -112,7 +112,9 @@ def test_inherited_precise_policy_keeps_fits_and_resumes(tmp_path, method, n_obj
                 solver_options=dict(n_steps=2, n_pref_update=4, n_candidate=6))
     full = run_mobo(oracle, **args, output=tmp_path/'full')
     prefix = run_mobo(oracle, **args, output=tmp_path/'partial', stop_after=6)
-    resumed = resume_mobo(oracle, tmp_path/'partial/checkpoint.json', **contract,
+    checkpoint = tmp_path/'partial/checkpoint.json'
+    saved = json.loads(checkpoint.read_text())['state']
+    resumed = resume_mobo(oracle, checkpoint, **contract,
                           output=tmp_path/'resumed')
     a = json.loads((tmp_path/'full/checkpoint.json').read_text())['state']
     b = json.loads((tmp_path/'resumed/checkpoint.json').read_text())['state']
@@ -126,10 +128,21 @@ def test_inherited_precise_policy_keeps_fits_and_resumes(tmp_path, method, n_obj
     assert all(len(batch['objectives']) == n_obj for batch in b['gp_fits'])
     assert all(gp['final_projected_gradient'] <= precise_gp.GTOL
                for batch in b['gp_fits'] for gp in batch['objectives'])
-    np.testing.assert_array_equal(a['x'], b['x'])
-    np.testing.assert_array_equal(a['y'], b['y'])
+    # Restore every committed row and fit exactly, including the first PSL batch.
+    assert prefix['completed'] == saved['completed'] == 6
+    for key in ('x', 'y'):
+        np.testing.assert_array_equal(b[key][:6], saved[key])
+    assert b['gp_fits'][:1] == saved['gp_fits']
     assert a['rng'] == b['rng']
-    assert full['primary_hv'] == resumed['primary_hv']
+    for state in (a, b):
+        np.testing.assert_array_equal(state['x'][:4], design)
+        np.testing.assert_array_equal(state['y'], oracle(np.asarray(state['x'])))
+
+    # Independent CPU PSL runs can differ by a few float64 rounding errors.
+    # Only compare newly computed unit-cube proposals and their HV with tolerance.
+    tol = 64 * np.finfo(np.float64).eps
+    np.testing.assert_allclose(a['x'][4:], b['x'][4:], rtol=0, atol=tol, equal_nan=False)
+    assert full['primary_hv'] == pytest.approx(resumed['primary_hv'], rel=tol, abs=tol)
 
 
 def test_inherited_precise_policy_rejects_unknown_policy_before_query(tmp_path):

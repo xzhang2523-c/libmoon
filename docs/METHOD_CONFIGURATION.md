@@ -2,8 +2,8 @@
 
 Updated 2026-10-13. These definitions describe the current synthetic/discrete
 gradient interfaces and distinguish them from full original-paper experiments.
-Package version 0.2.2 is a development version; identify an implementation by its
-source revision and validation receipt, rather than the version string alone.
+Record the [package version](TESTING.md#versions-and-artifacts), source revision
+and validation receipt. Historical 0.2.2 snapshots may differ.
 
 ## Directions and outer updates
 

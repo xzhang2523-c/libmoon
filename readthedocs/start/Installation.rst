@@ -2,7 +2,7 @@ Installation
 ============
 
 Use a checkout of `LibMOON+ <https://github.com/xzhang2523-c/libmoon>`__.
-The examples live in the repository. The bundled wheel is built for Python
+The examples live in the repository. The package is built for Python
 3.11 or later and declares PyTorch ``>=2.2.1,<2.7``. The commands below use
 Python 3.11 and CPU PyTorch on Linux.
 
@@ -14,11 +14,10 @@ Python 3.11 and CPU PyTorch on Linux.
    python3.11 -m venv .venv
    source .venv/bin/activate
    python -m pip install --upgrade pip
-   python -I scripts/verify_bundle.py
    python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-   python -m pip install packages/libmoon-0.2.2-py3-none-any.whl
+   python -m pip install .
    python -m pip check
-   python -I -c "import libmoon, torch; print(libmoon.__file__, torch.__version__)"
+   python -I -c "import libmoon, torch; print(libmoon.__version__, libmoon.__file__, torch.__version__)"
 
 On Windows, create the environment with ``py -3.11 -m venv .venv`` and
 activate it in PowerShell with ``.\.venv\Scripts\Activate.ps1``.
@@ -28,8 +27,7 @@ index. For CUDA, choose a compatible PyTorch build and check
 
 The final command should print a path under the new environment's
 ``site-packages``. Isolated mode (``-I``) keeps a local source tree from
-masking the installed wheel. To work from source, use ``python -m pip install .``
-in a fresh environment with PyTorch already installed.
+masking the installed package. This manual targets |release|.
 
 Optional dependencies
 ---------------------
@@ -40,7 +38,7 @@ with the same wheel, run
 
 .. code-block:: bash
 
-   python -m pip install "packages/libmoon-0.2.2-py3-none-any.whl[mobo-modern]"
+   python -m pip install ".[mobo-modern]"
    python -m pip check
 
 .. list-table::

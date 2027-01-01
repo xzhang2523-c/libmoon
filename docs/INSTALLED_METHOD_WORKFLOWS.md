@@ -5,8 +5,7 @@ supported families, optional dependencies and their qualification boundaries.
 For matched author/BoTorch/MORL-Baselines workflows, recovery requirements and
 measured CPU cost, see [same-task software comparison](SAME_TASK_SOFTWARE_COMPARISON.md).
 
-Use the current source wheel: a published package with the same version number
-may predate these interfaces. Build in a packaging environment, then install in
+Use the wheel for the same revision as the examples. Build in a packaging environment, then install in
 a separate user environment. Python 3.11 is the checked interpreter family.
 
 ```bash
@@ -16,7 +15,8 @@ python3.11 -m venv /tmp/libmoon-build
 python3.11 -m venv /tmp/libmoon-user
 source /tmp/libmoon-user/bin/activate
 python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-python -m pip install '/tmp/libmoon-wheels/libmoon-0.2.2-py3-none-any.whl[mobo-modern]'
+wheel=(/tmp/libmoon-wheels/*.whl)
+python -m pip install "${wheel[0]}[mobo-modern]"
 python -m pip check
 mkdir -p /tmp/libmoon-user-work
 cd /tmp/libmoon-user-work
@@ -123,7 +123,8 @@ The `morl` extra installs the simulator environment. The separate
 `morl-baselines` extra adds the upstream algorithms:
 
 ```bash
-python -m pip install '/tmp/libmoon-wheels/libmoon-0.2.2-py3-none-any.whl[morl-baselines]'
+wheel=(/tmp/libmoon-wheels/*.whl)
+python -m pip install "${wheel[0]}[morl-baselines]"
 python -m pip check
 python -I -m libmoon.solver.morl.capql_cli --help
 python -I -m libmoon.solver.morl.morld_workflow --help

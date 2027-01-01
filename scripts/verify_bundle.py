@@ -1,7 +1,9 @@
-"""Check the two prebuilt packages in a repository checkout, without extracting them."""
+"""Check a matched wheel and sdist against this checkout without extracting them."""
 
 import argparse
+from email.parser import BytesParser
 import hashlib
+from runpy import run_path
 import re
 from pathlib import Path, PurePosixPath
 import tarfile
@@ -28,11 +30,17 @@ def check(condition, message):
         raise ValueError(message)
 
 
-def safe(name):
+def check_metadata(data, version):
+    message = BytesParser().parsebytes(data, headersonly=True)
+    check(message.get_all("Name") == ["libmoon"], "Expected libmoon package metadata")
+    check(message.get_all("Version") == [version], "Archive version differs from source")
+
+
+def safe(name, stem):
     path = PurePosixPath(name)
     check(not path.is_absolute() and ".." not in path.parts and "\\" not in name, name)
     if path.suffix.lower() == ".csv":
-        check(name.removeprefix("libmoon-0.2.2/") in SCUC_TABLES, name)
+        check(name.removeprefix(stem + "/") in SCUC_TABLES, name)
     check(path.suffix.lower() not in {".pth", ".pt", ".ckpt", ".pyc", ".pkl"}, name)
     check(not set(path.parts) & {".git", "build", "dist", "packages", "__pycache__"}, name)
 
@@ -44,13 +52,15 @@ def checkout(name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--directory", type=Path, default=ROOT / "packages")
+    parser.add_argument("--directory", type=Path, default=ROOT / "dist")
     parser.add_argument("--create-manifest", action="store_true",
                         help="Create SHA256SUMS after checking a new build in an empty output directory")
     args = parser.parse_args()
     output = args.directory.resolve()
-    wheel_path = output / "libmoon-0.2.2-py3-none-any.whl"
-    source_path = output / "libmoon-0.2.2.tar.gz"
+    version = run_path(str(ROOT / "libmoon" / "_version.py"))["__version__"]
+    stem = f"libmoon-{version}"
+    wheel_path = output / f"{stem}-py3-none-any.whl"
+    source_path = output / f"{stem}.tar.gz"
     manifest = output / "SHA256SUMS"
     allowed = {wheel_path, source_path} | (set() if args.create_manifest else {manifest})
     check(set(output.iterdir()) == allowed and all(p.is_file() and not p.is_symlink() for p in allowed),
@@ -67,8 +77,9 @@ def main():
         names = wheel.namelist()
         check(len(names) == len(set(names)), "Duplicate wheel entry")
         for name in names:
-            safe(name)
-            check(name.startswith(("libmoon/", "libmoon-0.2.2.dist-info/")), name)
+            safe(name, stem)
+            check(name.startswith(("libmoon/", f"{stem}.dist-info/")), name)
+        check_metadata(wheel.read(f"{stem}.dist-info/METADATA"), version)
         check(files == {x for x in names if x.startswith("libmoon/")}, "Wheel file set differs")
         for name in files:
             check(wheel.read(name) == checkout(name), f"Wheel mismatch for {name}")
@@ -99,17 +110,20 @@ def main():
     seen = set()
     with tarfile.open(source_path, "r:gz") as tar:
         for m in tar:
-            safe(m.name)
+            safe(m.name, stem)
             if m.isdir():
                 continue
-            check(m.isfile() and m.name.startswith("libmoon-0.2.2/"), m.name)
+            check(m.isfile() and m.name.startswith(stem + "/"), m.name)
             name = m.name.split("/", 1)[1]
             check(name not in seen, name)
             seen.add(name)
-            if name in required:
+            if name == "PKG-INFO":
+                check_metadata(tar.extractfile(m).read(), version)
+            elif name in required:
                 check(tar.extractfile(m).read() == checkout(name), f"Source mismatch for {name}")
             else:
-                check(name in {"PKG-INFO", "setup.cfg"} or name.startswith("libmoon.egg-info/"), f"Unexpected source member {name}")
+                check(name == "setup.cfg" or name.startswith("libmoon.egg-info/"), f"Unexpected source member {name}")
+    check("PKG-INFO" in seen, "Missing sdist metadata")
     check(required <= seen, f"Missing source files {sorted(required - seen)}")
     if args.create_manifest:
         with manifest.open("x", encoding="ascii", newline="\n") as fp:

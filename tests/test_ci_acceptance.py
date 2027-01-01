@@ -25,7 +25,8 @@ def junit(tmp_path, *, drop=None, skip=None, reason="CUDA unavailable", duplicat
     return output
 
 
-def test_mandatory_cases_must_pass_once_even_with_plenty_of_other_tests(tmp_path):
+def test_mandatory_cases_must_pass_once_even_with_plenty_of_other_tests(tmp_path, monkeypatch):
+    monkeypatch.delenv("LIBMOON_UC_DATA", raising=False)
     case = sorted(gate.CONTROL)[0]
     report = gate.junit(junit(tmp_path, drop=case), "current")
     assert report["required"] == len(gate.REQUIRED | gate.MODERN)
@@ -34,7 +35,8 @@ def test_mandatory_cases_must_pass_once_even_with_plenty_of_other_tests(tmp_path
             gate.junit(junit(tmp_path, **change), "full")
 
 
-def test_new_skip_requires_review(tmp_path):
+def test_new_skip_requires_review(tmp_path, monkeypatch):
+    monkeypatch.delenv("LIBMOON_UC_DATA", raising=False)
     with pytest.raises(ValueError, match="Unexpected skip"):
         gate.junit(junit(tmp_path, skip="test_panel.test_ok[3]", reason="wrong version"), "full")
     data = gate.junit(junit(tmp_path, skip="test_panel.test_ok[3]"), "full")
@@ -103,3 +105,25 @@ def test_saved_hypervolume_union_ignores_duplicates_and_exterior_points():
     assert verify_results.area(points, [4., 4.]) == pytest.approx(5.)
     with pytest.raises(ValueError, match="non-finite"):
         verify_results.area([[1., float("nan")]], [4., 4.])
+
+
+@pytest.mark.parametrize("profile", ["baseline", "current", "full"])
+@pytest.mark.parametrize("name", ["SCUC-UCJL30", "PGLIB-UC-RTS"])
+def test_only_known_external_uc_inputs_can_be_absent(profile, name, monkeypatch):
+    monkeypatch.delenv("LIBMOON_UC_DATA", raising=False)
+    case = ET.Element("testcase", classname="tests.test_uc_benchmarks",
+                      name=f"test_pinned_real_data[{name}]")
+    reason = "Set LIBMOON_UC_DATA to the directory of the two verified inputs"
+    skipped = ET.SubElement(case, "skipped", message=reason)
+    assert gate.skip_reason(case, profile) == "external UC inputs"
+    with monkeypatch.context() as ctx:
+        ctx.setenv("LIBMOON_UC_DATA", "configured")
+        with pytest.raises(ValueError, match="Unexpected skip"):
+            gate.skip_reason(case, profile)
+    skipped.set("message", "corrupt data")
+    with pytest.raises(ValueError, match="Unexpected skip"):
+        gate.skip_reason(case, profile)
+    skipped.set("message", reason)
+    case.set("name", "test_cost_and_security_records")
+    with pytest.raises(ValueError, match="Unexpected skip"):
+        gate.skip_reason(case, profile)

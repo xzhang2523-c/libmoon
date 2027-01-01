@@ -11,7 +11,7 @@ built from it. The new workflow is available in the repository; a new package
 release has not been published.
 
 ```sh
-python -m pip install 'packages/libmoon-0.2.2-py3-none-any.whl[value-only-ea]'
+python -m pip install '.[value-only-ea]'
 ```
 
 From a checkout containing these changes:

@@ -362,7 +362,7 @@ def solve_epo(grad_arr, losses, pref, epo_lp):
     return coeff @ grad_arr.detach(), alpha
 
 class EPOSolver(GradBaseSolver):
-    def __init__(self, problem, prefs, step_size=1e-3, n_epoch=500, tol=1e-3, folder_name=None,
+    def __init__(self, problem, prefs, step_size=1e-3, n_epoch=500, tol=None, folder_name=None,
                  *, record_history=True, hv_ref=None, lp_scaling=DEFAULT_LP_SCALING, lp_time_limit_ms=None):
         self.folder_name = folder_name
         self.solver_name = 'EPO'

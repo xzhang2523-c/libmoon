@@ -1,4 +1,5 @@
 from pathlib import Path
+from runpy import run_path
 
 from setuptools import find_packages, setup
 from setuptools.command.build_py import build_py
@@ -65,7 +66,7 @@ class ScopedBuildPy(build_py):
 
 setup(
     name='libmoon',
-    version='0.2.2',
+    version=run_path(str(this_directory / "libmoon" / "_version.py"))["__version__"],
     author='Xiaoyuan Zhang et al.',
     author_email='xzhang2523-c@my.cityu.edu.hk',
     description='LibMOON+ for multi-objective optimization and Pareto set learning in PyTorch',

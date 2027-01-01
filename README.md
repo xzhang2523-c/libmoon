@@ -1,10 +1,10 @@
 # <img src="docs/figures/libmoon-plus.png" width="48" height="48" align="middle" alt=""> LibMOON+ · Multi-objective optimization in PyTorch
 
-[![LibMOON documentation](docs/figures/badges/docs.svg)](https://libmoondocs.readthedocs.io/en/latest/) [![License: MIT](docs/figures/badges/license.svg)](LICENSE) [![Bundled package: 0.2.2](docs/figures/badges/version.svg)](packages/) [![Python 3.11 or later](docs/figures/badges/python.svg)](setup.py) [![PyTorch 2.2.1 through 2.6.x](docs/figures/badges/pytorch.svg)](setup.py) [![Original LibMOON paper at NeurIPS 2024](docs/figures/badges/paper.svg)](https://proceedings.neurips.cc/paper_files/paper/2024/hash/03ce71224741e6596059b8680a62978b-Abstract-Datasets_and_Benchmarks_Track.html) [![VLMOP2 results and metric formulas](docs/figures/badges/benchmark.svg)](#pareto-solutions-on-vlmop2)
+[![LibMOON documentation](docs/figures/badges/docs.svg)](https://libmoondocs.readthedocs.io/en/latest/) [![License: MIT](docs/figures/badges/license.svg)](LICENSE) [![Package version](docs/figures/badges/version.svg)](libmoon/_version.py) [![Python 3.11 or later](docs/figures/badges/python.svg)](setup.py) [![PyTorch 2.2.1 through 2.6.x](docs/figures/badges/pytorch.svg)](setup.py) [![Original LibMOON paper at NeurIPS 2024](docs/figures/badges/paper.svg)](https://proceedings.neurips.cc/paper_files/paper/2024/hash/03ce71224741e6596059b8680a62978b-Abstract-Datasets_and_Benchmarks_Track.html) [![VLMOP2 results and metric formulas](docs/figures/badges/benchmark.svg)](#pareto-solutions-on-vlmop2)
 
 [![libmoon on PyPI](https://img.shields.io/pypi/v/libmoon.svg?label=PyPI)](https://pypi.org/project/libmoon/)
 
-LibMOON+ is a PyTorch library for multi-objective optimization (MOO) in Python. [Install the bundled wheel](#install-the-bundled-wheel) and [find three trade-offs on ZDT1](#solve-a-problem-with-three-preferences) on CPU. The original LibMOON paper describes the gradient-based methods. The Python import is `libmoon`.
+LibMOON+ is a PyTorch library for multi-objective optimization (MOO) in Python. [Install this checkout](#install-this-checkout) and [find three trade-offs on ZDT1](#solve-a-problem-with-three-preferences) on CPU. The original LibMOON paper describes the gradient-based methods. The Python import is `libmoon`.
 
 If you'd like to help maintain or develop LibMOON+ or suspect that our implementation unintentionally overstates or understates a method's performance, please email the maintainer at [xzhang2523-c@my.cityu.edu.hk](mailto:xzhang2523-c@my.cityu.edu.hk).
 
@@ -241,19 +241,20 @@ For five seed scores $b_s$, each cell shows $\bar b=\frac{1}{5}\sum_{s=0}^4 b_s$
 
 Identical points can give zero Spacing, so check HV and the plot as well. The first table reports raw Spacing and Sparsity. The PSL table multiplies both by 100, following [`compute_indicators`](libmoon/metrics/metrics.py). Both experiments use the same HV reference point (1, 1).
 
-## Install the bundled wheel
+## Install this checkout
 
-Start in the repository root with a new Python 3.11 environment. The commands below use Linux and CPU PyTorch. On Windows, activate with `.venv\Scripts\Activate.ps1`. Use the packaged files under `packages/` from this checkout together. Different development builds share version `0.2.2`.
+Start in the repository root with a new Python 3.11 environment. The commands below use Linux and CPU PyTorch. On Windows, activate with `.venv\Scripts\Activate.ps1`. The [development version](libmoon/_version.py) may be newer than PyPI. Use the same revision for the examples and the installed package.
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-python -m pip install packages/libmoon-0.2.2-py3-none-any.whl
+python -m pip install .
+python -I -c "import libmoon; print(libmoon.__version__)"
 python -m pip check
 ```
 
-To build from source, run `python -m pip install .` in a clean environment with PyTorch installed. For a packaged source installation, use `python -m pip install packages/libmoon-0.2.2.tar.gz`. The [CPU constraints](constraints/cpu-tested.txt) record a previously tested configuration. Optional backends have their own requirements.
+For a verified wheel, follow [packaging and version checks](docs/TESTING.md). The [CPU constraints](constraints/cpu-tested.txt) record a previously tested configuration. Optional backends have their own requirements.
 
 ## Solve a problem with three preferences
 
@@ -289,7 +290,7 @@ python -I scripts/verify_results.py
 | Expensive evaluations | [MOBO](docs/MOBO_BOUNDED_WORKFLOW.md) | Counted queries and resumable state |
 | Continuous control | [MORL](docs/MORL_BASELINES.md) and [GPI-LS](docs/GPI_LS_WORKFLOW.md) | Policies, replay state and interaction counts |
 
-For modern Bayesian optimization, add `python -m pip install "packages/libmoon-0.2.2-py3-none-any.whl[mobo-modern]"`. Other extras include `images`, `value-only-ea` and `morl-gpils`. The full control stack is tested on Linux. Supply real datasets separately as described in the [dataset notes](libmoon/third_party/DATASETS.md). Only load trusted checkpoints.
+For modern Bayesian optimization, add `python -m pip install ".[mobo-modern]"`. Other extras include `images`, `value-only-ea` and `morl-gpils`. The full control stack is tested on Linux. Supply real datasets separately as described in the [dataset notes](libmoon/third_party/DATASETS.md). Only load trusted checkpoints.
 
 [License](LICENSE) · [Third-party notices](libmoon/third_party/README.md)
 

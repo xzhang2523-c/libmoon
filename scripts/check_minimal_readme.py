@@ -48,6 +48,8 @@ def main():
 import importlib.util, json
 from pathlib import Path
 import libmoon, torch
+from importlib.metadata import version
+assert libmoon.__version__ == version("libmoon")
 origin = Path(libmoon.__file__).resolve()
 assert not origin.is_relative_to(Path({str(root / 'libmoon')!r})), origin
 assert 'site-packages' in origin.parts, origin

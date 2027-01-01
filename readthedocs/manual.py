@@ -162,7 +162,7 @@ def write_notes():
 def write_project():
     header, other = README.split("## Supported solvers and problems", 1)
     _, metrics = other.split("## Metric formulas", 1)
-    metrics, rest = metrics.split("## Install the bundled wheel", 1)
+    metrics, rest = metrics.split("## Install this checkout", 1)
     bench = other.split("## Metric formulas", 1)[0]
     # Keep the paper links and add a local route for every algorithm.
     def local_method(m):
@@ -175,9 +175,9 @@ def write_project():
     intro = header[header.index("LibMOON+ is a PyTorch library"):].split("For collaboration")[0]
     rest, credit = rest.split("## Contact", 1)
     overview = "# Library overview\n\n" + intro
-    body = "## Supported solvers and problems\n\nSelect a method for its interface and derivation. The adjacent ↗ opens the paper." + bench + "\n## Install the bundled wheel" + rest
+    body = "## Supported solvers and problems\n\nSelect a method for its interface and derivation. The adjacent ↗ opens the paper." + bench + "\n## Install this checkout" + rest
     project = OUT / "project/overview.md"
-    emit("project/overview", sync_links(overview, ROOT / "README.md", project)
+    emit("project/overview", sync_links(overview, ROOT / "README.md", project).replace("](#contact)", "](citation.md#contact)")
          + "\n[Browse the algorithm directory](../methods/index.md)\n\n"
          + sync_links(body, ROOT / "README.md", project))
     emit("project/metrics", "# Metric formulas\n\n" + sync_links(metrics.strip(), ROOT / "README.md", project)

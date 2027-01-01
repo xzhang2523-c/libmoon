@@ -78,7 +78,7 @@ The [M1 network](../../libmoon/model/fair_model.py) has two 128-unit ReLU hidden
 
 ## Reproduce the experiments
 
-From the repository root, install the [library](../../README.md#install-the-bundled-wheel) and supply the data locally. The runner checks the [SHA-256 values](../../scripts/mtl_results/__init__.py) before loading any file. Use the original author files for the two trusted pickle inputs. CSV checks normalize CRLF to LF.
+From the repository root, install the [library](../../README.md#install-this-checkout) and supply the data locally. The runner checks the [SHA-256 values](../../scripts/mtl_results/__init__.py) before loading any file. Use the original author files for the two trusted pickle inputs. CSV checks normalize CRLF to LF.
 
 - Place [the two ParetoMTL files](https://drive.google.com/drive/folders/1VnmCmBAVh8f_BKJg1KYx-E137gBLXbGG) at `DATA/multi_mnist.pickle` and `DATA/multi_fashion.pickle`.
 - Copy `credit/credit.csv`, `adult/adult.csv` and `compas/compas.csv` from the [pinned LibMOON data directory](https://github.com/xzhang2523/libmoon/tree/566f85abbe602feb3d67f0fc0c6256b760ff997d/libmoon/problem/mtl/mtl_data) into `DATA/`, preserving subdirectories.

@@ -13,7 +13,7 @@ class CoreRandom:
         return Tensor(np.random.rand(10, 2))
 
 class RandomSolver(GradBaseSolver):
-    def __init__(self, step_size=1e-3, n_iter=None, tol=1e-3, problem=None, prefs=None,
+    def __init__(self, step_size=1e-3, n_iter=None, tol=None, problem=None, prefs=None,
                  *, n_epoch=None, folder_name=None):
         if n_iter is not None and n_epoch is not None and n_iter != n_epoch:
             raise ValueError('n_iter and n_epoch must agree when both are provided')

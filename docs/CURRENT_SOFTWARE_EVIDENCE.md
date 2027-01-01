@@ -1,15 +1,14 @@
 # Software verification
 
-The package keeps the Python import `libmoon` and version `0.2.2`. Identify a
-build by its Git revision and the matching SHA-256 manifest. Use
-`python -I scripts/verify_bundle.py` to check the bundled archives against
-this checkout, then follow [the installation checks](TESTING.md).
+The import is `libmoon`. Record `libmoon.__version__`, the commit and SHA-256
+manifest for each run. Follow [the build checks](TESTING.md) to compare the
+wheel and source archive with the checkout.
 
 ## Automated acceptance
 
 The [workflow](../.github/workflows/check.yml) rebuilds the archive and wheel
 for each revision, verifies their contents and tests the installed package
-separately from the checkout. The private candidate on main includes its
+separately from the checkout. The private candidate on develop includes its
 commit identifier and checksums. See the job reports for the test counts,
 named required cases, reasons for skips and coverage for that revision.
 The [test matrix and thresholds](TESTING.md#continuous-integration) document

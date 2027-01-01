@@ -91,7 +91,7 @@ class MOOSVGDCore:
 
 
 class MOOSVGDSolver(GradBaseSolver):
-    def __init__(self, problem, prefs=None, step_size=1e-3, n_epoch=500, tol=1e-3,
+    def __init__(self, problem, prefs=None, step_size=1e-3, n_epoch=500, tol=None,
                  folder_name=None, bandwidth=5e-6, kernel_mode='legacy',
                  gradient_normalization='none'):
         self.folder_name, self.problem, self.prefs = folder_name, problem, prefs

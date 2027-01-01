@@ -17,8 +17,8 @@ An existing run continues with its frozen launcher, installed package and
 environment; editing this documentation does not change that execution.
 
 Use example scripts from the same source snapshot as the installed library.
-Top-level `examples/` scripts are not installed by the wheel. Local development
-builds share version 0.2.2, so retain the wheel/source identity rather than
+Top-level `examples/` scripts are not installed by the wheel. Historical development
+builds shared version 0.2.2, so retain the wheel/source identity rather than
 assuming the version string establishes that these entry points are present.
 
 | Operation | Entry point | Budget and state semantics |
